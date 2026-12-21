@@ -1,3 +1,5 @@
+import {canopy} from './canopy'
+import {moxiangScreen} from './moxiang'
 import * as T from 'three'
 import {Batch,surface} from './materials'
 import {Structure,Level,ivory,ink,oak,pane} from './structure'
@@ -82,25 +84,51 @@ export function library(m:Structure){
         box(u,h/2,v,w/24,h,.08,pane,'glass')
         f.wall(u,v,w/24,.08)
         box(u-w/48,h/2,v,.11,h,.2,ink)
-        if(i)for(let k=0;k<3;k++)box(u+(k-1)*.64,h/2,s*(D-.24),.15,h,.46,k%2?ink:oak)
+        if(i&&s<0)for(let k=0;k<3;k++)box(u+(k-1)*.64,h/2,s*(D-.24),.15,h,.46,k%2?ink:oak)
       }
       box(0,h-.19,s*(D-.3),w,.38,.6,ink)
     }
     if(!i){
       f.doors.push({x:0,z:D-.53,w:w/12})
-      f.shell.sign('墨 香 斋',0,3.75,D-.08,6.5,1.32,'#433325','#ffe3a0')
+      const trim=new Batch(f.shell.group)
+      f.doorTrim=trim.group
+      trim.box(0,1.33,D-.309,.046,2.63,.074,'#384544')
+      for(const side of [-1,1]){
+        trim.box(.19*side,1.23,D-.18,.042,.81,.042,'#d4d4c9','rod')
+        for(const y of [.89,1.57])trim.box(.19*side,y,D-.26,.043,.043,.16,'#c6c6c0')
+        trim.box(0,1.33+side*1.28,D-.31,w/12,.07,.08,'#404446')
+      }
+      trim.finish()
+      for(const side of [-1,1]){
+        for(const offset of [2.13,7.72,13.44,17.24]){
+          box(side*offset,2.16,D-.18,.44,4.32,.56,'#505052')
+        }
+        box(side*(L+2)/2,.46,D-.405,L-2,.91,.16,'#edece5')
+        box(side*(L+2)/2,3.31,D-.38,L-2,.085,.18,'#343c3b')
+      }
+      box(0,3.07,D-.33,4.12,.21,.4,'#393b3b')
       // A single low sill meets the 14 cm lobby floor and the paved path.
       box(0,-.07,D+.21,8,.14,.43,'#cfcabe')
       box(0,.004,D+.35,7.86,.009,.052,ink)
+      const plants=canopy(328)
       for(const s of [-1,1]){
         box(4*s,.48,D-.24,.7,.89,.48,oak)
-        box(4*s,1.4,D-.26,1.1,1.4,.69,'#32613d','crown')
+        plants.tree(4*s,D-.24,2,true)
+        plants.shrubs(4*s,D-.24,.68,.48)
       }
+      plants.finish(mesh=>f.shell.group.add(mesh))
       inner(-10,.55,9,12,1.1,1.22,oak)
       inner(-10,1.13,9,12.2,.14,1.37,'#473c32')
       f.fixtures.push([-10,9,12,1.37])
       f.inside.sign('新 华 书 店',-10,.63,9.63,4,.76,'#a62227')
-      f.shell.sign('新华书店',-5.9,2,D-.17,3.51,.89,'#b52827')
+      f.shell.group.add(surface('stone',0,-.067,D+1.92,w,3.8))
+      const glazing=new T.MeshStandardMaterial({color:'#1e4650',roughness:.22,transparent:true,opacity:.54,depthWrite:false})
+      for(const side of [-1,1]){
+        const paneWidth=L-2
+        const window=new T.Mesh(new T.PlaneGeometry(paneWidth,3.35),glazing)
+        window.position.set(side*(2+paneWidth/2),2.59,D-.442)
+        f.shell.group.add(window)
+      }
       for(const x of [-12,-5,5,12])for(const z of [-9,-4,1])f.fixtures.push([x,z,5.12,1.86])
       for(const x of [5,11]){
         inner(x,.52,9,3,1.04,1.74,'#8b5839')
@@ -137,6 +165,7 @@ export function library(m:Structure){
     }
     for(let x=-18;x<=18;x+=6)for(let z=-11;z<=11;z+=5.5)inner(x,h-.33,z,3.6,.09,.24,'#fffad7')
   })
+  moxiangScreen(m.floors[1],D)
   m.roof.box(0,9.68,0,w,.49,d,'#303944')
   m.roof.group.add(surface('felt',0,9.94,0,w,d))
 }

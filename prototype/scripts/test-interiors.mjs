@@ -5,7 +5,7 @@ import * as T from 'three'
 import {readFileSync} from 'node:fs'
 const result=await build({entryPoints:['src/explore.ts'],bundle:true,write:false,format:'esm',platform:'node'})
 const {explore}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))
-const canvas={getContext:()=>({fillRect(){},fillText(){},beginPath(){},ellipse(){},fill(){},getImageData:()=>({data:[]}),putImageData(){}})}
+const canvas={getContext:()=>({fillRect(){},fillText(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},ellipse(){},fill(){},getImageData:()=>({data:[]}),putImageData(){}})}
 globalThis.document={createElement:()=>canvas}
 const plan=JSON.parse(readFileSync('campus-layout.inferred.json'))
 const models=explore()
@@ -116,6 +116,13 @@ for(const source of plan.features){
       move(x,-D+6.5);move(x,D-2)
     }
   }else if(p.kind==='library'){
+    const [lobby,upper]=m.floors
+    const screens=upper.shell.group.children.filter(o=>o.name==='Moxiang screen')
+    assert.equal(screens.reduce((sum,o)=>sum+o.count,0),469)
+    lobby.slide(0,D)
+    assert.equal(lobby.doorTrim.position.x,lobby.doors[0].w)
+    lobby.slide(0,0)
+    assert.equal(lobby.doorTrim.position.x,0)
     move(0,12);move(L-3,12);move(x,-6)
     assert.equal(y,.14+m.rise)
     move(17,-6);move(17,-.5);move(-16,-.5);move(-16,-6);move(-16,-.5);move(17,-.5);move(17,-6);move(L-3,-6);move(x,6)

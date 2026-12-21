@@ -130,6 +130,7 @@ function scenery(inside:C,outside:C){
   const trees:{p:V,h:number,zone:number,tone:string}[]=[]
   const colors=['#528666','#679b6b','#7aac70','#467455','#498668','#819e5c','#3c765e','#80ab70']
   const tmp=new T.Vector2()
+  const library=parts.find(p=>p.kind==='library')!
   const dining=parts.find(p=>p.kind==='dining'&&p.number===3)!
   function tree(x:number,z:number,small=false){
     if(Math.abs(x-dining.x)<13&&z>dining.z&&z<dining.z+32)return
@@ -147,7 +148,11 @@ function scenery(inside:C,outside:C){
     if(trees.some(t=>t.p.distanceToSquared(p)<((t.h+h)*.245)**2))return
     const zone=inside.isPointInPath(ring,512+x*1024/lawnSize,512+z*1024/lawnSize)?1:0
     const ctx=zone?inside:outside
-    trees.push({p,h,zone,tone:colors[Math.floor(rand()*colors.length)]})
+    const tone=colors[Math.floor(rand()*colors.length)]
+    // Keep the paved approach clear of randomly scattered scenery.
+    const south=z-library.z-library.size_m[1]/2
+    if(Math.abs(x-library.x)<library.size_m[0]/2+2&&south>0&&south<19)return
+    trees.push({p,h,zone,tone})
     ctx.save()
     ctx.translate(x+h*.22,z+h*.12);ctx.rotate(.55);ctx.scale(h*.84,h*.51)
     const shade=ctx.createRadialGradient(-.18,0,0,0,0,1)
@@ -177,7 +182,8 @@ function scenery(inside:C,outside:C){
     const nearby=canopy(415)
     const items=trees.filter(t=>{
       if(t.zone!==zone)return false
-      if(zone && Math.abs(t.p.x-69)<54 && t.p.y>-34 && t.p.y<143){
+      const nearLibrary=Math.abs(t.p.x-library.x)<48&&Math.abs(t.p.y-library.z)<40
+      if(nearLibrary||(zone && Math.abs(t.p.x-69)<54 && t.p.y>-34 && t.p.y<143)){
         nearby.tree(t.p.x,t.p.y,t.h)
         return false
       }

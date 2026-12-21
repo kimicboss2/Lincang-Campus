@@ -30,6 +30,7 @@ export class Level {
   walls:Rect[]=[]
   fixtures:Rect[]=[]
   doors:{x:number,z:number,w:number,west?:boolean,direction?:number}[]=[]
+  doorTrim?:T.Group
   private panels?:T.InstancedMesh
   private opened=-1
   constructor(public y:number,parent:T.Group){
@@ -72,6 +73,7 @@ export class Level {
     this.opened=index
     this.doors.forEach((p,i)=>{
       const slide=i===index?p.w:0
+      if(i===0&&this.doorTrim)this.doorTrim.position.x=slide*(p.direction??1)
       this.panels!.setMatrixAt(i,p.west
         ?new T.Matrix4().makeScale(.05,2.63,p.w).setPosition(p.x,1.33,p.z-slide)
         :new T.Matrix4().makeScale(p.w,2.63,.05).setPosition(p.x+slide*(p.direction??1),1.33,p.z+.18))
