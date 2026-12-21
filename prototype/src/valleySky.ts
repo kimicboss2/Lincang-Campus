@@ -39,7 +39,7 @@ export function valleySky(scene:T.Scene){
       void main(){
         vec3 v=normalize(ray);
         float h=max(0.,v.y);
-        vec3 sun=normalize(vec3(-215.,380.,195.));
+        vec3 sun=normalize(vec3(-365.,305.,148.));
         float glow=max(0.,dot(v,sun));
         vec3 sky=mix(vec3(.75,.85,.90),vec3(.046,.28,.61),smoothstep(0.,.78,pow(h,.72)));
         vec2 plane=v.xz/(h+.06);

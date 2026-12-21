@@ -186,7 +186,7 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
   }
   function projection(){
     offset=w>=820&&!walking&&!document.body.classList.contains('compact')?(w<1040?122:142):0
-    camera.fov=walking?72:fov
+    camera.fov=walking?(w>h?62:72):fov
     camera.far=walking?640:6000
     camera.near=walking ? .14 : .45
     camera.setViewOffset(w,h,-offset,walking?0:(w<820?-12:-10),w,h)
@@ -443,6 +443,7 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
       scene.fog.far=scene.fog.near+490
     }
     if(night&&walking)land.lantern.position.copy(camera.position).y+=.84
+    if(land.focusShadows(camera,walking))renderer.shadowMap.needsUpdate=true
     updateSky(camera,walking,night)
     models.update(camera,walking)
     paintClock()

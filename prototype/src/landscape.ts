@@ -1,3 +1,4 @@
+import {canopy} from './canopy'
 import {grain} from './materials'
 import {reserved,referenceOnly,parts} from './scenario'
 import * as T from 'three'
@@ -173,7 +174,16 @@ function scenery(inside:C,outside:C){
   }
   const solid=new T.MeshLambertMaterial({flatShading:true})
   zones.forEach((group,zone)=>{
-    const items=trees.filter(t=>t.zone===zone)
+    const nearby=canopy(415)
+    const items=trees.filter(t=>{
+      if(t.zone!==zone)return false
+      if(zone && Math.abs(t.p.x-69)<54 && t.p.y>-34 && t.p.y<143){
+        nearby.tree(t.p.x,t.p.y,t.h)
+        return false
+      }
+      return true
+    })
+    nearby.finish(m=>group.add(m))
     const trunks=new T.InstancedMesh(new T.CylinderGeometry(.048,.062,.45,6),basic('#896345'),items.length)
     const leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),solid,items.length)
     const pine=new T.InstancedMesh(new T.ConeGeometry(1,1,8),solid,items.length*2)
@@ -235,7 +245,7 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   const shadow=surface(lawnSize,baseY+.1,new T.MeshBasicMaterial({map:texture(shade),transparent:true,depthWrite:false}))
   add(campus,shadow)
   const sun=new T.DirectionalLight(0xfff7dc,2.05)
-  sun.position.set(-215,380,195)
+  sun.position.set(-365,305,148)
   sun.castShadow=true
   sun.shadow.mapSize.set(2048,2048)
   Object.assign(sun.shadow.camera,{left:-330,right:330,bottom:-300,top:300,near:5,far:940})
@@ -243,15 +253,27 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   sun.shadow.bias=-.00018
   sun.shadow.normalBias=.12
   const sky=new T.HemisphereLight(0xf4fbff,0xc1d7b4,1.88)
-  scene.add(sky,sun)
+  scene.add(sky,sun,sun.target)
   const lantern=new T.PointLight(0xffebc9,0,16,1.4)
   scene.add(lantern)
+  // A tighter orthographic projection keeps leaf shadows crisp on the main axis.
+  function focusShadows(camera:T.Camera,walking:boolean){
+    const p=camera.position
+    const plaza=walking&&Math.abs(p.x-69)<48&&p.z>-48&&p.z<173
+    const width=plaza?144:330
+    if(sun.shadow.camera.right===width)return false
+    sun.target.position.set(plaza?69:0,0,plaza?61:0)
+    sun.position.copy(sun.target.position).add(new T.Vector3(-365,305,148))
+    Object.assign(sun.shadow.camera,{left:-width,right:width,bottom:-width,top:width})
+    sun.shadow.camera.updateProjectionMatrix()
+    return true
+  }
   function lighting(night:boolean,walking:boolean){
     sun.color.setHex(night?0x9dbdff:0xfff7dc)
-    sun.intensity=night?.52:walking?2.45:2.05
+    sun.intensity=night?.52:walking?3.25:2.05
     sky.color.setHex(night?0xa9c5ff:walking?0xc2ddff:0xf4fbff)
     sky.groundColor.setHex(night?0x8e93ae:walking?0xdec6a7:0xc1d7b4)
-    sky.intensity=night?.87:walking?1.36:1.88
+    sky.intensity=night?.87:walking?1.13:1.88
     lantern.intensity=night&&walking?19:0
   }
 
@@ -393,5 +415,5 @@ export function landscape(scene:T.Scene, refresh:()=>void){
     }
     refresh()
   }
-  return {filter,calibrate,pick,lighting,lantern}
+  return {filter,calibrate,pick,lighting,lantern,focusShadows}
 }

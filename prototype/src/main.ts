@@ -39,6 +39,7 @@ destination.setAttribute('aria-label','漫游地点')
 destination.add(new Option('漫游地点…',''))
 const outdoors=new Map([
   ['campus',{name:'中心广场',start:[728,620],to:[728,360]}],
+  ['axis',{name:'升旗广场 · 红柱与连廊',start:[718,463],to:[718,329]}],
   ['field',{name:'操场',start:[218,590],to:[218,430]}],
   ['west',{name:'西门内侧',start:[72,220],to:[250,220]}],
   ['south',{name:'南门内侧',start:[741,715],to:[741,420]}]
@@ -83,6 +84,7 @@ function toast(text:string){
 if(mobile())document.body.classList.add('compact')
 const view=createView((f,part)=>open(f,false,part),walk=>{
   document.body.classList.toggle('walking',walk)
+  if(!walk)document.body.classList.remove('cinema')
   $('orbit').classList.toggle('on',!walk);$('walk').classList.toggle('on',walk)
   $('walk-tip').hidden=!walk
   if(walk){collapse(true);if(refOn)setRef(false)}
@@ -438,6 +440,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();e
 $('map').addEventListener('webglcontextlost',suspend)
 window.addEventListener('keydown',e=>{
   if(e.isComposing||document.querySelector('dialog[open]'))return
+  if(view.walking&&e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target instanceof HTMLInputElement)){
+    document.body.classList.toggle('cinema')
+    $('map').focus({preventScroll:true})
+    return
+  }
   if(e.key==='Escape'){
     if(view.walking)view.stopWalking()
     else if(refOn)setRef(false)
@@ -482,8 +489,8 @@ function visit(id:string){
     view.inspect()
     collapse(true)
     if(!view.walking)view.startWalking()
-    view.walker.enter(xyz(pixel(outdoor.start),1.7),xyz(pixel(outdoor.to),1.7))
-    toast('左下摇杆移动 · 拖动画面转向')
+    view.walker.enter(xyz(pixel(outdoor.start),1.7),xyz(pixel(outdoor.to),id==='axis'?12:1.7))
+    toast(navigator.maxTouchPoints?'左下摇杆移动 · 拖动画面转向':'WASD 移动 · 拖动转向 · H 隐藏界面')
     return
   }
   const office=/^office([1-4])$/.exec(id)

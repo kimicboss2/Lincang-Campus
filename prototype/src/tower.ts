@@ -44,7 +44,7 @@ export function towerFloor(p:Part,x:number,z:number,y:number){
 export function tower(p:Part,g:T.Group,add:(o:T.Mesh)=>void){
   const {offset_u_m:x,radius_m:r,height_m:h}=p.pier!
   const b=new Batch(g),box=b.box,inner=1.14,outer=r-.18
-  const red=new T.MeshLambertMaterial({color:'#bd342c',side:T.DoubleSide})
+  const red=new T.MeshStandardMaterial({color:'#ae3822',roughness:.42,metalness:.12,side:T.DoubleSide})
   const wall=(y:number,height:number,gap:number)=>{
     const mesh=new T.Mesh(new T.CylinderGeometry(r,r,height,72,1,true,-Math.PI/2+gap,turn-2*gap),red)
     mesh.position.set(x,y+height/2,0)

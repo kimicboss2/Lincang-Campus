@@ -342,3 +342,7 @@ dt{color:#778780}
  .walking #walk-tip button{padding:9px 10px;min-height:42px}
  .walking #stick{bottom:max(86px,calc(env(safe-area-inset-bottom) + 70px))}
 }
+
+body.walking.cinema{--top:0px}
+.walking.cinema header,.walking.cinema main>:not(#map):not(#credit){display:none!important}
+.walking.cinema #credit{opacity:.65}
