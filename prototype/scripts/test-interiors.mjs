@@ -5,7 +5,7 @@ import * as T from 'three'
 import {readFileSync} from 'node:fs'
 const result=await build({entryPoints:['src/explore.ts'],bundle:true,write:false,format:'esm',platform:'node'})
 const {explore}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))
-const canvas={getContext:()=>({fillRect(){},fillText(){},getImageData:()=>({data:[]}),putImageData(){}})}
+const canvas={getContext:()=>({fillRect(){},fillText(){},beginPath(){},ellipse(){},fill(){},getImageData:()=>({data:[]}),putImageData(){}})}
 globalThis.document={createElement:()=>canvas}
 const plan=JSON.parse(readFileSync('campus-layout.inferred.json'))
 const models=explore()

@@ -1,3 +1,4 @@
+import {valleySky} from './valleySky'
 import {clockDue,paintClock} from './examClock'
 import {stableFrame} from './stableFrame'
 import {walkRender} from './walkRender'
@@ -176,6 +177,7 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     viewIsHome=false
     fly(xyz((isRef?osm(campus):campus).middle!),0,.002,fit(.002,0))
   }
+  const updateSky=valleySky(scene)
   let night=false
   function setNight(on:boolean){
     night=on
@@ -189,7 +191,7 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     camera.near=walking ? .14 : .45
     camera.setViewOffset(w,h,-offset,walking?0:(w<820?-12:-10),w,h)
     camera.updateProjectionMatrix()
-    const sky=night?'#12213c':walking?'#c5e2eb':'#e5f1e9'
+    const sky=night?'#12213c':walking?'#c6d7df':'#e5f1e9'
     scene.background=new T.Color(sky)
     scene.fog=walking?new T.Fog(sky,night?35:80,night?285:510):new T.Fog(sky,1000,1700)
     land.lighting(night,walking)
@@ -441,6 +443,7 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
       scene.fog.far=scene.fog.near+490
     }
     if(night&&walking)land.lantern.position.copy(camera.position).y+=.84
+    updateSky(camera,walking,night)
     models.update(camera,walking)
     paintClock()
     if(walking&&present)present(scene,camera)

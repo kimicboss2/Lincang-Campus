@@ -8,7 +8,10 @@ export function paving(p:Part,add:(mesh:T.Mesh)=>void){
   const road=['path-49','path-50','path-51','path-52'].includes(p.id)
   const across=w>d
   const y=road?(across?.066:.058):.084
-  add(surface(road?'asphalt':'stone',0,y,0,w,d))
+  // Anchor UVs to the campus, then restore the group-local mesh origin.
+  const slab=surface(road?'asphalt':'stone',p.x,y,p.z,w,d)
+  slab.position.set(0,y,0)
+  add(slab)
   if(!road)return
   for(const s of [-1,1]){
     const m=new T.Mesh(new T.PlaneGeometry(across?w:.14,across?.14:d),new T.MeshBasicMaterial({color:'#f1eee2'}))
@@ -42,10 +45,12 @@ export function grounds(root:T.Group,parts:Part[]){
   const b=new Batch(root),box=b.box
   const obstacles:number[][]=[]
   function tree(x:number,z:number,h:number){
+    const phase=x*7.3+z*13.9
+    h*=1+.13*Math.sin(phase)
     box(x,h*.31,z,.44,h*.62,.44,'#664531','rod')
     for(let i=0;i<13;i++){
-      const a=i*2.4,r=h*.15*Math.sqrt(i/12)
-      box(x+r*Math.cos(a),h*(.81-i*.014),z+r*Math.sin(a),h*.39,h*.45,h*.37,['#245334','#315d31','#47703c','#193f29'][i%4],'crown')
+      const a=i*2.4+phase,r=h*.21*Math.sqrt(i/12),size=h*(.37+.058*Math.sin(a*7))
+      box(x+r*Math.cos(a),h*(.81-i*.014),z+r*Math.sin(a),size,size*1.1,size,['#42733c','#56843a','#6e9244','#345a30'][i%4],'crown')
     }
     obstacles.push([x,z,.7,.7])
   }

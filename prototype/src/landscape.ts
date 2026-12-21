@@ -248,10 +248,10 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   scene.add(lantern)
   function lighting(night:boolean,walking:boolean){
     sun.color.setHex(night?0x9dbdff:0xfff7dc)
-    sun.intensity=night?.52:2.05
-    sky.color.setHex(night?0xa9c5ff:0xf4fbff)
-    sky.groundColor.setHex(night?0x8e93ae:0xc1d7b4)
-    sky.intensity=night?.87:1.88
+    sun.intensity=night?.52:walking?2.45:2.05
+    sky.color.setHex(night?0xa9c5ff:walking?0xc2ddff:0xf4fbff)
+    sky.groundColor.setHex(night?0x8e93ae:walking?0xdec6a7:0xc1d7b4)
+    sky.intensity=night?.87:walking?1.36:1.88
     lantern.intensity=night&&walking?19:0
   }
 
