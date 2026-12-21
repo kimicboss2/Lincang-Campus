@@ -1,0 +1,13 @@
+/*.zip
+.env
+.env.*
+!.env.example
+.vs/
+DerivedDataCache/
+Binaries/
+Intermediate/
+Saved/
+*.sln
+*.suo
+*.local
+/raw-media/

@@ -1,0 +1,1905 @@
+{
+  "type": "FeatureCollection",
+  "schemaVersion": "1.0",
+  "checkedOn": "2026-12-20",
+  "school": {
+    "name": "临沧市第一中学",
+    "scope": "高中部",
+    "address": "云南省临沧市临翔区正阳路1号",
+    "addressSources": [
+      "address",
+      "intro"
+    ],
+    "alternateAddress": {
+      "text": "灵山路1号",
+      "sourceId": "am_school",
+      "status": "地图口径，未核门牌变更或别名关系"
+    },
+    "excluded": [
+      "临沧市临翔区第一中学"
+    ],
+    "exclusionSourceIds": [
+      "am_district"
+    ],
+    "reportedAreas": {
+      "landMu": 300,
+      "floorM2": 83750,
+      "greenM2": 84000,
+      "greenPercent": 43,
+      "sourceId": "intro"
+    },
+    "osmAreaApproxM2": 243122,
+    "areaWarning": "校方占地折合约 20 万平方米，OSM 参考面大约 22%，勿据此缩放。"
+  },
+  "confidenceGuide": {
+    "verified": "有直接图文依据，仅限描述的事实。",
+    "inferred": "候选或未经测绘确认的参考几何。",
+    "placeholder": "待查问题，不代表存在。"
+  },
+  "dataGuide": {
+    "coordinates": "GeoJSON WGS84 [经度,纬度]，无 Z。仅 OSM 线面含原始顶点。",
+    "null": "未核实，不补零。geometry 为 null 时不落图。",
+    "name": "公开名称或原始名称。label 为阅读提示，可为功能描述。",
+    "counting": "功能、照片观察和几何是互有关联的记录，不能按 feature 数量统计楼栋。",
+    "status": "所有入口均未确认当前通行状态。"
+  },
+  "osmQuery": {
+    "boundsWSEN": [
+      100.1,
+      23.876,
+      100.109,
+      23.883
+    ],
+    "overpassQL": "[out:json][timeout:25];nwr(23.876,100.100,23.883,100.109);out geom;",
+    "baseUTC": "2026-12-20T08:32:58Z",
+    "roadSelection": "保留框内连续原节点及两端紧邻的一个框外节点（如有），可在显示时裁剪。"
+  },
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/copyright",
+  "osmLicense": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "sources": {
+    "intro": {
+      "title": "校方｜学校简介",
+      "url": "http://www.lcyzh.com/zjyz/xxjj.htm"
+    },
+    "address": {
+      "title": "校方｜联系我们",
+      "url": "http://www.lcyzh.com/ygfw/lxwm.htm"
+    },
+    "past": {
+      "title": "校方旧版简介｜2014-03-25，互联网档案馆存档",
+      "url": "https://web.archive.org/web/20160305165114/http://www.lcyzh.com/newsInfo.aspx?pkId=13420"
+    },
+    "equipment": {
+      "title": "校方｜教育设施",
+      "url": "http://www.lcyzh.com/zjyz/jyss1.htm"
+    },
+    "dorm": {
+      "title": "校方｜后勤工作，2020-06-03 宿舍热水改造标题",
+      "url": "http://www.lcyzh.com/ygfw/hqgz.htm"
+    },
+    "meal": {
+      "title": "校方｜巡察整改通报，2025-12-27",
+      "url": "http://www.lcyzh.com/info/1078/1425.htm"
+    },
+    "brand": {
+      "title": "校方｜网站页首图",
+      "url": "http://www.lcyzh.com/images/logo2.png"
+    },
+    "pano": {
+      "title": "校方｜学校全景",
+      "url": "http://www.lcyzh.com/info/1057/1029.htm"
+    },
+    "arts": {
+      "title": "校方｜艺体楼",
+      "url": "http://www.lcyzh.com/info/1057/1028.htm"
+    },
+    "front": {
+      "title": "校方｜临沧市第一中学",
+      "url": "http://www.lcyzh.com/info/1057/1030.htm"
+    },
+    "cafe": {
+      "title": "校方｜墨香斋书吧",
+      "url": "http://www.lcyzh.com/info/1057/1031.htm"
+    },
+    "upper": {
+      "title": "校方｜墨香斋（二楼）",
+      "url": "http://www.lcyzh.com/info/1057/1130.htm"
+    },
+    "reading": {
+      "title": "中国全民阅读网｜临沧市第一中学墨香斋，2024-04-16",
+      "url": "https://www.nationalreading.gov.cn/ydkj/dmsg/202404/t20240416_842977.html"
+    },
+    "admission": {
+      "title": "搜狐用户转载｜2025 年高中招生简章，2025-06-29，仅作图文旁证",
+      "url": "https://m.sohu.com/a/908973927_121123842"
+    },
+    "south1": {
+      "title": "Wikimedia Commons｜瑞丽江的河水，CC BY-SA 4.0。摘要校名冲突，以门牌核验。",
+      "url": "https://commons.wikimedia.org/wiki/File:临沧市第一中学_-_南门_-_2024-10-14_01.jpg"
+    },
+    "south2": {
+      "title": "Wikimedia Commons｜瑞丽江的河水，CC BY-SA 4.0。摘要校名冲突，以门牌核验。",
+      "url": "https://commons.wikimedia.org/wiki/File:临沧市第一中学_-_南门_-_2024-10-14_02.jpg"
+    },
+    "west": {
+      "title": "Wikimedia Commons｜瑞丽江的河水，CC BY-SA 4.0。摘要校名冲突，以门牌核验。",
+      "url": "https://commons.wikimedia.org/wiki/File:临沧市第一中学_-_西门_-_2024-10-14.jpg"
+    },
+    "am_school": {
+      "title": "高德地点｜市一中，仅核对文字",
+      "url": "https://www.amap.com/place/B037300OE9"
+    },
+    "am_south": {
+      "title": "高德地点｜南1门，仅核对文字",
+      "url": "https://www.amap.com/place/B0FFLHNJ00"
+    },
+    "am_west": {
+      "title": "高德地点｜西门，仅核对文字",
+      "url": "https://www.amap.com/place/B0IDZZ6NMZ"
+    },
+    "am_ne": {
+      "title": "高德地点｜东北门，仅核对文字",
+      "url": "https://www.amap.com/place/B0FFLHNJTX"
+    },
+    "am_nw": {
+      "title": "高德地点｜西北门，仅核对文字",
+      "url": "https://www.amap.com/place/B0KUKM4PP5"
+    },
+    "am_park": {
+      "title": "高德地点｜停车场，仅核对文字",
+      "url": "https://www.amap.com/place/B0L39GRFTU"
+    },
+    "am_arts": {
+      "title": "高德地点｜艺体楼，仅核对文字",
+      "url": "https://www.amap.com/place/B0G25ZTMBO"
+    },
+    "am_district": {
+      "title": "高德地点｜临翔区第一中学，仅核对文字",
+      "url": "https://www.amap.com/place/B0373000IO"
+    },
+    "construction": {
+      "title": "云南巨浩建设工程有限公司｜临沧市第一中学音艺教学楼建设项目",
+      "url": "http://ynjhjs.com/snewsdetail_176.htm"
+    },
+    "osm": {
+      "title": "OSM API｜原始节点及 way，© OpenStreetMap contributors，ODbL 1.0",
+      "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=100.100,23.876,100.109,23.883"
+    },
+    "overpass": {
+      "title": "Overpass｜同源复查，查询语句见 osmQuery",
+      "url": "https://overpass-api.de/api/interpreter"
+    }
+  },
+  "relationships": [
+    {
+      "fromId": "west",
+      "toId": "arts",
+      "confidence": "inferred",
+      "description": "从西门外向内看，艺体楼在画面左侧。",
+      "sourceIds": [
+        "west",
+        "arts"
+      ]
+    },
+    {
+      "fromId": "arts",
+      "toId": "water",
+      "confidence": "inferred",
+      "description": "艺体楼与水面同景，未量距。",
+      "sourceIds": [
+        "arts"
+      ]
+    },
+    {
+      "fromId": "south",
+      "toId": "plaza",
+      "confidence": "inferred",
+      "description": "校名墙后为铺装空间，依据两期照片比对。",
+      "sourceIds": [
+        "south1",
+        "front"
+      ]
+    },
+    {
+      "fromId": "field",
+      "toId": "courts",
+      "confidence": "inferred",
+      "description": "跑道与篮球场在图中相邻。",
+      "sourceIds": [
+        "pano"
+      ]
+    },
+    {
+      "fromId": "teaching_candidate",
+      "toId": "wings",
+      "confidence": "inferred",
+      "description": "用途候选，不能对应任何一翼。",
+      "sourceIds": [
+        "pano",
+        "intro"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/1095446860",
+        "osmVersion": 1,
+        "osmTimestamp": "2022-09-17T17:27:40Z",
+        "description": "OSM 标注为临沧市第一中学，含维基数据 Q20062563。仅作校区参考轮廓，未取得校方测绘界线。",
+        "tags": {
+          "amenity": "school",
+          "name": "临沧市第一中学",
+          "wikidata": "Q20062563",
+          "wikipedia": "zh:临沧市第一中学"
+        },
+        "osmNodeIds": [
+          10032079400,
+          10032079418,
+          10032079417,
+          10032079416,
+          10032079415,
+          10032079414,
+          10032079413,
+          10032079412,
+          10032079411,
+          10032079410,
+          10032079409,
+          10032079408,
+          10032079407,
+          10032079406,
+          10032079405,
+          10032079404,
+          10032079403,
+          10032079402,
+          10032079401,
+          10032079400
+        ],
+        "kind": "campus_outline",
+        "name": "临沧市第一中学",
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1021618, 23.8819502],
+            [100.101977, 23.8819739],
+            [100.1017441, 23.8797468],
+            [100.1020324, 23.8796792],
+            [100.1018328, 23.8780165],
+            [100.1035958, 23.8776245],
+            [100.1045715, 23.8774453],
+            [100.10544, 23.8773135],
+            [100.1058835, 23.877202],
+            [100.1063233, 23.8770128],
+            [100.1065562, 23.8770026],
+            [100.1066744, 23.8771006],
+            [100.1067742, 23.8772595],
+            [100.1072104, 23.8789763],
+            [100.1073914, 23.8790844],
+            [100.1076058, 23.8799665],
+            [100.1078867, 23.8799158],
+            [100.1079791, 23.8805477],
+            [100.107835, 23.8807336],
+            [100.1021618, 23.8819502]
+          ]
+        ]
+      },
+      "id": "osm-way-1095446860"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200984",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为足球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "soccer"
+        },
+        "osmNodeIds": [
+          7848871372,
+          7848871375,
+          7848871374,
+          7848871373,
+          7848871372
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1030508, 23.8781831],
+            [100.103297, 23.8790891],
+            [100.1026501, 23.8792361],
+            [100.1024038, 23.8783301],
+            [100.1030508, 23.8781831]
+          ]
+        ]
+      },
+      "id": "osm-way-841200984"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200985",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848871376,
+          7848871377,
+          7848871378,
+          7848871379,
+          7848871376
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1033296, 23.8778244],
+            [100.1033893, 23.8780632],
+            [100.1032496, 23.8780924],
+            [100.1031899, 23.8778536],
+            [100.1033296, 23.8778244]
+          ]
+        ]
+      },
+      "id": "osm-way-841200985"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200986",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848871380,
+          7848871381,
+          7848871382,
+          7848871383,
+          7848871380
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1034982, 23.8777864],
+            [100.1035597, 23.8780249],
+            [100.1034228, 23.8780544],
+            [100.1033614, 23.8778159],
+            [100.1034982, 23.8777864]
+          ]
+        ]
+      },
+      "id": "osm-way-841200986"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200987",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848871384,
+          7848923385,
+          7848923386,
+          7848923387,
+          7848871384
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.103571, 23.87808],
+            [100.1036324, 23.8783185],
+            [100.1034955, 23.878348],
+            [100.1034341, 23.8781095],
+            [100.103571, 23.87808]
+          ]
+        ]
+      },
+      "id": "osm-way-841200987"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200988",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848923388,
+          7848923389,
+          7848923390,
+          7848923391,
+          7848923388
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1034002, 23.8781225],
+            [100.1034599, 23.8783613],
+            [100.1033202, 23.8783905],
+            [100.1032604, 23.8781517],
+            [100.1034002, 23.8781225]
+          ]
+        ]
+      },
+      "id": "osm-way-841200988"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200989",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848923392,
+          7848923393,
+          7848923394,
+          7848923395,
+          7848923392
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1034715, 23.8784238],
+            [100.1035312, 23.8786626],
+            [100.1033915, 23.8786918],
+            [100.1033318, 23.878453],
+            [100.1034715, 23.8784238]
+          ]
+        ]
+      },
+      "id": "osm-way-841200989"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200990",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848923396,
+          7848923397,
+          7848923398,
+          7848923399,
+          7848923396
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1036461, 23.8783833],
+            [100.1037075, 23.8786218],
+            [100.1035707, 23.8786513],
+            [100.1035093, 23.8784128],
+            [100.1036461, 23.8783833]
+          ]
+        ]
+      },
+      "id": "osm-way-841200990"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200991",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848923400,
+          7848923401,
+          7848923402,
+          7848923403,
+          7848923400
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1037173, 23.8786708],
+            [100.1037788, 23.8789093],
+            [100.1036419, 23.8789387],
+            [100.1035805, 23.8787002],
+            [100.1037173, 23.8786708]
+          ]
+        ]
+      },
+      "id": "osm-way-841200991"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200992",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848923404,
+          7848923405,
+          7848923406,
+          7848923407,
+          7848923404
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1035427, 23.8787248],
+            [100.1036025, 23.8789635],
+            [100.1034627, 23.8789928],
+            [100.103403, 23.878754],
+            [100.1035427, 23.8787248]
+          ]
+        ]
+      },
+      "id": "osm-way-841200992"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200993",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为足球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "soccer"
+        },
+        "osmNodeIds": [
+          7848923408,
+          7848923409,
+          7848923410,
+          7848923411,
+          7848923408
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1050466, 23.8811419],
+            [100.1049524, 23.8807915],
+            [100.105565, 23.8806537],
+            [100.1056592, 23.8810042],
+            [100.1050466, 23.8811419]
+          ]
+        ]
+      },
+      "id": "osm-way-841200993"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200994",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为足球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "soccer"
+        },
+        "osmNodeIds": [
+          7848923412,
+          7848923415,
+          7848923414,
+          7848923413,
+          7848923412
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1049002, 23.8808166],
+            [100.1049802, 23.8811666],
+            [100.1047897, 23.881203],
+            [100.1047098, 23.880853],
+            [100.1049002, 23.8808166]
+          ]
+        ]
+      },
+      "id": "osm-way-841200994"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200995",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848923416,
+          7848923419,
+          7848923418,
+          7848923417,
+          7848923416
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1074797, 23.8806316],
+            [100.1073741, 23.880657],
+            [100.1073204, 23.8804705],
+            [100.107426, 23.880445],
+            [100.1074797, 23.8806316]
+          ]
+        ]
+      },
+      "id": "osm-way-841200995"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/841200996",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "OSM 标注为篮球场，各顶点均在学校参考轮廓内，边线未与轮廓相交。现状、场地尺寸及归属待核。",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "basketball"
+        },
+        "osmNodeIds": [
+          7848923420,
+          7848923423,
+          7848923422,
+          7848923421,
+          7848923420
+        ],
+        "kind": "pitch",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.1074116, 23.8803847],
+            [100.107306, 23.8804102],
+            [100.1072523, 23.8802236],
+            [100.1073579, 23.8801982],
+            [100.1074116, 23.8803847]
+          ]
+        ]
+      },
+      "id": "osm-way-841200996"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/251121735",
+        "osmVersion": 15,
+        "osmTimestamp": "2024-11-22T13:47:27Z",
+        "description": "东南方路段，OSM 标注祥临公路 G214。仅截取连续原节点，非整条道路。",
+        "tags": {
+          "highway": "trunk",
+          "name": "祥临公路",
+          "ref": "G214"
+        },
+        "osmNodeIds": [
+          7527133933,
+          2574064169,
+          2574064186,
+          7848923424,
+          2574064185,
+          1980779409
+        ],
+        "kind": "road",
+        "name": "祥临公路",
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1098427, 23.8796998],
+          [100.108596, 23.8786779],
+          [100.1079522, 23.8779813],
+          [100.107741, 23.8776418],
+          [100.1071653, 23.8767163],
+          [100.1060125, 23.8746114]
+        ]
+      },
+      "id": "osm-way-251121735"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/384654590",
+        "osmVersion": 2,
+        "osmTimestamp": "2021-03-30T06:55:50Z",
+        "description": "南侧接入环形道路，OSM 标注灵山路。仅截取连续原节点，非整条道路。",
+        "tags": {
+          "highway": "residential",
+          "name": "灵山路",
+          "source": "Bing"
+        },
+        "osmNodeIds": [
+          3879973937,
+          3879973947
+        ],
+        "kind": "road",
+        "name": "灵山路",
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1041627, 23.8750127],
+          [100.1047389, 23.8770149]
+        ]
+      },
+      "id": "osm-way-384654590"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/384654591",
+        "osmVersion": 4,
+        "osmTimestamp": "2021-03-30T06:50:08Z",
+        "description": "校区西侧，OSM 标注团结路。仅截取连续原节点，非整条道路。",
+        "tags": {
+          "highway": "tertiary",
+          "name": "团结路",
+          "source": "Mapbox"
+        },
+        "osmNodeIds": [
+          3879973949,
+          3879973938,
+          3879973946,
+          3879973943,
+          3879973944,
+          7527134122,
+          1980779411
+        ],
+        "kind": "road",
+        "name": "团结路",
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1011736, 23.8849453],
+          [100.1017772, 23.8829362],
+          [100.1018468, 23.8824933],
+          [100.1018704, 23.8821169],
+          [100.1018162, 23.8812511],
+          [100.1013618, 23.8779355],
+          [100.1011002, 23.8756576]
+        ]
+      },
+      "id": "osm-way-384654591"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/804727243",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-05-16T19:25:35Z",
+        "description": "南侧环形道路，OSM 记录 oneway=yes。OSM 未给出路名。",
+        "tags": {
+          "highway": "residential",
+          "oneway": "yes"
+        },
+        "osmNodeIds": [
+          7527134113,
+          7527134114,
+          7527134115,
+          7527134116,
+          7527134117,
+          7527134118,
+          7527134119,
+          7527134120,
+          3879973947,
+          7527134103,
+          7527134106,
+          7527134107,
+          7527134108,
+          7527134109,
+          7527134110,
+          7527134111,
+          7527134112,
+          7527134104,
+          7527134105,
+          7527134113
+        ],
+        "kind": "road",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1047262, 23.8772092],
+          [100.1046946, 23.8771938],
+          [100.10467, 23.87717],
+          [100.1046551, 23.8771402],
+          [100.1046514, 23.8771077],
+          [100.1046593, 23.8770757],
+          [100.104678, 23.8770478],
+          [100.1047055, 23.8770268],
+          [100.1047389, 23.8770149],
+          [100.1047757, 23.8770136],
+          [100.104811, 23.8770235],
+          [100.1048407, 23.8770434],
+          [100.1048616, 23.8770712],
+          [100.1048713, 23.8771037],
+          [100.1048688, 23.8771374],
+          [100.1048542, 23.8771683],
+          [100.1048294, 23.8771932],
+          [100.1047969, 23.8772092],
+          [100.1047615, 23.8772145],
+          [100.1047262, 23.8772092]
+        ]
+      },
+      "id": "osm-way-804727243"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/804727244",
+        "osmVersion": 2,
+        "osmTimestamp": "2020-08-18T08:51:21Z",
+        "description": "南侧环形道路向西接团结路。OSM 未给出路名。",
+        "tags": {
+          "highway": "residential"
+        },
+        "osmNodeIds": [
+          7527134115,
+          7527134121,
+          7527134122,
+          7822457698
+        ],
+        "kind": "road",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.10467, 23.87717],
+          [100.1043957, 23.8772942],
+          [100.1013618, 23.8779355],
+          [100.098911, 23.8784845]
+        ]
+      },
+      "id": "osm-way-804727244"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/804727245",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-05-16T19:25:35Z",
+        "description": "南侧环形道路向东南接 G214。OSM 未给出路名。",
+        "tags": {
+          "highway": "residential"
+        },
+        "osmNodeIds": [
+          7527134109,
+          7527134123,
+          7527134124,
+          7527134125,
+          7527134126,
+          7527134127,
+          7527134128,
+          7527134129,
+          7527134130,
+          7527134131,
+          2574064185
+        ],
+        "kind": "road",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1048713, 23.8771037],
+          [100.1054524, 23.8771474],
+          [100.1055484, 23.8771828],
+          [100.1056094, 23.8771913],
+          [100.1056574, 23.8771862],
+          [100.1060401, 23.8769514],
+          [100.1061555, 23.8768729],
+          [100.1065873, 23.8768141],
+          [100.1067938, 23.8768533],
+          [100.1069306, 23.8768288],
+          [100.1071653, 23.8767163]
+        ]
+      },
+      "id": "osm-way-804727245"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/804727246",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-05-16T19:25:35Z",
+        "description": "从南侧环形道路向北，跨越学校参考轮廓。没有入口标签，不能单独据此定位校门。OSM 未给出路名。",
+        "tags": {
+          "highway": "residential"
+        },
+        "osmNodeIds": [
+          7527134104,
+          7527134132
+        ],
+        "kind": "road",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1047969, 23.8772092],
+          [100.104888, 23.8775141]
+        ]
+      },
+      "id": "osm-way-804727246"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/804727247",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-05-16T19:25:35Z",
+        "description": "北侧道路。OSM 未给出路名。",
+        "tags": {
+          "highway": "residential"
+        },
+        "osmNodeIds": [
+          3879973943,
+          7527134142,
+          7527134133
+        ],
+        "kind": "road",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1018704, 23.8821169],
+          [100.1042159, 23.8815985],
+          [100.108073, 23.880746]
+        ]
+      },
+      "id": "osm-way-804727247"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/804727248",
+        "osmVersion": 2,
+        "osmTimestamp": "2020-08-27T08:24:08Z",
+        "description": "东侧道路。OSM 未给出路名。仅截取连续原节点，非整条道路。",
+        "tags": {
+          "highway": "residential"
+        },
+        "osmNodeIds": [
+          7527134136,
+          7527134137,
+          7527134138,
+          7527134139,
+          7527134140,
+          7527134133,
+          7527134141,
+          7848923424
+        ],
+        "kind": "road",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1076546, 23.8830309],
+          [100.1077112, 23.8828965],
+          [100.1081012, 23.8820177],
+          [100.1081747, 23.8817851],
+          [100.108186, 23.8815576],
+          [100.108073, 23.880746],
+          [100.1079995, 23.8802136],
+          [100.107741, 23.8776418]
+        ]
+      },
+      "id": "osm-way-804727248"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "confidence": "inferred",
+        "source": "https://www.openstreetmap.org/way/804727249",
+        "osmVersion": 1,
+        "osmTimestamp": "2020-05-16T19:25:35Z",
+        "description": "从北侧道路向北延伸。OSM 未给出路名。",
+        "tags": {
+          "highway": "residential"
+        },
+        "osmNodeIds": [
+          7527134142,
+          7527134143
+        ],
+        "kind": "road",
+        "name": null,
+        "sourceIds": [
+          "osm",
+          "overpass"
+        ],
+        "geometryConfidence": "inferred",
+        "levels": null,
+        "heightM": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [100.1042159, 23.8815985],
+          [100.1049523, 23.8844524]
+        ]
+      },
+      "id": "osm-way-804727249"
+    },
+    {
+      "type": "Feature",
+      "id": "project",
+      "properties": {
+        "kind": "project_record",
+        "label": "音艺教学楼项目线索",
+        "name": null,
+        "confidence": "inferred",
+        "sourceIds": [
+          "construction",
+          "arts"
+        ],
+        "description": "企业展示的是建设项目和工地照片，未确认竣工对应物或与艺体楼的关系，不新增实体楼。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://ynjhjs.com/snewsdetail_176.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "globe",
+      "properties": {
+        "kind": "landmark",
+        "label": "地球造型雕塑",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "admission"
+        ],
+        "description": "转载图可辨托举地球造型及校徽。仅确认拍摄时的外观，现址未核。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "https://m.sohu.com/a/908973927_121123842"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "stone",
+      "properties": {
+        "kind": "landmark",
+        "label": "校训景石",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "admission",
+          "brand"
+        ],
+        "description": "转载图显示红色“诚则成”题字，与校方页首图校训一致，未核实方位。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "https://m.sohu.com/a/908973927_121123842"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "south",
+      "properties": {
+        "kind": "gate",
+        "label": "南门",
+        "name": "南门",
+        "confidence": "verified",
+        "sourceIds": [
+          "south1",
+          "south2",
+          "front",
+          "am_south"
+        ],
+        "description": "门柱与校名墙、校方照片相符。高德称南1门，暂不据此拆分或推定其他南门。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "https://commons.wikimedia.org/wiki/File:临沧市第一中学_-_南门_-_2024-10-14_01.jpg"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "west",
+      "properties": {
+        "kind": "gate",
+        "label": "西门",
+        "name": "西门",
+        "confidence": "verified",
+        "sourceIds": [
+          "west",
+          "am_west",
+          "arts"
+        ],
+        "description": "照片校牌与门柱可辨，面向校内画面左侧有艺体楼。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "https://commons.wikimedia.org/wiki/File:临沧市第一中学_-_西门_-_2024-10-14.jpg"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "ne",
+      "properties": {
+        "kind": "gate",
+        "label": "东北门候选",
+        "name": null,
+        "confidence": "inferred",
+        "sourceIds": [
+          "am_ne"
+        ],
+        "description": "仅有市一中东北门地图条目，尚无现场门牌或校方佐证。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "https://www.amap.com/place/B0FFLHNJTX"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "nw",
+      "properties": {
+        "kind": "gate",
+        "label": "西北门候选",
+        "name": null,
+        "confidence": "inferred",
+        "sourceIds": [
+          "am_nw"
+        ],
+        "description": "仅地图条目，未见清晰门牌或校方说明。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "https://www.amap.com/place/B0KUKM4PP5"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "parking",
+      "properties": {
+        "kind": "area",
+        "label": "停车区域候选",
+        "name": null,
+        "confidence": "inferred",
+        "sourceIds": [
+          "am_park",
+          "pano"
+        ],
+        "description": "地图有停车场条目，全景可见停放车辆，两者不能定位到同一块场地。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "https://www.amap.com/place/B0L39GRFTU"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "wings",
+      "properties": {
+        "kind": "building_group",
+        "label": "多翼楼群",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "pano",
+          "front"
+        ],
+        "description": "照片有平行楼翼、连廊、浅色立面、重复开间及屋顶圆顶。楼栋边界、栋数和用途未定。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/info/1057/1029.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "teaching",
+      "properties": {
+        "kind": "function",
+        "label": "教学用房",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "intro",
+          "equipment"
+        ],
+        "description": "多媒体教室、录播教室、云语言教室、音美专业教室等得到校方确认。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/xxjj.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "teaching_candidate",
+      "properties": {
+        "kind": "building_group",
+        "label": "教学楼对应关系待核",
+        "name": null,
+        "confidence": "inferred",
+        "sourceIds": [
+          "pano",
+          "front",
+          "intro"
+        ],
+        "description": "多翼楼群中可能有教学楼，缺楼名与楼栋对照，禁止独立生成。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/info/1057/1029.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "labs",
+      "properties": {
+        "kind": "function",
+        "label": "实验室",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "equipment",
+          "intro"
+        ],
+        "description": "生物实验室、人工智能实验室、创新实验室见校方资料。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/jyss1.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "lab_unknown",
+      "properties": {
+        "kind": "building",
+        "label": "独立实验楼待核",
+        "name": null,
+        "confidence": "placeholder",
+        "sourceIds": [
+          "equipment",
+          "intro"
+        ],
+        "description": "只找到实验室资料。此项是查证任务，不主张存在独立楼。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/jyss1.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "library",
+      "properties": {
+        "kind": "building",
+        "label": "墨香斋图书馆",
+        "name": "墨香斋",
+        "confidence": "verified",
+        "sourceIds": [
+          "reading",
+          "intro",
+          "upper",
+          "cafe",
+          "admission"
+        ],
+        "description": "中国全民阅读网明确“共两层，占地面积1500平方米”，一楼实体书吧，二楼图书馆。2022 年校方有二楼照片。报道面积不用于推算边长。",
+        "geometryConfidence": null,
+        "levels": 2,
+        "heightM": null,
+        "levelsSourceId": "reading",
+        "reportedSiteAreaM2": 1500,
+        "source": "https://www.nationalreading.gov.cn/ydkj/dmsg/202404/t20240416_842977.html"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "arts",
+      "properties": {
+        "kind": "building",
+        "label": "艺体楼",
+        "name": "艺体楼",
+        "confidence": "verified",
+        "sourceIds": [
+          "arts",
+          "intro",
+          "west",
+          "am_arts",
+          "admission"
+        ],
+        "description": "校方题图有楼名、浅色框架、红色横带与玻璃窗，前景为水面。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/info/1057/1028.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "dorm",
+      "properties": {
+        "kind": "function",
+        "label": "学生宿舍",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "dorm",
+          "admission"
+        ],
+        "description": "热水改造验收标题与高中简章转载相互印证，未知宿舍楼数量和边界。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/ygfw/hqgz.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "canteen",
+      "properties": {
+        "kind": "function",
+        "label": "学生食堂",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "meal",
+          "admission"
+        ],
+        "description": "整改通报明确重新对食堂招标，转载图见长桌与蓝色圆凳。未核独栋情况。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/info/1078/1425.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "field",
+      "properties": {
+        "kind": "area",
+        "label": "运动场与跑道",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "intro",
+          "pano"
+        ],
+        "description": "校方称标准运动场，图示红色弧形跑道，未确认周长、道数或对应的 OSM 球场。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/xxjj.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "courts",
+      "properties": {
+        "kind": "area",
+        "label": "篮球场区",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "pano",
+          "osm"
+        ],
+        "description": "校方全景见篮球架与成排场地。此条记存在性，各候选面见 OSM 图层，不能重复计数。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/info/1057/1029.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "water",
+      "properties": {
+        "kind": "landscape",
+        "label": "校园水面",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "pano",
+          "arts",
+          "admission"
+        ],
+        "description": "全景可见水岸，艺体楼前景也有水面，未核水体名称、数量与岸线。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/info/1057/1029.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "banks",
+      "properties": {
+        "kind": "landscape",
+        "label": "岸边小亭与跨水小桥",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "pano"
+        ],
+        "description": "学校全景第一张可辨岸边小亭和跨水通道，未核材质与尺度。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/info/1057/1029.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "green",
+      "properties": {
+        "kind": "landscape",
+        "label": "绿地与林荫道路",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "intro",
+          "pano",
+          "front"
+        ],
+        "description": "校方自报绿化面积 8.4 万平方米，全景及校名墙后有成排乔木。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/xxjj.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "plaza",
+      "properties": {
+        "kind": "area",
+        "label": "门内铺装开敞地",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "front",
+          "south1",
+          "admission"
+        ],
+        "description": "灰色规则铺装、树列、雕像、旗杆和远端红柱、连廊可辨。未查到广场正式名称。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/info/1057/1030.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "science",
+      "properties": {
+        "kind": "function",
+        "label": "中学科技馆",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "equipment"
+        ],
+        "description": "校方列有该设施，未核实所在楼栋、独立性与空间范围。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/jyss1.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "development",
+      "properties": {
+        "kind": "function",
+        "label": "学生发展中心",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "intro",
+          "admission"
+        ],
+        "description": "校方列有该设施，未核实所在楼栋、独立性与空间范围。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/xxjj.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "media",
+      "properties": {
+        "kind": "function",
+        "label": "融媒体中心",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "intro"
+        ],
+        "description": "校方列有该设施，未核实所在楼栋、独立性与空间范围。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/xxjj.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "hall",
+      "properties": {
+        "kind": "function",
+        "label": "演播厅",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "intro",
+          "equipment"
+        ],
+        "description": "校方列有该设施，未核实所在楼栋、独立性与空间范围。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/xxjj.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "station",
+      "properties": {
+        "kind": "function",
+        "label": "校园电视台",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "equipment",
+          "intro"
+        ],
+        "description": "校方列有该设施，未核实所在楼栋、独立性与空间范围。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/jyss1.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "honors",
+      "properties": {
+        "kind": "function",
+        "label": "师生荣誉展室",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "equipment",
+          "intro"
+        ],
+        "description": "校方列有该设施，未核实所在楼栋、独立性与空间范围。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/jyss1.htm"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "id": "law",
+      "properties": {
+        "kind": "function",
+        "label": "临沧市青少年法治警示教育基地",
+        "name": null,
+        "confidence": "verified",
+        "sourceIds": [
+          "intro",
+          "admission"
+        ],
+        "description": "校方列有该设施，未核实所在楼栋、独立性与空间范围。",
+        "geometryConfidence": null,
+        "levels": null,
+        "heightM": null,
+        "source": "http://www.lcyzh.com/zjyz/xxjj.htm"
+      },
+      "geometry": null
+    }
+  ]
+}

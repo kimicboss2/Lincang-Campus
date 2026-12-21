@@ -1,0 +1,8 @@
+node_modules/
+dist/
+scratch/
+*.local
+
+/lincang-campus.zip
+/campus-offline.html
+/campus-offline.zip

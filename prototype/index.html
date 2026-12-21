@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>临沧市第一中学高中部 · 3D 校园地图</title>
+  <link rel="icon" href="./src/mark.svg" type="image/svg+xml">
+</head>
+<body>
+<noscript><style>body{overflow:auto!important}main,header{display:none!important}</style><p>启用 JavaScript 即可操作 3D 地图。下方为高中部参考图。</p><img style="width:100%" alt="临沧市第一中学高中部参考图" src="./campus-reference.png"></noscript>
+<header></header>
+<main>
+  <canvas id="map" tabindex="0" aria-label="3D 校园交互地图"></canvas>
+  <div id="labels"></div>
+  <div id="models" class="card" role="group" aria-label="v0.3 卫星图图层">
+    <button id="layer-verified" aria-pressed="true" title="墨香斋与南西两门，位置为图上估读">Verified</button>
+    <button id="layer-inferred" aria-pressed="true" title="照片推断、用户指认与道路试排">Photo Inferred</button>
+    <button id="layer-placeholder" aria-pressed="true" title="未标注屋面">Placeholder</button>
+    <button id="overlay" aria-pressed="false" title="切换到原 OSM 参考图与校准">Reference Overlay</button>
+  </div>
+  <div id="warning"></div>
+  <aside id="panel" class="card"></aside>
+  <button id="open-panel" class="card"></button>
+  <div id="tools"></div>
+  <div id="reference" class="card"></div>
+  <nav id="jumps" class="card" aria-label="快捷定位"></nav>
+  <div id="walk-tip" class="card" hidden></div>
+  <div id="stick"><div></div></div>
+  <div id="scale"></div>
+  <div id="credit"><span>植被为装饰示意 · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+  <div id="startup" role="status"><div>正在加载高中部地图…</div></div>
+  <div id="toast" role="status"></div>
+</main>
+<dialog></dialog>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

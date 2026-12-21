@@ -1,0 +1,2107 @@
+{
+  "version": "0.3.1",
+  "frame": "按用户卫星截图像素估读，图像左上为原点。rect_px 为左、上、宽、高。比例仅供展示，不是地理配准。",
+  "image_px": [
+    1145,
+    789
+  ],
+  "scale": 0.47,
+  "angle_deg": 0,
+  "outline_px": [
+    [
+      0,
+      7
+    ],
+    [
+      1121,
+      7
+    ],
+    [
+      1131,
+      240
+    ],
+    [
+      1133,
+      680
+    ],
+    [
+      1106,
+      751
+    ],
+    [
+      888,
+      760
+    ],
+    [
+      783,
+      767
+    ],
+    [
+      650,
+      767
+    ],
+    [
+      64,
+      752
+    ],
+    [
+      0,
+      727
+    ],
+    [
+      0,
+      7
+    ]
+  ],
+  "pitchRects": {
+    "osm-way-841200984": [
+      145,
+      429,
+      150,
+      220
+    ],
+    "osm-way-841200985": [
+      335,
+      635,
+      37,
+      70
+    ],
+    "osm-way-841200986": [
+      376,
+      635,
+      37,
+      70
+    ],
+    "osm-way-841200987": [
+      335,
+      559,
+      37,
+      70
+    ],
+    "osm-way-841200988": [
+      376,
+      559,
+      37,
+      70
+    ],
+    "osm-way-841200989": [
+      335,
+      483,
+      37,
+      70
+    ],
+    "osm-way-841200990": [
+      376,
+      483,
+      37,
+      70
+    ],
+    "osm-way-841200991": [
+      335,
+      407,
+      37,
+      70
+    ],
+    "osm-way-841200992": [
+      376,
+      407,
+      37,
+      70
+    ]
+  },
+  "referenceOnlyPitchIds": [
+    "osm-way-841200993",
+    "osm-way-841200994",
+    "osm-way-841200995",
+    "osm-way-841200996"
+  ],
+  "supplementalRecords": [
+    {
+      "id": "multiHall",
+      "label": "综合馆",
+      "description": "卫星截图红字综合，对应用户此前指认的综合馆。"
+    },
+    {
+      "id": "barber",
+      "label": "理发店",
+      "description": "局部图一上部红字理发店，位于二食堂与洗衣房之间。"
+    },
+    {
+      "id": "laundry",
+      "label": "洗衣房",
+      "description": "局部图一右上红字洗衣房。浅蓝屋面，东南侧向外凸出。"
+    },
+    {
+      "id": "westRoom",
+      "label": "教材室",
+      "description": "用户确认局部图二科技楼北侧为教材室。"
+    },
+    {
+      "id": "auditorium",
+      "label": "报告厅",
+      "description": "局部图二行政楼北侧蓝顶标注。与东侧墨香斋分开建模。"
+    }
+  ],
+  "features": [
+    {
+      "id": "track-01",
+      "kind": "track",
+      "featureId": "field",
+      "rect_px": [
+        117,
+        351,
+        198,
+        368
+      ],
+      "confidence": "inferred",
+      "inference_basis": "按卫星图西南红色弧形外缘和内场描摹。",
+      "alternative": "划线与跑道数为示意。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "stands-02",
+      "kind": "stands",
+      "featureId": "field",
+      "rect_px": [
+        94,
+        391,
+        24,
+        298
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户确认跑道西侧位置。依卫星图狭长条带校准。",
+      "alternative": "级数和高度待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "西南看台"
+    },
+    {
+      "id": "roof-03",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        33,
+        362,
+        43,
+        157
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "操场西侧宿舍 · 03"
+    },
+    {
+      "id": "wing-04",
+      "kind": "wing",
+      "featureId": "wings",
+      "rect_px": [
+        790,
+        621,
+        139,
+        25
+      ],
+      "confidence": "inferred",
+      "inference_basis": "按用户红字 1 定位到这条教学楼屋面，外廊参考校方全景。",
+      "alternative": "楼高和开间为原型示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "1号教学楼",
+      "number": 1
+    },
+    {
+      "id": "wing-05",
+      "kind": "wing",
+      "featureId": "wings",
+      "rect_px": [
+        791,
+        543,
+        138,
+        26
+      ],
+      "confidence": "inferred",
+      "inference_basis": "按用户红字 2 定位到这条教学楼屋面，外廊参考校方全景。",
+      "alternative": "楼高和开间为原型示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "2号教学楼",
+      "number": 2
+    },
+    {
+      "id": "wing-06",
+      "kind": "wing",
+      "featureId": "wings",
+      "rect_px": [
+        790,
+        464,
+        138,
+        27
+      ],
+      "confidence": "inferred",
+      "inference_basis": "按用户红字 3 定位到这条教学楼屋面，外廊参考校方全景。",
+      "alternative": "楼高和开间为原型示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "3号教学楼",
+      "number": 3
+    },
+    {
+      "id": "wing-07",
+      "kind": "wing",
+      "featureId": "wings",
+      "rect_px": [
+        528,
+        621,
+        140,
+        25
+      ],
+      "confidence": "inferred",
+      "inference_basis": "按用户红字 4 定位到这条教学楼屋面，外廊参考校方全景。",
+      "alternative": "楼高和开间为原型示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "4号教学楼",
+      "number": 4
+    },
+    {
+      "id": "wing-08",
+      "kind": "wing",
+      "featureId": "wings",
+      "rect_px": [
+        528,
+        544,
+        122,
+        27
+      ],
+      "confidence": "inferred",
+      "inference_basis": "按用户红字 5 定位，用户后续指认为实验楼，学科分室为示意，外廊参考校方全景。",
+      "alternative": "楼高和开间为原型示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "5号实验楼",
+      "number": 5
+    },
+    {
+      "id": "wing-09",
+      "kind": "wing",
+      "featureId": "wings",
+      "rect_px": [
+        528,
+        465,
+        122,
+        30
+      ],
+      "confidence": "inferred",
+      "inference_basis": "按用户红字 6 定位，用户后续指认为实验楼，学科分室为示意，外廊参考校方全景。",
+      "alternative": "楼高和开间为原型示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "6号实验楼",
+      "number": 6
+    },
+    {
+      "id": "gallery-10",
+      "kind": "gallery",
+      "featureId": "wings",
+      "rect_px": [
+        528,
+        490,
+        22,
+        132
+      ],
+      "confidence": "inferred",
+      "inference_basis": "楼群外侧可见狭长连接部，只连南侧三排。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "gallery-11",
+      "kind": "gallery",
+      "featureId": "wings",
+      "rect_px": [
+        906,
+        490,
+        22,
+        132
+      ],
+      "confidence": "inferred",
+      "inference_basis": "楼群外侧可见狭长连接部，只连南侧三排。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "stair-12",
+      "kind": "stair",
+      "featureId": "wings",
+      "rect_px": [
+        526,
+        506,
+        24,
+        26
+      ],
+      "confidence": "inferred",
+      "inference_basis": "连廊外缘矩形屋面。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "stair-13",
+      "kind": "stair",
+      "featureId": "wings",
+      "rect_px": [
+        526,
+        582,
+        24,
+        26
+      ],
+      "confidence": "inferred",
+      "inference_basis": "连廊外缘矩形屋面。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "stair-14",
+      "kind": "stair",
+      "featureId": "wings",
+      "rect_px": [
+        906,
+        506,
+        24,
+        26
+      ],
+      "confidence": "inferred",
+      "inference_basis": "连廊外缘矩形屋面。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "stair-15",
+      "kind": "stair",
+      "featureId": "wings",
+      "rect_px": [
+        906,
+        582,
+        24,
+        26
+      ],
+      "confidence": "inferred",
+      "inference_basis": "连廊外缘矩形屋面。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "technology-16",
+      "kind": "technology",
+      "featureId": "wings",
+      "rect_px": [
+        581,
+        310,
+        114,
+        34
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二左翼主体。北面接附楼，南侧屋顶有圆顶。楼名沿用用户指认。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "科技楼"
+    },
+    {
+      "id": "administration-17",
+      "kind": "administration",
+      "featureId": "wings",
+      "rect_px": [
+        744,
+        310,
+        117,
+        37
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二右翼主体。北临蓝顶附楼，南侧有矩形翼部。楼名沿用用户指认。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "行政楼"
+    },
+    {
+      "id": "bridge-18",
+      "kind": "bridge",
+      "featureId": "plaza",
+      "rect_px": [
+        695,
+        323,
+        49,
+        12
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二两楼之间浅蓝色连桥。西端红柱与桥身相交，参照校方正面照和用户指认。",
+      "alternative": "柱径、桥高待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "廊桥与红柱",
+      "pier": {
+        "offset_u_m": -7.2,
+        "radius_m": 3.65,
+        "height_m": 22
+      },
+      "span_center_m": 11.5
+    },
+    {
+      "id": "annex-19",
+      "kind": "domeWing",
+      "featureId": "wings",
+      "rect_px": [
+        581,
+        333,
+        41,
+        51
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二西南凸翼屋顶有圆形亮部。结合全景中的银色圆顶作外形示意，不指认功能。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "footprint_px": [
+        [
+          594,
+          333
+        ],
+        [
+          622,
+          333
+        ],
+        [
+          622,
+          376
+        ],
+        [
+          601,
+          376
+        ],
+        [
+          601,
+          384
+        ],
+        [
+          581,
+          384
+        ],
+        [
+          581,
+          354
+        ],
+        [
+          594,
+          354
+        ]
+      ]
+    },
+    {
+      "id": "annex-20",
+      "kind": "westRoom",
+      "featureId": "westRoom",
+      "rect_px": [
+        660,
+        266,
+        35,
+        44
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户确认局部图二科技楼北侧为教材室。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "教材室"
+    },
+    {
+      "id": "annex-21",
+      "kind": "auditorium",
+      "featureId": "auditorium",
+      "rect_px": [
+        745,
+        269,
+        56,
+        34
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二行政楼北侧蓝顶标注。与东侧墨香斋分开建模。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "报告厅"
+    },
+    {
+      "id": "annex-22",
+      "kind": "annex",
+      "featureId": "wings",
+      "rect_px": [
+        820,
+        347,
+        42,
+        30
+      ],
+      "confidence": "inferred",
+      "inference_basis": "北排屋顶凸出部分，按图中可见范围估读。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "arts-23",
+      "kind": "arts",
+      "featureId": "arts",
+      "rect_px": [
+        0,
+        45,
+        170,
+        127
+      ],
+      "confidence": "inferred",
+      "inference_basis": "左上红字艺体。保留照片所见浅色框架、玻璃面和红横带。",
+      "alternative": "左缘被截图裁切，按可见部分建模。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "艺体楼"
+    },
+    {
+      "id": "multiHall-24",
+      "kind": "multiHall",
+      "featureId": "multiHall",
+      "rect_px": [
+        40,
+        268,
+        145,
+        48
+      ],
+      "confidence": "inferred",
+      "inference_basis": "艺体楼下方红字综合。",
+      "alternative": "红字部分遮住屋面，尺寸待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "综合馆"
+    },
+    {
+      "id": "dining-25",
+      "kind": "dining",
+      "featureId": "canteen",
+      "rect_px": [
+        1000,
+        106,
+        114,
+        71
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一右下红字一食。按图修正东侧凸出部，西侧为十字步道。",
+      "alternative": "原食堂资料仅证实用途。超市没有独立标记，未另划建筑。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "一食堂",
+      "number": 1,
+      "footprint_px": [
+        [
+          1002,
+          109
+        ],
+        [
+          1019,
+          109
+        ],
+        [
+          1019,
+          106
+        ],
+        [
+          1069,
+          106
+        ],
+        [
+          1069,
+          109
+        ],
+        [
+          1101,
+          109
+        ],
+        [
+          1101,
+          144
+        ],
+        [
+          1114,
+          144
+        ],
+        [
+          1114,
+          177
+        ],
+        [
+          1101,
+          177
+        ],
+        [
+          1101,
+          175
+        ],
+        [
+          1002,
+          175
+        ],
+        [
+          1002,
+          163
+        ],
+        [
+          1000,
+          163
+        ],
+        [
+          1000,
+          119
+        ],
+        [
+          1002,
+          119
+        ]
+      ]
+    },
+    {
+      "id": "dining-26",
+      "kind": "dining",
+      "featureId": "canteen",
+      "rect_px": [
+        855,
+        14,
+        114,
+        69
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一左上红字二食。按屋面灰色轮廓补出东侧浅色突出部，南面为四片树林。",
+      "alternative": "原食堂资料仅证实用途。超市没有独立标记，未另划建筑。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "二食堂",
+      "number": 2,
+      "footprint_px": [
+        [
+          858,
+          18
+        ],
+        [
+          876,
+          18
+        ],
+        [
+          876,
+          14
+        ],
+        [
+          926,
+          14
+        ],
+        [
+          926,
+          17
+        ],
+        [
+          957,
+          17
+        ],
+        [
+          957,
+          65
+        ],
+        [
+          969,
+          65
+        ],
+        [
+          969,
+          83
+        ],
+        [
+          858,
+          83
+        ],
+        [
+          858,
+          72
+        ],
+        [
+          855,
+          72
+        ],
+        [
+          855,
+          29
+        ],
+        [
+          858,
+          29
+        ]
+      ]
+    },
+    {
+      "id": "dining-27",
+      "kind": "dining",
+      "featureId": "canteen",
+      "rect_px": [
+        686,
+        99,
+        113,
+        58
+      ],
+      "confidence": "inferred",
+      "inference_basis": "以卫星图红字为准，沿可见屋顶长边试排。",
+      "alternative": "原食堂资料仅证实用途。超市没有独立标记，未另划建筑。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "三食堂",
+      "number": 3
+    },
+    {
+      "id": "pond-28",
+      "kind": "pond",
+      "featureId": "water",
+      "rect_px": [
+        199,
+        238,
+        221,
+        114
+      ],
+      "confidence": "inferred",
+      "inference_basis": "综合馆以东深色水岸按图描摹。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "shore_px": [
+        [
+          199,
+          310
+        ],
+        [
+          215,
+          279
+        ],
+        [
+          257,
+          247
+        ],
+        [
+          296,
+          237
+        ],
+        [
+          342,
+          240
+        ],
+        [
+          390,
+          239
+        ],
+        [
+          385,
+          266
+        ],
+        [
+          376,
+          280
+        ],
+        [
+          414,
+          301
+        ],
+        [
+          420,
+          323
+        ],
+        [
+          388,
+          348
+        ],
+        [
+          334,
+          342
+        ],
+        [
+          301,
+          325
+        ],
+        [
+          260,
+          330
+        ],
+        [
+          219,
+          325
+        ]
+      ]
+    },
+    {
+      "id": "roof-29",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        220,
+        26,
+        28,
+        64
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 29"
+    },
+    {
+      "id": "roof-30",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        248,
+        65,
+        113,
+        26
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 30"
+    },
+    {
+      "id": "roof-31",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        220,
+        110,
+        132,
+        25
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 31"
+    },
+    {
+      "id": "roof-32",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        308,
+        173,
+        35,
+        20
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 32"
+    },
+    {
+      "id": "roof-33",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        325,
+        30,
+        70,
+        30
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 33"
+    },
+    {
+      "id": "roof-34",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        401,
+        23,
+        135,
+        27
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 34"
+    },
+    {
+      "id": "roof-35",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        539,
+        22,
+        112,
+        29
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 35"
+    },
+    {
+      "id": "roof-36",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        547,
+        91,
+        105,
+        27
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 36"
+    },
+    {
+      "id": "roof-37",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        548,
+        158,
+        103,
+        28
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 37"
+    },
+    {
+      "id": "roof-38",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        694,
+        22,
+        101,
+        28
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "北区宿舍 · 38"
+    },
+    {
+      "id": "roof-40",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        1079,
+        13,
+        45,
+        26
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指定虚线楼栋改作五层八人间宿舍，沿用卫星截图原矩形。",
+      "alternative": "后缀为图块编号，非校方楼号。开间、入口、楼梯及室内为示意。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "东北侧宿舍 · 40"
+    },
+    {
+      "id": "roof-41",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        978,
+        372,
+        105,
+        28
+      ],
+      "confidence": "inferred",
+      "inference_basis": "导览图中墨香斋南侧五栋宿舍，南起1栋。用户确认五层、八人间，内景参考招生简章转载照片 z25。",
+      "alternative": "房间数量、层高、楼梯和阳台朝向为示意，沿用卫星图矩形。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "5号宿舍楼",
+      "number": 5
+    },
+    {
+      "id": "roof-42",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        978,
+        441,
+        105,
+        28
+      ],
+      "confidence": "inferred",
+      "inference_basis": "导览图中墨香斋南侧五栋宿舍，南起1栋。用户确认五层、八人间，内景参考招生简章转载照片 z25。",
+      "alternative": "房间数量、层高、楼梯和阳台朝向为示意，沿用卫星图矩形。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "4号宿舍楼",
+      "number": 4
+    },
+    {
+      "id": "roof-43",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        979,
+        507,
+        104,
+        29
+      ],
+      "confidence": "inferred",
+      "inference_basis": "导览图中墨香斋南侧五栋宿舍，南起1栋。用户确认五层、八人间，内景参考招生简章转载照片 z25。",
+      "alternative": "房间数量、层高、楼梯和阳台朝向为示意，沿用卫星图矩形。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "3号宿舍楼",
+      "number": 3
+    },
+    {
+      "id": "roof-44",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        978,
+        575,
+        106,
+        28
+      ],
+      "confidence": "inferred",
+      "inference_basis": "导览图中墨香斋南侧五栋宿舍，南起1栋。用户确认五层、八人间，内景参考招生简章转载照片 z25。",
+      "alternative": "房间数量、层高、楼梯和阳台朝向为示意，沿用卫星图矩形。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "2号宿舍楼",
+      "number": 2
+    },
+    {
+      "id": "roof-45",
+      "kind": "dorm",
+      "featureId": "dorm",
+      "rect_px": [
+        978,
+        645,
+        105,
+        28
+      ],
+      "confidence": "inferred",
+      "inference_basis": "导览图中墨香斋南侧五栋宿舍，南起1栋。用户确认五层、八人间，内景参考招生简章转载照片 z25。",
+      "alternative": "房间数量、层高、楼梯和阳台朝向为示意，沿用卫星图矩形。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "1号宿舍楼",
+      "number": 1
+    },
+    {
+      "id": "library-46",
+      "kind": "library",
+      "featureId": "library",
+      "rect_px": [
+        974,
+        268,
+        98,
+        65
+      ],
+      "confidence": "inferred",
+      "inference_basis": "用户指认东侧五条平行长楼上方的蓝色屋顶是墨香斋。按卫星图对齐外缘，保留两层与木色格栅。",
+      "alternative": "层数有文字依据，屋顶轮廓与位置为图上估读。",
+      "floors_range": [
+        2,
+        2
+      ],
+      "height_range_m": [
+        7,
+        11
+      ]
+    },
+    {
+      "id": "southGate-47",
+      "kind": "southGate",
+      "featureId": "south",
+      "rect_px": [
+        651,
+        727,
+        128,
+        24
+      ],
+      "confidence": "inferred",
+      "inference_basis": "卫星图下沿广场中轴与道路交汇处试放主门。照片 gate.jpg、gate2.jpg 可见灰色阶梯门墙、金色校名与电子屏。",
+      "alternative": "图下缘有遮挡，非实测门心。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "南门"
+    },
+    {
+      "id": "westGate-48",
+      "kind": "westGate",
+      "featureId": "west",
+      "rect_px": [
+        1,
+        187,
+        28,
+        76
+      ],
+      "confidence": "inferred",
+      "inference_basis": "西侧横路在艺体楼和综合馆之间出图。按 west.jpg 试放红棕门房与深色校牌。",
+      "alternative": "图左缘截断，具体门心与范围待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "西门"
+    },
+    {
+      "id": "path-49",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        0,
+        213,
+        1103,
+        21
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-50",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        431,
+        219,
+        24,
+        546
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-51",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        936,
+        224,
+        22,
+        476
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-52",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        442,
+        689,
+        509,
+        19
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-53",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        456,
+        429,
+        482,
+        11
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-54",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        696,
+        232,
+        47,
+        167
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-55",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        650,
+        399,
+        140,
+        41
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-56",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        671,
+        440,
+        95,
+        158
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-57",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        689,
+        598,
+        57,
+        93
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-58",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        649,
+        705,
+        133,
+        60
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-59",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        207,
+        137,
+        163,
+        24
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-60",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        197,
+        5,
+        16,
+        209
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-61",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        353,
+        81,
+        17,
+        134
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-62",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        312,
+        0,
+        13,
+        56
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-63",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        528,
+        55,
+        12,
+        159
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-64",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        670,
+        53,
+        14,
+        159
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-65",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        807,
+        56,
+        14,
+        158
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-66",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        840,
+        0,
+        14,
+        215
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-73",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        1088,
+        228,
+        14,
+        482
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-74",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        954,
+        690,
+        140,
+        16
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-75",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        0,
+        178,
+        198,
+        35
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-76",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        188,
+        220,
+        13,
+        92
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-77",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        954,
+        341,
+        135,
+        13
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-78",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        321,
+        364,
+        11,
+        348
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-79",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        501,
+        336,
+        12,
+        96
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-80",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        561,
+        343,
+        14,
+        89
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-81",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        870,
+        342,
+        12,
+        90
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-82",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        682,
+        157,
+        133,
+        13
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "path-83",
+      "kind": "path",
+      "featureId": "plaza",
+      "rect_px": [
+        713,
+        155,
+        12,
+        63
+      ],
+      "confidence": "inferred",
+      "inference_basis": "沿卫星图可见路面、广场和铺装区域描摹。",
+      "alternative": "被树冠或字迹遮挡处按邻段延伸。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "court-84",
+      "kind": "court",
+      "featureId": "plaza",
+      "rect_px": [
+        553,
+        495,
+        91,
+        32
+      ],
+      "confidence": "inferred",
+      "inference_basis": "教学楼间浅色铺装。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "court-85",
+      "kind": "court",
+      "featureId": "plaza",
+      "rect_px": [
+        553,
+        571,
+        91,
+        32
+      ],
+      "confidence": "inferred",
+      "inference_basis": "教学楼间浅色铺装。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "court-86",
+      "kind": "court",
+      "featureId": "plaza",
+      "rect_px": [
+        792,
+        495,
+        112,
+        32
+      ],
+      "confidence": "inferred",
+      "inference_basis": "教学楼间浅色铺装。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "court-87",
+      "kind": "court",
+      "featureId": "plaza",
+      "rect_px": [
+        792,
+        571,
+        112,
+        32
+      ],
+      "confidence": "inferred",
+      "inference_basis": "教学楼间浅色铺装。",
+      "alternative": "图上估读，屋高和外缘待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "barber-88",
+      "kind": "barber",
+      "featureId": "barber",
+      "rect_px": [
+        992,
+        14,
+        35,
+        50
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一上部红字理发店，位于二食堂与洗衣房之间。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "理发店",
+      "footprint_px": [
+        [
+          992,
+          14
+        ],
+        [
+          1027,
+          14
+        ],
+        [
+          1027,
+          64
+        ],
+        [
+          997,
+          64
+        ],
+        [
+          992,
+          46
+        ]
+      ]
+    },
+    {
+      "id": "laundry-89",
+      "kind": "laundry",
+      "featureId": "laundry",
+      "rect_px": [
+        1032,
+        19,
+        54,
+        46
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一右上红字洗衣房。浅蓝屋面，东南侧向外凸出。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "洗衣房",
+      "footprint_px": [
+        [
+          1032,
+          19
+        ],
+        [
+          1074,
+          19
+        ],
+        [
+          1074,
+          42
+        ],
+        [
+          1086,
+          42
+        ],
+        [
+          1086,
+          65
+        ],
+        [
+          1032,
+          65
+        ]
+      ]
+    },
+    {
+      "id": "paving-90",
+      "kind": "paving",
+      "featureId": "plaza",
+      "rect_px": [
+        840,
+        8,
+        277,
+        205
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一食堂前广场、十字铺装及楼间通道，按图中浅色铺地连通。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "grove-91",
+      "kind": "grove",
+      "featureId": "green",
+      "rect_px": [
+        844,
+        105,
+        60,
+        39
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一四枚箭头所指树林，中央横纵通道留空。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "树林"
+    },
+    {
+      "id": "grove-92",
+      "kind": "grove",
+      "featureId": "green",
+      "rect_px": [
+        919,
+        106,
+        59,
+        38
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一四枚箭头所指树林，中央横纵通道留空。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "树林"
+    },
+    {
+      "id": "grove-93",
+      "kind": "grove",
+      "featureId": "green",
+      "rect_px": [
+        844,
+        158,
+        60,
+        39
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一四枚箭头所指树林，中央横纵通道留空。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "树林"
+    },
+    {
+      "id": "grove-94",
+      "kind": "grove",
+      "featureId": "green",
+      "rect_px": [
+        920,
+        158,
+        59,
+        39
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一四枚箭头所指树林，中央横纵通道留空。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null,
+      "label": "树林"
+    },
+    {
+      "id": "treeBelt-95",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        990,
+        88,
+        117,
+        14
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一可见的楼间树带，逐株位置无据。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-96",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        1051,
+        182,
+        62,
+        25
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一可见的楼间树带，逐株位置无据。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-97",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        1106,
+        101,
+        10,
+        42
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一可见的楼间树带，逐株位置无据。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-98",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        1088,
+        44,
+        14,
+        31
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图一可见的楼间树带，逐株位置无据。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "annex-99",
+      "kind": "annex",
+      "featureId": "wings",
+      "rect_px": [
+        744,
+        303,
+        57,
+        7
+      ],
+      "confidence": "inferred",
+      "inference_basis": "蓝顶附楼与主楼之间的相接部分。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "eave-100",
+      "kind": "eave",
+      "featureId": "wings",
+      "rect_px": [
+        566,
+        325,
+        129,
+        8
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二科技楼横向浅色屋面条带。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "eave-101",
+      "kind": "eave",
+      "featureId": "wings",
+      "rect_px": [
+        744,
+        325,
+        132,
+        8
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二行政楼横向浅色屋面条带。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-102",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        617,
+        348,
+        69,
+        46
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二可见树冠覆盖区。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-103",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        752,
+        348,
+        62,
+        46
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二可见树冠覆盖区。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-104",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        564,
+        349,
+        14,
+        56
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二可见树冠覆盖区。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-105",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        865,
+        339,
+        34,
+        62
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二可见树冠覆盖区。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-106",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        584,
+        255,
+        71,
+        48
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二可见树冠覆盖区。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    },
+    {
+      "id": "treeBelt-107",
+      "kind": "treeBelt",
+      "featureId": "green",
+      "rect_px": [
+        806,
+        273,
+        76,
+        31
+      ],
+      "confidence": "inferred",
+      "inference_basis": "局部图二可见树冠覆盖区。",
+      "alternative": "局部卫星图估读，尺寸、材质和高度待核。",
+      "floors_range": null,
+      "height_range_m": null
+    }
+  ],
+  "detail_views": {
+    "dining": {
+      "source_px": [
+        997,
+        713
+      ],
+      "origin_px": [
+        829,
+        5
+      ],
+      "factor": 0.3
+    },
+    "north": {
+      "source_px": [
+        1066,
+        582
+      ],
+      "origin_px": [
+        547,
+        243
+      ],
+      "factor": 0.325
+    }
+  }
+}

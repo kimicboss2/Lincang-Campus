@@ -1,0 +1,145 @@
+import * as T from 'three'
+import {Batch} from './materials'
+import {pixel,pitches,campus} from './data'
+import type {Part} from './scenario'
+
+const steel='#344a4c',paint='#21695d',wood='#b16e40',white='#fff9e8'
+type Obstacle=[number,number,number,number]
+
+// All furniture is illustrative. Keep it in the margins of existing paths.
+export function amenities(root:T.Group,parts:Part[],hiddenPitches:Set<string>){
+  const group=new T.Group(),b=new Batch(group),box=b.box
+  root.add(group)
+  const stops:Obstacle[]=[]
+  function bench(x:number,z:number,s:number){
+    for(const side of [-1,1]){
+      box(x,.28,z+side*.85,.54,.43,.08,steel)
+      box(x+s*.29,.61,z+side*.85,.05,.79,.07,steel)
+      box(x,.74,z+side*.85,.58,.052,.08,steel)
+      box(x-s*.24,.62,z+side*.85,.054,.26,.054,steel)
+    }
+    for(let i=-2;i<=2;i++)box(x+.108*i,.52,z,.094,.065,2.13,wood)
+    for(let i=0;i<3;i++)box(x+s*.25,.71+i*.112,z,.058,.095,2.12,wood)
+    stops.push([x,z,.72,2.14])
+    for(const side of [-1,1]){
+      const v=z+side*1.55
+      box(x,.32,v,.68,.53,.65,'#afa599')
+      box(x,.62,v,.7,.1,.7,'#e6dbbf')
+      for(let k=0;k<7;k++){
+        const a=x+.2*Math.sin(k*3.8),c=v+.23*Math.cos(k*3.8)
+        box(a,.77,c,.33,.42,.33,k%2?'#447045':'#66934c','crown')
+        box(a,1,c,.13,.15,.14,k%2?'#edaf48':'#cb5658','crown')
+      }
+      stops.push([x,v,.72,.72])
+    }
+  }
+  function bin(x:number,z:number){
+    box(x,.18,z,1.22,.18,.54,steel)
+    for(const s of [-1,1]){
+      const u=x+s*.29,color=s<0?'#276f91':'#49655b'
+      box(u,.64,z,.54,.83,.52,color)
+      box(u,1.08,z,.57,.09,.54,steel)
+      box(u,.92,z+.262,.4,.13,.018,'#14232a')
+      b.sign(s<0?'可回收物':'其他垃圾',u,.62,z+.266,.48,.14,color)
+    }
+    stops.push([x,z,1.22,.55])
+  }
+  function lamp(x:number,z:number){
+    box(x,.36,z,.31,.65,.31,steel,'rod')
+    box(x,2.65,z,.123,4.9,.123,steel,'rod')
+    box(x,5.05,z,.56,.13,.56,steel,'rod')
+    box(x,5.34,z,.42,.5,.42,'#fff4c5','light')
+    for(const i of [-1,1])for(const j of [-1,1])
+      box(x+i*.2,5.35,z+j*.2,.038,.52,.038,steel)
+    box(x,5.65,z,.74,.115,.74,steel)
+    box(x,5.75,z,.45,.13,.45,steel)
+    stops.push([x,z,.34,.34])
+  }
+  for(const p of parts){
+    if(!['path-49','path-50','path-51','path-52','path-73','path-78','path-60','path-63'].includes(p.id))continue
+    const [w,d]=p.size_m,across=w>d
+    for(let i=10;i<Math.max(w,d)-6;i+=24){
+      const x=p.x-w/2+(across?i:.66),z=p.z-d/2+(across?.66:i)
+      if(parts.some(q=>q!==p&&Math.abs(q.x-x)<q.size_m[0]/2+1&&Math.abs(q.z-z)<q.size_m[1]/2+1))continue
+      lamp(x,z)
+    }
+  }
+  for(const s of [-1,1]){
+    for(const v of [486,520,555,643]){
+      const {x,y}=pixel([(v===643?717.5:718.5)+s*(v===643?15:34),v])
+      bench(x,y,s)
+    }
+  }
+  for(const point of [[456,674],[924,673],[693,591],[742,591],[953,347],[656,218],[831,216],[329,390]]){
+    const {x,y}=pixel(point)
+    bin(x,y)
+  }
+  for(const [u,v,labels] of [
+    [698,661,['↑  科技楼  ·  行政楼','←  运动场','墨香斋  →']],
+    [929,678,['↑  墨香斋','←  升旗广场','宿舍区  →']],
+    [459,455,['↑  人工湖','←  运动场','教学区  →']],
+    [735,254,['↑  校园超市','←  艺体楼','一食堂  →']]
+  ] as const){
+    const {x,y:z}=pixel([u,v])
+    box(x,1.74,z,.14,3.42,.14,steel)
+    box(x,.22,z,.56,.35,.51,'#b7b6a8')
+    labels.forEach((text,i)=>{
+      const y=3.12-i*.55
+      box(x,y,z+.13,2.83,.51,.13,paint)
+      b.sign(text,x,y,z+.201,2.64,.43,paint,white)
+      box(x-1.37,y,z+.201,.078,.51,.03,'#e3b656')
+    })
+    stops.push([x,z,.55,.54])
+  }
+  b.finish()
+  const fields=pitches.filter(p=>!hiddenPitches.has(p.id)).map(p=>{
+    const g=new T.Group(),batch=new Batch(g),box=batch.box,posts:Obstacle[]=[]
+    root.add(g)
+    const {x,y:z}=p.middle!,bounds=new T.Box2().setFromPoints(p.points)
+    for(const s of [-1,1]){
+      const end=s===1?bounds.max.y:bounds.min.y
+      if(p.sport==='basketball'){
+        const base=end+s*.44,board=end-s*1.23,rim=board-s*.39
+        box(x,.7,base,.46,1.26,.57,paint)
+        box(x,1.76,base,.16,3.25,.16,steel)
+        batch.rod([x,2.42,base],[x,3.62,board],.119,steel)
+        batch.rod([x,3.34,base],[x,3.62,board],.11,steel)
+        box(x,3.6,board,1.83,1.07,.06,white)
+        for(const t of [-1,1]){
+          box(x+t*.296,3.4,board-s*.04,.034,.47,.035,'#ba4828')
+          box(x,3.4+t*.22,board-s*.04,.61,.035,.035,'#ba4828')
+        }
+        box(x,3.17,board-s*.1,.14,.055,.19,'#bc4828')
+        const hoop=new T.Mesh(new T.TorusGeometry(.228,.021,6,24),new T.MeshLambertMaterial({color:'#dc4c22'}))
+        hoop.position.set(x,3.17,rim);hoop.rotation.x=Math.PI/2;g.add(hoop)
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6
+          batch.rod([x+.22*Math.cos(a),3.16,rim+.22*Math.sin(a)],[x+.14*Math.cos(a+.5),2.77,rim+.14*Math.sin(a+.5)],.012,white)
+        }
+        posts.push([x,base,.46,.57])
+      }else{
+        const line=end-2.2*s,back=line+s*1.72
+        box(x,2.56,line,7.44,.12,.12,white)
+        for(const t of [-1,1]){
+          const u=x+3.66*t
+          box(u,1.34,line,.12,2.44,.12,white)
+          batch.rod([u,2.56,line],[u,.12,back],.08,white)
+          posts.push([u,line,.12,.12])
+        }
+        for(let i=-23;i<=23;i++)batch.rod([x+i*.158,2.51,line],[x+i*.158,.12,back],.013,white)
+        for(let i=0;i<17;i++)box(x,.12+i*.15,back-i*s*.107,7.32,.012,.012,white)
+        posts.push([x,back,7.32,.06])
+      }
+    }
+    batch.finish()
+    return {id:p.id,g,posts}
+  })
+  const touches=(a:Obstacle[],x:number,z:number)=>a.some(([u,v,w,d])=>Math.abs(x-u)<w/2+.32&&Math.abs(z-v)<d/2+.32)
+  return {
+    filter(ids:Set<string>,visible:boolean){
+      group.visible=visible&&ids.has(campus.id)
+      for(const field of fields)field.g.visible=visible&&ids.has(field.id)
+    },
+    blocks:(x:number,z:number)=>group.visible&&touches(stops,x,z)||fields.some(f=>f.g.visible&&touches(f.posts,x,z))
+  }
+}

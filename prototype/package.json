@@ -1,0 +1,19 @@
+{
+  "name": "lincang-campus-map",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run validate && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "offline": "npm run build && node scripts/offline.mjs",
+    "validate": "node scripts/validate.mjs && node scripts/check-scenario.mjs"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2"
+  }
+}
