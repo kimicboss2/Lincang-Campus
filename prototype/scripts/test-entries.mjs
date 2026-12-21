@@ -39,6 +39,11 @@ for(const p of parts){
   const m=models.building(p)
   if(!m)continue
   const {start,target}=arrival(m)
+  if(p.kind==='library'){
+    const road=parts.find(q=>q.id==='path-51')
+    assert(Math.abs(start.x-road.x)<.01&&start.z===p.z)
+    assert(target.x>start.x&&target.z===start.z)
+  }
   walker.enter(start,target)
   walker.setStick(0,1)
   const frames=Math.round((start.distanceTo(target)+1.3)*20/5)
