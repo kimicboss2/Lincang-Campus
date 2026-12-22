@@ -4,6 +4,8 @@
 
 蓝图预览通过 Geometry Scripting 生成三种树形、绿篱、教学楼外廊、门口宣传栏和石像草模。新增外观细节沿用原路线的基础碰撞，未逐件增加碰撞。山形、石像姿态、门廊和铺装均按视觉估算。原生 C++ 目标仍保留简化模型。
 
+广场使用 [Poly Haven Granite Tile](https://polyhaven.com/a/granite_tile) 的 2K JPG 贴图，采用 [CC0 许可](https://polyhaven.com/license)。Textures 下的 Diffuse、nor_dx、Rough 分别是底色、DirectX 法线和粗糙度。材质在世界坐标中铺设并调亮，现场石材与尺寸待核。玻璃为有反射的不透明近似。棕榈和花池的位置按照片估计。
+
 ![南门实机预览](SouthGate.png)
 
 ![路线俯视图](Route.svg)

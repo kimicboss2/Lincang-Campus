@@ -22,32 +22,67 @@ assert edit.connect_material_property(tint,"",u.MaterialProperty.MP_BASE_COLOR)
 edit.recompile_material(base)
 library.save_loaded_asset(base)
 
-stone = tools.create_asset("M_Paving", "/Game/CampusMaterials", u.Material, u.MaterialFactoryNew())
-pos = edit.create_material_expression(stone,u.MaterialExpressionWorldPosition,-700,0)
-surface = edit.create_material_expression(stone,u.MaterialExpressionCustom,-360,0)
-pin = u.CustomInput()
-pin.set_editor_property("input_name","P")
-surface.set_editor_property("inputs",[pin])
-surface.set_editor_property("output_type",u.CustomMaterialOutputType.CMOT_FLOAT3)
-surface.set_editor_property("code", """
-float2 p=P.xy-float2(0,165);
-float2 cell=float2(60,40);
-float2 uv=p/cell;
-float2 tile=floor(uv);
-float2 dist=abs(frac(uv+0.5)-0.5)*cell;
-float2 band=abs(frac(uv/10+0.5)-0.5)*cell*10;
-float aa=max(0.08,length(fwidth(p)));
-float edge=smoothstep(0.0,0.28+aa,min(dist.x,dist.y));
-float strip=smoothstep(7-aa,7+aa,min(band.x,band.y));
-float seed=frac(52.982*frac(dot(tile,float2(0.06711,0.005837))));
-float grit=frac(52.982*frac(dot(floor(p*1.5),float2(0.06711,0.005837))));
-float3 c=lerp(float3(.265,.24,.208),float3(.48,.427,.368),strip);
-return c*((.86+.18*seed+.18*(grit-.5)*saturate(1-aa))*(.95+.035*sin(p.x*.037+sin(p.y*.04))+.024*cos(p.y*.026+p.x*.019)))*(1-.35*(1-edge)*saturate(.65/aa));
-""")
-assert edit.connect_material_expressions(pos,"",surface,"P")
+# World coordinates keep grout lines aligned across the separate road meshes.
+def texture(name,compression,srgb):
+    task=u.AssetImportTask()
+    task.set_editor_property("filename",str(Path(__file__).with_name(name+".jpg")))
+    task.set_editor_property("destination_path","/Game/Stone")
+    task.set_editor_property("automated",True)
+    task.set_editor_property("save",True)
+    tools.import_asset_tasks([task])
+    tex=task.get_objects()[0]
+    tex.set_editor_property("compression_settings",compression)
+    tex.set_editor_property("srgb",srgb)
+    library.save_loaded_asset(tex)
+    return tex
+
+def shader(mat,code,inputs,output_type,y):
+    node=edit.create_material_expression(mat,u.MaterialExpressionCustom,-370,y)
+    pins=[]
+    for name in inputs:
+        p=u.CustomInput()
+        p.set_editor_property("input_name",name)
+        pins.append(p)
+    node.set_editor_property("inputs",pins)
+    node.set_editor_property("output_type",output_type)
+    node.set_editor_property("code",code)
+    for name,src in inputs.items():
+        assert edit.connect_material_expressions(src,"",node,name)
+    return node
+
+stone=tools.create_asset("M_Paving","/Game/CampusMaterials",u.Material,u.MaterialFactoryNew())
+pos=edit.create_material_expression(stone,u.MaterialExpressionWorldPosition,-1250,0)
+UV=shader(stone,"return (P.xy-float2(0,165))/float2(300,200);",{"P":pos},u.CustomMaterialOutputType.CMOT_FLOAT2,0)
+def sample(name,compression,sampler,srgb,y):
+    node=edit.create_material_expression(stone,u.MaterialExpressionTextureSample,-750,y)
+    node.set_editor_property("texture",texture(name,compression,srgb))
+    node.set_editor_property("sampler_type",sampler)
+    assert edit.connect_material_expressions(UV,"",node,"UVs")
+    return node
+
+tc=u.TextureCompressionSettings
+st=u.MaterialSamplerType
+diff=sample("Diffuse",tc.TC_DEFAULT,st.SAMPLERTYPE_COLOR,True,0)
+normal=sample("nor_dx",tc.TC_NORMALMAP,st.SAMPLERTYPE_NORMAL,False,350)
+rough=sample("Rough",tc.TC_MASKS,st.SAMPLERTYPE_MASKS,False,700)
+surface=shader(stone,"""
+float2 uv=(P.xy-float2(0,165))/float2(60,40);
+float2 band=abs(frac(uv/10+.5)-.5)*float2(600,400);
+float aa=clamp(length(fwidth(P.xy)),.12,50.);
+float strip=smoothstep(6-aa,6+aa,min(band.x,band.y));
+float seed=frac(52.982*frac(dot(floor(uv),float2(.06711,.005837))));
+float3 tint=lerp(float3(.165,.15,.135),float3(.444,.397,.345),strip);
+float value=dot(Albedo.rgb,float3(.3,.6,.1));
+float stoneGrain=clamp(pow(max(.0001,value)*18,.66),.40,1.55);
+return tint*stoneGrain*(.91+.14*seed);
+""",{"P":pos,"Albedo":diff},u.CustomMaterialOutputType.CMOT_FLOAT3,0)
 assert edit.connect_material_property(surface,"",u.MaterialProperty.MP_BASE_COLOR)
+assert edit.connect_material_property(normal,"RGB",u.MaterialProperty.MP_NORMAL)
+assert edit.connect_material_property(rough,"R",u.MaterialProperty.MP_ROUGHNESS)
 edit.recompile_material(stone)
 library.save_loaded_asset(stone)
+pin=u.CustomInput()
+pin.set_editor_property("input_name","P")
 
 # Five stars in a 30 by 20 coordinate system. Derive the origin from the mesh.
 def make_flag(y,z):

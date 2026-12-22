@@ -44,7 +44,7 @@ if ($Native -or $BuildGame) {
 } else {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
-    $sources = @('tools\preview.py','tools\gardens.py','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('tools\preview.py','tools\gardens.py','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $hash = (($sources | Get-FileHash).Hash | ForEach-Object { $_.Substring(0,8) }) -join ''
     $dir = Join-Path $env:LOCALAPPDATA "LincangPreview59-$hash"
     $project = Join-Path $dir 'LincangPreview.uproject'

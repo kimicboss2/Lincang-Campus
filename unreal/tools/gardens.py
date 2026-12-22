@@ -128,9 +128,85 @@ def tree(index):
                     g.quad(base,plus(mid,width),end,sub(mid,width),rgb(tint,r(.58,1.18)))
     return g.save("Broadleaf"+str(index))
 
+def palm(index):
+    # Each rachis bends under the leaflets, with older fronds lower on the stem.
+    g=Geometry()
+    rng=Random(510+index)
+    r=rng.uniform
+    tip=(0,0,0)
+    for j in range(44):
+        z=(j+1)*12
+        p=(12*sin(j*.09),j*.4,z)
+        radius=12+6*(1-j/44)**4+2*sin(j*.6)
+        g.branch(tip,p,radius+1,radius-1,9)
+        tip=p
+    for i in range(30):
+        angle=i*2.4+r(-.18,.18)
+        t=i/30
+        reach=r(228,292)*(1-.74*t**3)
+        top=70+164*t
+        bend=220-142*t
+        def axis(f):
+            return plus(tip,radial(angle,reach*f,top*f-bend*f*f))
+        for j in range(9):
+            g.branch(axis(j/9),axis((j+1)/9),5-j*.49,4.5-j*.49,3)
+        for j in range(33):
+            f=.14+.025*j
+            for side in (-1,1):
+                origin=axis(f)
+                length=(18+55*sin(f*pi))*r(.84,1.13)
+                a=angle+side*(1.23-.78*f)
+                middle=plus(origin,radial(a,length*.55,r(-6,10)))
+                end=plus(origin,radial(a,length,-length*r(.25,.65)))
+                w=radial(angle,r(2.2,4.1),1)
+                g.quad(origin,plus(middle,w),end,sub(middle,w),
+                       rgb(rng.choice(["548025","68852d","849a40","3c681d"]),.59+.51*t))
+    return g.save("Palm"+str(index))
+
+def planting():
+    g=Geometry()
+    rng=Random(173)
+    r=rng.uniform
+    for i in range(74):
+        base=(r(-391,391),r(-65,65),23)
+        height=r(30,82)
+        for j in range(25):
+            a=j*2.4
+            l=r(13,47)
+            mid=plus(base,radial(a,l*.45,height*.74))
+            w=radial(a+1.57,r(1.8,4.7),0)
+            end=plus(base,radial(a,l,height*r(.64,1.27)))
+            g.quad(base,plus(mid,w),end,sub(mid,w),rgb(rng.choice(["546a2f","788b35","465b2c","93a34a"])))
+    g.box(0,0,15,800,156,24,"918978")
+    g.box(0,0,28,781,138,7,"54442e")
+    for i in range(80):
+        p=(r(-405,405),rng.choice([-1,1])*(96+r(0,1)**3*315),5+r(0,1))
+        a=r(0,6.28)
+        mid=plus(p,radial(a,6,1.1))
+        w=radial(a+1.57,3,0)
+        g.quad(p,plus(mid,w),plus(p,radial(a,13,1)),sub(mid,w),rgb(rng.choice(["865e2c","967d3a","a48848"])))
+    return g.save("BorderPlanting")
+
+def window_material():
+    e=u.MaterialEditingLibrary
+    m=u.AssetToolsHelpers.get_asset_tools().create_asset("M_Glazing","/Game/CampusMaterials",u.Material,u.MaterialFactoryNew())
+    m.set_editor_property("two_sided",True)
+    v=e.create_material_expression(m,u.MaterialExpressionVertexColor,-420,0)
+    assert e.connect_material_property(v,"",u.MaterialProperty.MP_BASE_COLOR)
+    for i,(prop,value) in enumerate([(u.MaterialProperty.MP_ROUGHNESS,.17),(u.MaterialProperty.MP_METALLIC,.46),(u.MaterialProperty.MP_SPECULAR,.76)]):
+        n=e.create_material_expression(m,u.MaterialExpressionConstant,-300,180+i*110)
+        n.set_editor_property("r",value)
+        assert e.connect_material_property(n,"",prop)
+    e.recompile_material(m)
+    u.EditorAssetLibrary.save_loaded_asset(m)
+    return m
+
+
 def facade(width,h):
     g=Geometry()
     b=g.box
+    panes=Geometry()
+    rng=Random(width)
     floors=round(h/360)
     span=(width-48)/10
     for level in range(floors):
@@ -141,7 +217,10 @@ def facade(width,h):
         b(-200,0,z+310,32,width,46,"d7d6d1")
         for i in range(10):
             y=(i-4.5)*span
-            b(-12,y,z+182,22,span-57,188,"223943")
+            for k in range(6):
+                cy=y+(k-2.5)*(span-57)/6
+                tint=rng.choice(["708e9b","577583","7b9499","638490","55747a"])
+                panes.box(-13,cy,z+182,20,(span-57)/6-.5,188,tint)
             for j in range(6):
                 cy=y+(j-2.5)*(span-57)/6
                 b(-26,cy,z+180,7,5,190,"d3d9d6")
@@ -157,7 +236,8 @@ def facade(width,h):
     for k in range(11):
         b(-205,(k-5)*span,h/2,51,48,h,"eeeae1")
     b(-95,0,h-12,266,width+24,25,"f4f2ed")
-    return g.save("Gallery"+str(width)+"H"+str(h))
+    key=str(width)+"H"+str(h)
+    return g.save("Gallery"+key),panes.save("Windows"+key)
 
 def sculpture():
     # South-facing study with gathered sleeves and a pleated stone robe.
@@ -230,6 +310,7 @@ class Gardens:
     def __init__(self,spawn):
         self.spawn=spawn
         self.mat=create_material()
+        self.glass=window_material()
         self.trees=[tree(i) for i in range(3)]
         self.facades={}
         self.rng=Random(94)
@@ -261,7 +342,9 @@ class Gardens:
         if color=="0xd6d4c8":
             if (w,h) not in self.facades:
                 self.facades[w,h]=facade(w,h)
-            self.put(self.facades[w,h],(x-d/2,y,0))
+            gallery,panes=self.facades[w,h]
+            self.put(gallery,(x-d/2,y,0))
+            self.put(panes,(x-d/2,y,0)).set_material(0,self.glass)
         if color=="0x705342":
             self.put(self.rng.choice(self.trees),(x,y,0),self.rng.uniform(.87,1.28),self.rng.randrange(360))
             if x not in (6600,14700):
@@ -274,6 +357,13 @@ class Gardens:
                 x=2730+i*1430
                 y=side*(2010 if x<6600 else 2920)
                 self.put(self.rng.choice(self.trees),(x,y,0),self.rng.uniform(1.18,1.64),i*71)
+        palms=[palm(i) for i in range(2)]
+        border=planting()
+        for sign in (-1,1):
+            for i,(x,width) in enumerate([(1590,1080),(4020,1280),(5500,1280),(7400,2050),(9400,2050),(12150,2060),(14400,2050),(16400,1590)]):
+                y=sign*width+110
+                self.put(palms[i%2],(x,y,0),self.rng.uniform(.90,1.17),i*69+sign*27)
+                self.put(border,(x,y,0),1,90 if i==0 else 0)
         self.put(sculpture(),(2784,118,0))
         hills=self.put(foothills(),(0,0,0))
         hills.set_material(0,create_material(True))
