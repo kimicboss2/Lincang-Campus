@@ -30,10 +30,25 @@ function add(x,y,z,d,w,h,color,solid=true,kind='Cube'){
   shapes.push({x,y,z,d,w,h,color,solid,kind})
 }
 function label(x,y,text){labels.push({x,y,text})}
-add(99,0,-.25,244,228,.5,'72936e',false)
-for(const i of [52,53,54,55,56,57,58]){
+add(106,0,-.25,260,266,.5,'72936e',false)
+// Split the union at road edges so coplanar junctions never draw twice.
+const roads=[52,53,54,55,56,57,58].map(i=>{
   const [x,y,d,w]=rect('path-'+i)
-  add(x,y,.015+i*.0003,d,w,.05,'d6cabc',false)
+  return [x-d/2,x+d/2,y-w/2,y+w/2].map(m=>Math.round(m*100))
+})
+const edges=i=>[...new Set(roads.flatMap(r=>r.slice(i,i+2)))].sort((a,b)=>a-b)
+const xs=edges(0), ys=edges(2)
+const paving=[]
+for(const [i,x] of xs.slice(1).entries()){
+  for(const [j,y] of ys.slice(1).entries()){
+    if(!roads.some(([a,b,c,d])=>xs[i]>=a && x<=b && ys[j]>=c && y<=d)) continue
+    // Emit integer-centimetre centres and widths for the generated C++.
+    const [a,b,c,d]=[xs[i],x,ys[j],y].map(v=>2*Math.round(v/2))
+    if(b<=a || d<=c) continue
+    for(const [l,r,t,u] of paving) assert(a>=r || b<=l || c>=u || d<=t)
+    paving.push([a,b,c,d])
+    add((a+b)/200,(c+d)/200,.02,(b-a)/100,(d-c)/100,.04,'d6cabc',false)
+  }
 }
 for(const side of [-1,1]){
   add(0,side*19,3.5,5,17,7,'928d88')
@@ -49,6 +64,13 @@ for(const f of plan.features.filter(p=>['wing','technology','administration'].in
   for(let k=0;k<=10;k++) add(x-d/2-.18,y+(w-.6)*(k/10-.5),h/2,.25,.48,h,'eeeae1',false)
 }
 add(bx,by,11.5,bd,bw,4,'929da0',false)
+for(const side of [-1,1]){
+  for(const end of [-1,1])
+    add(bx+end*(bd/2-.45),by+side*(bw/2-.45),4.75,.9,.9,9.5,'cecac3')
+  add(bx+side*(bd/2+.03),by,11.6,.06,bw-.7,1.65,'476375',false)
+  for(let i=0;i<=16;i++)
+    add(bx+side*(bd/2+.09),by+(bw-.7)*(i/16-.5),11.6,.08,.08,1.7,'d3d1c9',false)
+}
 add(tx,ty,pier.height_m/2,2*pier.radius_m,2*pier.radius_m,pier.height_m,'ab4131',true,'Cylinder')
 label(tx,ty,'红柱')
 add(sx-14,sy,.46,4,5,.92,'385837')
@@ -58,12 +80,20 @@ add(sx-16.58,sy,3.54,.54,.54,.54,'f2eadd',false,'Sphere')
 label(sx-16.58,sy,'孔子像')
 add(fx,fy,.32,5.6,12,.64,'a69f96')
 add(fx,fy,7.8,.22,.22,14.4,'bbbbbb',false,'Cylinder')
+add(fx,fy+1.62,13.85,.03,3,2,'de2910',false)
 label(fx,fy,'旗杆')
 for(const side of [-1,1]){
   for(let x=30;x<158;x+=9){
     const y=sy+side*(x<66?16:25)
     add(x,y,2.6,.5,.5,5.2,'705342',true,'Cylinder')
-    add(x,y,6.8,6,6,7,'386547',false,'Sphere')
+    const phase=x*.73+side
+    const h=6.8+Math.sin(phase)
+    add(x,y,h,5.7,5.3,6.6,'386547',false,'Sphere')
+    for(let k=0;k<3;k++){
+      const angle=phase+k*2*Math.PI/3
+      add(x+1.55*Math.cos(angle),y+1.55*Math.sin(angle),h+.65*Math.sin(angle),
+          3.8,3.9,4.4,['49764a','436d43','537a45'][k],false,'Sphere')
+    }
   }
 }
 // Positions in metres. The route keeps a full capsule clear of the raised flag base.

@@ -1,10 +1,25 @@
-param([string]$EngineRoot, [switch]$CheckOnly)
+param([string]$EngineRoot, [switch]$CheckOnly, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly)
 $ErrorActionPreference = 'Stop'
 if (!$EngineRoot) {
-    $key = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.6' -ErrorAction SilentlyContinue
+    $key = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.9' -ErrorAction SilentlyContinue
     $EngineRoot = $key.InstalledDirectory
+    if (!$EngineRoot) {
+        $builds = Get-Item 'HKCU:\Software\Epic Games\Unreal Engine\Builds' -ErrorAction SilentlyContinue
+        if ($builds) {
+            foreach ($name in $builds.GetValueNames()) {
+                $candidate = $builds.GetValue($name)
+                $metadata = Join-Path $candidate 'Engine\Build\Build.version'
+                if (!(Test-Path -LiteralPath $metadata)) { continue }
+                $v = Get-Content -Raw $metadata | ConvertFrom-Json
+                if ($v.MajorVersion -eq 5 -and $v.MinorVersion -eq 9) {
+                    $EngineRoot = $candidate
+                    break
+                }
+            }
+        }
+    }
 }
-if (!$EngineRoot) { throw 'UE 5.6 missing. Set -EngineRoot to the UE_5.6 folder.' }
+if (!$EngineRoot) { throw 'UE 5.9 missing. Set -EngineRoot to the UE_5.9 folder.' }
 $build = Join-Path $EngineRoot 'Engine\Build\BatchFiles\Build.bat'
 $editor = Join-Path $EngineRoot 'Engine\Binaries\Win64\UnrealEditor.exe'
 $project = Join-Path $PSScriptRoot 'Lincang.uproject'
@@ -12,8 +27,53 @@ foreach ($path in @($build,$editor,$project)) {
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $path" }
 }
 $version = Get-Content -Raw (Join-Path $EngineRoot 'Engine\Build\Build.version') | ConvertFrom-Json
-if ($version.MajorVersion -ne 5 -or $version.MinorVersion -ne 6) { throw 'Expected UE 5.6.x' }
-if ($CheckOnly) { Write-Output 'UE 5.6 paths OK'; return }
-& $build LincangEditor Win64 Development "-Project=$project" -WaitMutex
-if ($LASTEXITCODE -ne 0) { throw "Build failed ($LASTEXITCODE)" }
-& $editor $project /Engine/Maps/Entry -game -windowed -ResX=1920 -ResY=1080 -log
+if ($version.MajorVersion -ne 5 -or $version.MinorVersion -ne 9) { throw 'Expected UE 5.9.x' }
+if ($CheckOnly) { Write-Output 'UE 5.9 paths OK'; return }
+if ($Native -or $BuildGame) {
+    $dir = Join-Path $env:LOCALAPPDATA 'LincangBuild59'
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    foreach ($name in 'Config','Content','Source','Lincang.uproject') {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $dir -Recurse -Force
+    }
+    $project = Join-Path $dir 'Lincang.uproject'
+    $target = if ($BuildGame) { 'Lincang' } else { 'LincangEditor' }
+    & $build $target Win64 Development "-Project=$project" -WaitMutex -NoHotReloadFromIDE -NoUBA
+    if ($LASTEXITCODE -ne 0) { throw "Build failed ($LASTEXITCODE)" }
+    if ($BuildGame -or $PrepareOnly) { return }
+    $map = '/Engine/Maps/Entry'
+} else {
+    $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
+    $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
+    $sources = @('tools\preview.py','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $hash = (($sources | Get-FileHash).Hash | ForEach-Object { $_.Substring(0,8) }) -join ''
+    $dir = Join-Path $env:LOCALAPPDATA "LincangPreview59-$hash"
+    $project = Join-Path $dir 'LincangPreview.uproject'
+    $ready = Join-Path $dir 'ready.txt'
+    if (!(Test-Path -LiteralPath $ready)) {
+        if (Test-Path -LiteralPath $dir) { throw "Incomplete preview. Rename this folder before retrying: $dir" }
+        New-Item -ItemType Directory -Path $dir | Out-Null
+        foreach ($name in 'Config','Content') {
+            Copy-Item -LiteralPath (Join-Path $template $name) -Destination $dir -Recurse
+        }
+        foreach ($name in 'Input','Characters','LevelPrototyping') {
+            Copy-Item -LiteralPath "$shared\$name\Content" -Destination "$dir\Content\$name" -Recurse
+        }
+        $settings = Get-Content "$template\TP_FirstPersonBP.uproject" -Raw | ConvertFrom-Json
+        $settings.Plugins += @{Name='PythonScriptPlugin';Enabled=$true}
+        $settings | ConvertTo-Json -Depth 6 | Set-Content $project -Encoding ascii
+        Copy-Item -LiteralPath $sources -Destination $dir
+        $cmd = Join-Path $EngineRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+        & $cmd $project -run=pythonscript "-script=$dir\preview.py" -AllowCommandletRendering -DisablePlugins=ModelContextProtocol -unattended -nosplash -nop4
+        $log = Join-Path $dir 'Saved\Logs\LincangPreview.log'
+        if ($LASTEXITCODE -ne 0 -or !(Select-String -Path $log -SimpleMatch 'LINCANG_PREVIEW_READY' -Quiet)) {
+            throw "Map generation failed. See $log"
+        }
+        $ini = Join-Path $dir 'Config\DefaultEngine.ini'
+        (Get-Content $ini -Raw).Replace('/Game/FirstPerson/Lvl_FirstPerson.Lvl_FirstPerson','/Game/Campus.Campus') | Set-Content $ini -NoNewline -Encoding utf8
+        Set-Content $ready $hash
+    }
+    Write-Output $project
+    if ($PrepareOnly) { return }
+    $map = '/Game/Campus'
+}
+Start-Process -FilePath $editor -ArgumentList ('"{0}" {1} -game -windowed -ResX=1600 -ResY=900 -nosplash -nop4 -DisablePlugins=ModelContextProtocol -ExecCmds="t.MaxFPS 60"' -f $project,$map)
