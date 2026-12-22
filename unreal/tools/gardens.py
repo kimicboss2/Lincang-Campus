@@ -374,17 +374,6 @@ class Gardens:
             self.put(self.trees[1],(2790,sign*1210,0),1.24,sign*51)
             self.put(self.hedge,(2780,sign*1220,0),.92)
             self.put(self.hedge,(3450,sign*1200,0),.57)
-            # Gate reveals, dark stone plinth, stainless rails and notice cases.
-            g=Geometry()
-            for y in (0,92,184):
-                g.box(18,sign*(y+10),102,27,13,196,"817b72")
-                g.box(18,sign*(y+10),226,19,19,52,"d8d7d4")
-            for z in (45,141,196):
-                g.box(18,sign*100,z,6,181,6,"9b9d9c")
-            for x in (-212,-110,-8,94,196):
-                g.box(x,sign*235,42,98,54,79,"524f4a")
-                g.box(x,sign*235,86,101,62,8,"868482")
-            self.put(g.save("Entrance"+str(sign+1)),(0,sign*756,0))
             for i in range(3):
                 board=Geometry()
                 board.box(0,0,153,24,286,148,"813326")

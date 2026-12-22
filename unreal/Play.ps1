@@ -44,7 +44,7 @@ if ($Native -or $BuildGame) {
 } else {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
-    $sources = @('tools\preview.py','tools\gardens.py','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('tools\preview.py','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $hash = (($sources | Get-FileHash).Hash | ForEach-Object { $_.Substring(0,8) }) -join ''
     $dir = Join-Path $env:LOCALAPPDATA "LincangPreview59-$hash"
     $project = Join-Path $dir 'LincangPreview.uproject'
@@ -63,11 +63,15 @@ if ($Native -or $BuildGame) {
         $settings.Plugins += @{Name='GeometryScripting';Enabled=$true}
         $settings | ConvertTo-Json -Depth 6 | Set-Content $project -Encoding ascii
         Copy-Item -LiteralPath $sources -Destination $dir
+        & "$dir\Lettering.ps1" -OutputFile "$dir\southletters.json"
         $cmd = Join-Path $EngineRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
         & $cmd $project -run=pythonscript "-script=$dir\preview.py" -AllowCommandletRendering -DisablePlugins=ModelContextProtocol -unattended -nosplash -nop4
         $log = Join-Path $dir 'Saved\Logs\LincangPreview.log'
         if ($LASTEXITCODE -ne 0 -or !(Select-String -Path $log -SimpleMatch 'LINCANG_PREVIEW_READY' -Quiet)) {
             throw "Map generation failed. See $log"
+        }
+        if (Select-String -Path $log -SimpleMatch 'Failed to compile Material /Game/CampusMaterials/' -Quiet) {
+            throw "Campus material compilation failed. See $log"
         }
         $ini = Join-Path $dir 'Config\DefaultEngine.ini'
         (Get-Content $ini -Raw).Replace('/Game/FirstPerson/Lvl_FirstPerson.Lvl_FirstPerson','/Game/Campus.Campus') | Set-Content $ini -NoNewline -Encoding utf8

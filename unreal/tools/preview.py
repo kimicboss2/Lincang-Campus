@@ -53,11 +53,11 @@ def shader(mat,code,inputs,output_type,y):
 stone=tools.create_asset("M_Paving","/Game/CampusMaterials",u.Material,u.MaterialFactoryNew())
 pos=edit.create_material_expression(stone,u.MaterialExpressionWorldPosition,-1250,0)
 UV=shader(stone,"return (P.xy-float2(0,165))/float2(300,200);",{"P":pos},u.CustomMaterialOutputType.CMOT_FLOAT2,0)
-def sample(name,compression,sampler,srgb,y):
-    node=edit.create_material_expression(stone,u.MaterialExpressionTextureSample,-750,y)
+def sample(name,compression,sampler,srgb,y,mat=stone,uv=UV):
+    node=edit.create_material_expression(mat,u.MaterialExpressionTextureSample,-750,y)
     node.set_editor_property("texture",texture(name,compression,srgb))
     node.set_editor_property("sampler_type",sampler)
-    assert edit.connect_material_expressions(UV,"",node,"UVs")
+    assert edit.connect_material_expressions(uv,"",node,"UVs")
     return node
 
 tc=u.TextureCompressionSettings
@@ -81,6 +81,25 @@ assert edit.connect_material_property(normal,"RGB",u.MaterialProperty.MP_NORMAL)
 assert edit.connect_material_property(rough,"R",u.MaterialProperty.MP_ROUGHNESS)
 edit.recompile_material(stone)
 library.save_loaded_asset(stone)
+road=tools.create_asset("M_Street","/Game/CampusMaterials",u.Material,u.MaterialFactoryNew())
+road_pos=edit.create_material_expression(road,u.MaterialExpressionWorldPosition,-1250,0)
+road_uv=shader(road,"return P.xy/float2(680,520);",{"P":road_pos},u.CustomMaterialOutputType.CMOT_FLOAT2,0)
+asphalt=sample("RoadDiffuse",tc.TC_DEFAULT,st.SAMPLERTYPE_COLOR,True,0,road,road_uv)
+road_n=sample("Roadnor_dx",tc.TC_NORMALMAP,st.SAMPLERTYPE_NORMAL,False,350,road,road_uv)
+road_r=sample("RoadRough",tc.TC_MASKS,st.SAMPLERTYPE_MASKS,False,700,road,road_uv)
+road_color=shader(road,"""
+float lane=abs(frac((P.x+2760.)/430.)-.5);
+float wear=1.-.18*exp(-pow(abs(lane-.215)*14.,2.));
+float joint=abs(frac((P.y+100.)/580.+.5)-.5)*580.;
+float aa=clamp(fwidth(P.y),.1,4.);
+float seamFade=lerp(.63,1.,smoothstep(0.,aa+.55,joint));
+return float3(.83,.95,1.1)*lerp(.075,Albedo.rgb,.8)*wear*seamFade;
+""",{"P":road_pos,"Albedo":asphalt},u.CustomMaterialOutputType.CMOT_FLOAT3,0)
+assert edit.connect_material_property(road_color,"",u.MaterialProperty.MP_BASE_COLOR)
+assert edit.connect_material_property(road_n,"RGB",u.MaterialProperty.MP_NORMAL)
+assert edit.connect_material_property(road_r,"R",u.MaterialProperty.MP_ROUGHNESS)
+edit.recompile_material(road)
+library.save_loaded_asset(road)
 pin=u.CustomInput()
 pin.set_editor_property("input_name","P")
 
@@ -111,6 +130,8 @@ def make_flag(y,z):
     return flag
 
 def material(rgb):
+    if rgb=="0x787b80":
+        return road
     if rgb=="0xd6cabc":
         return stone
     if rgb not in palette:
@@ -128,6 +149,7 @@ def material(rgb):
 import sys
 sys.path.insert(0,str(Path(__file__).parent))
 from gardens import Gardens
+import southgate
 gardens=Gardens(spawn)
 for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     args = re.fullmatch(r"(Place|StartAt)\((.+)\);",line)
@@ -143,9 +165,13 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     comp.set_static_mesh(meshes[kind])
     comp.set_material(0,make_flag(int(y),int(z)) if color=="0xde2910" else material(color))
     a.set_actor_scale3d(u.Vector(float(d)/100,float(w)/100,float(h)/100))
+    if color in southgate.PROXIES:
+        a.set_actor_hidden_in_game(True)
+        comp.set_cast_shadow(False)
     a.set_actor_enable_collision(solid=="true")
 gardens.finish()
-sun = spawn(u.DirectionalLight,u.Vector(0,0,5000),u.Rotator(roll=0,pitch=-34,yaw=59))
+southgate.build(gardens)
+sun = spawn(u.DirectionalLight,u.Vector(0,0,5000),u.Rotator(roll=0,pitch=-38,yaw=73))
 sun.light_component.set_mobility(u.ComponentMobility.MOVABLE)
 sun.light_component.set_editor_property("atmosphere_sun_light",True)
 spawn(u.SkyAtmosphere,u.Vector())
