@@ -31,18 +31,18 @@ surface.set_editor_property("inputs",[pin])
 surface.set_editor_property("output_type",u.CustomMaterialOutputType.CMOT_FLOAT3)
 surface.set_editor_property("code", """
 float2 p=P.xy-float2(0,165);
-float2 cell=float2(80,60);
+float2 cell=float2(60,40);
 float2 uv=p/cell;
 float2 tile=floor(uv);
 float2 dist=abs(frac(uv+0.5)-0.5)*cell;
-float2 band=abs(frac(uv/8+0.5)-0.5)*cell*8;
+float2 band=abs(frac(uv/10+0.5)-0.5)*cell*10;
 float aa=max(0.08,length(fwidth(p)));
 float edge=smoothstep(0.0,0.28+aa,min(dist.x,dist.y));
 float strip=smoothstep(7-aa,7+aa,min(band.x,band.y));
 float seed=frac(52.982*frac(dot(tile,float2(0.06711,0.005837))));
 float grit=frac(52.982*frac(dot(floor(p*1.5),float2(0.06711,0.005837))));
-float3 c=lerp(float3(.265,.24,.208),float3(.638,.589,.515),strip);
-return c*(.93+.11*seed+.08*(grit-.5)*saturate(1-aa))*(1-.35*(1-edge)*saturate(.65/aa));
+float3 c=lerp(float3(.265,.24,.208),float3(.48,.427,.368),strip);
+return c*((.86+.18*seed+.18*(grit-.5)*saturate(1-aa))*(.95+.035*sin(p.x*.037+sin(p.y*.04))+.024*cos(p.y*.026+p.x*.019)))*(1-.35*(1-edge)*saturate(.65/aa));
 """)
 assert edit.connect_material_expressions(pos,"",surface,"P")
 assert edit.connect_material_property(surface,"",u.MaterialProperty.MP_BASE_COLOR)
@@ -90,6 +90,10 @@ def material(rgb):
         palette[rgb] = mat
     return palette[rgb]
 
+import sys
+sys.path.insert(0,str(Path(__file__).parent))
+from gardens import Gardens
+gardens=Gardens(spawn)
 for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     args = re.fullmatch(r"(Place|StartAt)\((.+)\);",line)
     fields = args[2].split(", ")
@@ -97,13 +101,16 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
         spawn(u.PlayerStart, u.Vector(*map(int,fields),105))
         continue
     kind,x,y,z,d,w,h,color,solid = fields
+    if gardens.add(color,*map(int,(x,y,z,d,w,h))):
+        continue
     a = spawn(u.StaticMeshActor,u.Vector(float(x),float(y),float(z)))
     comp = a.static_mesh_component
     comp.set_static_mesh(meshes[kind])
     comp.set_material(0,make_flag(int(y),int(z)) if color=="0xde2910" else material(color))
     a.set_actor_scale3d(u.Vector(float(d)/100,float(w)/100,float(h)/100))
     a.set_actor_enable_collision(solid=="true")
-sun = spawn(u.DirectionalLight,u.Vector(0,0,5000),u.Rotator(roll=0,pitch=-42,yaw=35))
+gardens.finish()
+sun = spawn(u.DirectionalLight,u.Vector(0,0,5000),u.Rotator(roll=0,pitch=-34,yaw=59))
 sun.light_component.set_mobility(u.ComponentMobility.MOVABLE)
 sun.light_component.set_editor_property("atmosphere_sun_light",True)
 spawn(u.SkyAtmosphere,u.Vector())

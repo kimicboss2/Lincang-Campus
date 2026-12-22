@@ -1,0 +1,314 @@
+"""Preview-only detailed geometry, in centimetres. No downloaded assets."""
+import unreal as u
+from math import sin, cos, pi, sqrt
+from random import Random
+
+def plus(a,b):
+    return tuple(x+y for x,y in zip(a,b))
+
+def mul(v,n):
+    return tuple(x*n for x in v)
+
+def sub(a,b):
+    return plus(a,mul(b,-1))
+
+def unit(v):
+    return mul(v,1/max(.001,sqrt(sum(t*t for t in v))))
+
+def cross(a,b):
+    x,y,z=a
+    i,j,k=b
+    return (y*k-z*j,z*i-x*k,x*j-y*i)
+
+def radial(a,r,z):
+    return (r*cos(a),r*sin(a),z)
+
+def rgb(hexcolor,brightness=1):
+    return u.LinearColor(*[(int(hexcolor[i:i+2],16)/255)**2.2*brightness for i in (0,2,4)],1)
+
+def create_material(distant=False):
+    e=u.MaterialEditingLibrary
+    m=u.AssetToolsHelpers.get_asset_tools().create_asset("M_Horizon" if distant else "M_LandscapeDetail","/Game/CampusMaterials",u.Material,u.MaterialFactoryNew())
+    m.set_editor_property("two_sided",True)
+    v=e.create_material_expression(m,u.MaterialExpressionVertexColor,-400,0)
+    assert e.connect_material_property(v,"",u.MaterialProperty.MP_BASE_COLOR)
+    if distant:
+        m.set_editor_property("tangent_space_normal",False)
+        up=e.create_material_expression(m,u.MaterialExpressionConstant3Vector,-600,450)
+        up.set_editor_property("constant",u.LinearColor(0,0,1,1))
+        assert e.connect_material_property(up,"",u.MaterialProperty.MP_NORMAL)
+    for i,(prop,value) in enumerate([(u.MaterialProperty.MP_ROUGHNESS,.87),(u.MaterialProperty.MP_SPECULAR,.15)]):
+        n=e.create_material_expression(m,u.MaterialExpressionConstant,-300,200+i*120)
+        n.set_editor_property("r",value)
+        assert e.connect_material_property(n,"",prop)
+    e.recompile_material(m)
+    u.EditorAssetLibrary.save_loaded_asset(m)
+    return m
+
+class Geometry:
+    def __init__(self):
+        self.points=[]
+        self.faces=[]
+        self.colors=[]
+
+    def quad(self,a,b,c,d,color):
+        i=len(self.points)
+        self.points.extend(u.Vector(*v) for v in (a,b,c,d))
+        self.faces.extend([u.IntVector(i,i+1,i+2),u.IntVector(i,i+2,i+3)])
+        self.colors.extend([color]*4)
+
+    def box(self,x,y,z,d,w,h,color):
+        c=rgb(color)
+        p=[(x+i*d/2,y+j*w/2,z+k*h/2) for k in (-1,1) for i,j in [(-1,-1),(-1,1),(1,1),(1,-1)]]
+        self.quad(p[4],p[5],p[6],p[7],c)
+        self.quad(p[3],p[2],p[1],p[0],c)
+        for i in range(4):
+            j=(i+1)%4
+            self.quad(p[i],p[j],p[j+4],p[i+4],c)
+
+    def branch(self,a,b,r,s,n=5):
+        along=unit(sub(b,a))
+        right=unit(cross(along,(0,1,0)))
+        up=cross(right,along)
+        def ray(t):
+            return plus(mul(right,cos(t)),mul(up,sin(t)))
+        for i in range(n):
+            v=ray(2*pi*i/n)
+            w=ray(2*pi*(i+1)/n)
+            self.quad(plus(a,mul(v,r)),plus(b,mul(v,s)),plus(b,mul(w,s)),plus(a,mul(w,r)),rgb('665039',.76+.22*sin(7*i)))
+
+    def save(self,name):
+        buf=u.GeometryScriptSimpleMeshBuffers()
+        buf.set_editor_property("vertices",self.points)
+        buf.set_editor_property("uv0",[u.Vector2D(0,0),u.Vector2D(1,0),
+                                      u.Vector2D(1,1),u.Vector2D(0,1)]*(len(self.points)//4))
+        buf.set_editor_property("triangles",self.faces)
+        buf.set_editor_property("vertex_colors",self.colors)
+        mesh=u.DynamicMesh()
+        mesh.append_buffers_to_mesh(buf)
+        mesh.set_per_face_normals()
+        opts=u.GeometryScriptCreateNewStaticMeshAssetOptions()
+        opts.set_editor_property("enable_collision",False)
+        asset,_=u.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(mesh,"/Game/Detail/"+name,opts)
+        assert asset
+        u.EditorAssetLibrary.save_loaded_asset(asset)
+        return asset
+
+def tree(index):
+    g=Geometry()
+    rand=Random(188+index)
+    r=rand.uniform
+    core=(0,0,0)
+    for k in range(4):
+        tip=(r(-10,10),r(-10,10),90*(k+1))
+        g.branch(core,tip,27-k*4,23-k*4,10)
+        core=tip
+    for i in range(18):
+        angle=i*2.4+r(-.3,.3)
+        height=i/18
+        span=r(210,335)*(1-height*.72)
+        start=core if i<5 else (0,0,360+height*300)
+        joint=radial(angle,span*.56,435+height*350+r(-40,40))
+        if i==5:
+            g.branch(core,(0,0,670),13,4)
+        g.branch(start,joint,10,6)
+        for j in range(5):
+            head=radial(angle+r(-.43,.43),span*r(.75,1.24),joint[2]+r(40,180))
+            g.branch(joint,head,5,1.4)
+            for t in range(9):
+                sprig=plus(head,radial(r(0,6.28),r(12,104),r(-65,90)))
+                g.branch(head,sprig,1.6,.4,3)
+                tint=rand.choice(['476624','36591f','547328','638334','385b2c','77903b'])
+                for k in range(21):
+                    a=k*2.4+t
+                    base=plus(sprig,radial(a,r(0,55),r(-43,42)))
+                    mid=plus(base,radial(a,11,r(-5,12)))
+                    end=plus(mid,radial(a,13,r(-10,4)))
+                    width=radial(a+pi/2,r(4,9),r(-5,5))
+                    g.quad(base,plus(mid,width),end,sub(mid,width),rgb(tint,r(.58,1.18)))
+    return g.save("Broadleaf"+str(index))
+
+def facade(width,h):
+    g=Geometry()
+    b=g.box
+    floors=round(h/360)
+    span=(width-48)/10
+    for level in range(floors):
+        z=level*360
+        b(-100,0,z+16,222,width,27,"bdbeba")
+        b(-214,0,z+24,14,width,43,"e2e2db")
+        b(-110,0,z+342,210,width,28,"dddcd4")
+        b(-200,0,z+310,32,width,46,"d7d6d1")
+        for i in range(10):
+            y=(i-4.5)*span
+            b(-12,y,z+182,22,span-57,188,"223943")
+            for j in range(6):
+                cy=y+(j-2.5)*(span-57)/6
+                b(-26,cy,z+180,7,5,190,"d3d9d6")
+            b(-25,y,z+228,6,span-57,6,"b1c2c2")
+            b(-25,y,z+87,21,span-43,9,"c3c7c5")
+            if level:
+                b(-204,y,z+69,14,span-32,75,"b1b9bd")
+                b(-204,y,z+137,8,span,7,"717c81")
+                for k in range(10):
+                    b(-204,y+span*(k/10-.5),z+121,4,4,29,"778184")
+        if level:
+            b(-100,0,z+74,6,width-45,12,"878884")
+    for k in range(11):
+        b(-205,(k-5)*span,h/2,51,48,h,"eeeae1")
+    b(-95,0,h-12,266,width+24,25,"f4f2ed")
+    return g.save("Gallery"+str(width)+"H"+str(h))
+
+def sculpture():
+    # South-facing study with gathered sleeves and a pleated stone robe.
+    g=Geometry()
+    def form(rings,col,fold=0):
+        previous=None
+        for x,y,z,rx,ry in rings:
+            loop=[]
+            for i in range(40):
+                a=i*pi/20
+                f=1+fold*(sin(11*a)+.5*cos(6*a))
+                loop.append((x+rx*f*cos(a),y+ry*f*sin(a),z))
+            if previous:
+                for j in range(40):
+                    g.quad(previous[j-1],loop[j-1],loop[j],previous[j],rgb(col))
+            previous=loop
+    ivory='ede9de'
+    form([(1,0,125,40,52),(1,0,131,44,54),(1,0,144,42,53),
+          (4,0,221,34,38),(2,0,254,30,36),(-1,0,293,35,47),
+          (-2,0,306,23,38),(-4,0,318,15,16)],ivory,.075)
+    for sign in (-1,1):
+        form([(0,sign*41,194,1,1),(-1,sign*42,202,19,11),
+              (-7,sign*41,246,29,19),(-18,sign*36,276,34,22),
+              (-13,sign*33,290,24,19),(-4,sign*30,303,11,8),
+              (-5,sign*29,305,1,1)],'e5e0d3',.064)
+        form([(-32,sign*28,224,1,1),(-34,sign*26,246,15,15),
+              (-45,sign*17,270,15,20),(-48,sign*13,283,16,16),
+              (-48,sign*10,290,14,14),(-45,sign*9,293,1,1)],ivory,.05)
+    form([(-54,0,280,6,7),(-54,0,287,12,16),(-52,0,294,9,13),
+          (-53,0,298,1,1)],'f6f2ec')
+    form([(-12,0,306,10,11),(-12,0,316,18,15),(-10,0,333,22,19),
+          (-9,0,351,20,18),(-5,0,361,15,14),(0,0,366,1,1)],ivory)
+    form([(-29,0,326,7,5),(-30,0,330,9,4),(-29,0,339,3,2)],'f6f4ea')
+    form([(-48,0,274,1,1),(-40,0,296,7,10),(-29,0,319,8,15),
+          (-25,0,325,6,16)],'dedbd0',.1)
+    form([(-7,0,348,22,20),(-6,0,355,24,21),(-3,0,364,17,15),
+          (2,0,365,9,8),(3,0,372,12,11),(2,0,379,9,9),(3,0,381,1,1)],'dfdccf')
+    g.box(0,0,10,198,222,16,'4e4e4e')
+    g.box(0,0,24,167,184,14,'323537')
+    g.box(0,0,120,157,174,13,'323335')
+    g.box(-68,0,72,4,128,65,'161b1e')
+    return g.save("SageStudy")
+
+def foothills():
+    g=Geometry()
+    # Model the slopes down to the valley instead of vertical skyline cards.
+    for layer in range(3):
+        previous=None
+        for j in range(601):
+            a=pi*(j/600-.5)
+            k=a+layer*1.39
+            peak=.078+.022*layer+.014*cos(6*k)+.014*sin(13*k)+.009*sin(33*k)+.003*cos(87*k)+.0015*sin(202*k)
+            radius=72000+layer*27000
+            line=[]
+            for n in range(16):
+                t=n/15
+                ridge=sin(36*k+2*t)+.52*cos(94*k-4*t)+.26*sin(233*k+t*4)
+                depth=radius*(.68+.32*t+.009*ridge)
+                line.append(radial(a,depth,radius*(peak*t**.83-.04*(1-t))))
+            if previous:
+                for n in range(15):
+                    shade=.74+.04*sin(31*k+n*.15)+.022*sin(92*k-n*.35)+.01*cos(212*k)
+                    c=rgb(["4c606b","596e7c","697f8f"][layer],shade)
+                    g.quad(previous[n],previous[n+1],line[n+1],line[n],c)
+            previous=line
+    return g.save("Hills")
+
+
+class Gardens:
+    def __init__(self,spawn):
+        self.spawn=spawn
+        self.mat=create_material()
+        self.trees=[tree(i) for i in range(3)]
+        self.facades={}
+        self.rng=Random(94)
+        self.hedge=self.make_hedge()
+
+    def put(self,mesh,xyz,scale=1,angle=0):
+        actor=self.spawn(u.StaticMeshActor,u.Vector(*xyz),u.Rotator(yaw=angle))
+        comp=actor.static_mesh_component
+        comp.set_static_mesh(mesh)
+        comp.set_material(0,self.mat)
+        actor.set_actor_scale3d(u.Vector(scale,scale,scale))
+        actor.set_actor_enable_collision(False)
+        return comp
+
+    def make_hedge(self):
+        g=Geometry()
+        g.box(0,0,15,899,210,26,"95958d")
+        g.box(0,0,37,892,184,37,"294023")
+        r=self.rng.uniform
+        for k in range(3500):
+            p=(r(-448,448),r(-98,98),r(41,87))
+            a=r(0,6.28)
+            mid=plus(p,radial(a,7,8))
+            w=radial(a+1.57,6,1)
+            g.quad(p,plus(mid,w),plus(mid,radial(a,8,5)),sub(mid,w),rgb(self.rng.choice(["608339","6b8f32","405c29","4e6926"]),r(.6,1.15)))
+        return g.save("Hedge")
+
+    def add(self,color,x,y,z,d,w,h):
+        if color=="0xd6d4c8":
+            if (w,h) not in self.facades:
+                self.facades[w,h]=facade(w,h)
+            self.put(self.facades[w,h],(x-d/2,y,0))
+        if color=="0x705342":
+            self.put(self.rng.choice(self.trees),(x,y,0),self.rng.uniform(.87,1.28),self.rng.randrange(360))
+            if x not in (6600,14700):
+                self.put(self.hedge,(x,y,0))
+        return color in {"0xf2eadd","0x386547","0x49764a","0x436d43","0x537a45","0x547484","0xeeeae1"}
+
+    def finish(self):
+        for side in [-1,1]:
+            for i in range(9):
+                x=2730+i*1430
+                y=side*(2010 if x<6600 else 2920)
+                self.put(self.rng.choice(self.trees),(x,y,0),self.rng.uniform(1.18,1.64),i*71)
+        self.put(sculpture(),(2784,118,0))
+        hills=self.put(foothills(),(0,0,0))
+        hills.set_material(0,create_material(True))
+        hills.set_cast_shadow(False)
+        self.put(self.hedge,(3040,118,0),.55,90)
+        self.put(self.hedge,(3150,118,0),.55,90)
+        for sign in (-1,1):
+            self.put(self.trees[1],(2790,sign*1210,0),1.24,sign*51)
+            self.put(self.hedge,(2780,sign*1220,0),.92)
+            self.put(self.hedge,(3450,sign*1200,0),.57)
+            # Gate reveals, dark stone plinth, stainless rails and notice cases.
+            g=Geometry()
+            for y in (0,92,184):
+                g.box(18,sign*(y+10),102,27,13,196,"817b72")
+                g.box(18,sign*(y+10),226,19,19,52,"d8d7d4")
+            for z in (45,141,196):
+                g.box(18,sign*100,z,6,181,6,"9b9d9c")
+            for x in (-212,-110,-8,94,196):
+                g.box(x,sign*235,42,98,54,79,"524f4a")
+                g.box(x,sign*235,86,101,62,8,"868482")
+            self.put(g.save("Entrance"+str(sign+1)),(0,sign*756,0))
+            for i in range(3):
+                board=Geometry()
+                board.box(0,0,153,24,286,148,"813326")
+                board.box(-13,0,155,4,262,117,"ded6c8")
+                board.box(0,0,231,45,306,9,"8f3025")
+                for y in (-110,110):
+                    board.box(0,y,43,13,13,85,"65372b")
+                for k in range(4):
+                    board.box(-16,(k-1.5)*62,158,3,56,88,"b8bfc4" if k%2 else "eae7df")
+                    board.box(-18,(k-1.5)*62,194,2,56,10,"a64831")
+                    for j in range(5):
+                        board.box(-19,(k-1.5)*62,123+j*11,1,41,3,"888e8e")
+                    if (k+i)%3==0:
+                        board.box(-20,(k-1.5)*62,166,1,42,34,"69808a")
+                mesh=board.save("Sign"+str(sign+1)+str(i))
+                self.put(mesh,(2510,sign*(1490+i*320),0))
+                self.put(mesh,(17200,sign*(930+i*300),0))
