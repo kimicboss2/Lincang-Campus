@@ -1,3 +1,4 @@
+import {daylight} from './valleySky'
 import {canopy} from './canopy'
 import {grain} from './materials'
 import {reserved,referenceOnly,parts} from './scenario'
@@ -150,8 +151,8 @@ function scenery(inside:C,outside:C){
     const ctx=zone?inside:outside
     const tone=colors[Math.floor(rand()*colors.length)]
     // Keep the paved approach clear of randomly scattered scenery.
-    const south=z-library.z-library.size_m[1]/2
-    if(Math.abs(x-library.x)<library.size_m[0]/2+2&&south>0&&south<19)return
+    const west=library.x-library.size_m[0]/2-x
+    if(Math.abs(z-library.z)<library.size_m[1]/2+2&&west>0&&west<19)return
     trees.push({p,h,zone,tone})
     ctx.save()
     ctx.translate(x+h*.22,z+h*.12);ctx.rotate(.55);ctx.scale(h*.84,h*.51)
@@ -251,7 +252,7 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   const shadow=surface(lawnSize,baseY+.1,new T.MeshBasicMaterial({map:texture(shade),transparent:true,depthWrite:false}))
   add(campus,shadow)
   const sun=new T.DirectionalLight(0xfff7dc,2.05)
-  sun.position.set(-365,305,148)
+  sun.position.copy(daylight)
   sun.castShadow=true
   sun.shadow.mapSize.set(2048,2048)
   Object.assign(sun.shadow.camera,{left:-330,right:330,bottom:-300,top:300,near:5,far:940})
@@ -269,15 +270,15 @@ export function landscape(scene:T.Scene, refresh:()=>void){
     const width=plaza?144:330
     if(sun.shadow.camera.right===width)return false
     sun.target.position.set(plaza?69:0,0,plaza?61:0)
-    sun.position.copy(sun.target.position).add(new T.Vector3(-365,305,148))
+    sun.position.copy(sun.target.position).add(daylight)
     Object.assign(sun.shadow.camera,{left:-width,right:width,bottom:-width,top:width})
     sun.shadow.camera.updateProjectionMatrix()
     return true
   }
   function lighting(night:boolean,walking:boolean){
-    sun.color.setHex(night?0x9dbdff:0xfff7dc)
-    sun.intensity=night?.52:walking?3.25:2.05
-    sky.color.setHex(night?0xa9c5ff:walking?0xc2ddff:0xf4fbff)
+    sun.color.setHex(night?0x9dbdff:0xfffaea)
+    sun.intensity=night?.52:walking?3.05:1.9
+    sky.color.setHex(night?0xa9c5ff:walking?0xbad9ff:0xf4fbff)
     sky.groundColor.setHex(night?0x8e93ae:walking?0xdec6a7:0xc1d7b4)
     sky.intensity=night?.87:walking?1.13:1.88
     lantern.intensity=night&&walking?19:0

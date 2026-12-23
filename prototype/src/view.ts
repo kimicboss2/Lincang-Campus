@@ -177,7 +177,7 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     viewIsHome=false
     fly(xyz((isRef?osm(campus):campus).middle!),0,.002,fit(.002,0))
   }
-  const updateSky=valleySky(scene)
+  const updateSky=valleySky(scene,refresh)
   let night=false
   function setNight(on:boolean){
     night=on
@@ -191,9 +191,9 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     camera.near=walking ? .14 : .45
     camera.setViewOffset(w,h,-offset,walking?0:(w<820?-12:-10),w,h)
     camera.updateProjectionMatrix()
-    const sky=night?'#12213c':walking?'#c6d7df':'#e5f1e9'
+    const sky=night?'#12213c':walking?'#c2def6':'#e5f1e9'
     scene.background=new T.Color(sky)
-    scene.fog=walking?new T.Fog(sky,night?35:80,night?285:510):new T.Fog(sky,1000,1700)
+    scene.fog=walking?new T.Fog(sky,night?35:105,night?285:570):new T.Fog(sky,1000,1700)
     land.lighting(night,walking)
     refresh()
   }
@@ -253,6 +253,10 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
       const bridge=parts.find(q=>q.kind==='bridge')
       if(['dining','grove','barber','laundry'].includes(p.kind)&&p.number!==3){
         region('dining')
+      }else if(p.kind==='library'){
+        const front=anchor(p).setY(4.8)
+        front.x-=p.size_m[0]/2
+        fly(front,-Math.PI/2,1.39,Math.max(32,57*h/Math.max(230,w-2*offset)))
       }else if(p.kind==='auditorium'){
         const [width,depth]=p.size_m
         const entry=anchor(p).add(new T.Vector3(-width/2,2.15,hallDoorZ(depth)))

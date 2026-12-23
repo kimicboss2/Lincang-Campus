@@ -4,8 +4,11 @@ import type {Level} from './structure'
 
 // Mesh data extracted from the metre-scale Sculta export. Keep the library
 // entrance and its collision geometry on the original structure.
-export function moxiangScreen(f:Level,depth:number){
-  const parent=f.shell.group
+export function moxiangScreen(f:Level,depth:number,width:number){
+  const parent=new T.Group()
+  parent.rotation.y=-Math.PI/2
+  parent.scale.x=width/46.06
+  f.shell.group.add(parent)
   const finish=new T.MeshStandardMaterial({roughness:.58,metalness:.08})
   const matrix=new T.Matrix4(),color=new T.Color()
   for(const batch of batches){
