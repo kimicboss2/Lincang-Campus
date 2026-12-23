@@ -253,6 +253,10 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
       const bridge=parts.find(q=>q.kind==='bridge')
       if(['dining','grove','barber','laundry'].includes(p.kind)&&p.number!==3){
         region('dining')
+      }else if(p.kind==='library'){
+        const front=anchor(p).setY(4.8)
+        front.x-=p.size_m[0]/2
+        fly(front,-Math.PI/2,1.39,Math.max(32,57*h/Math.max(230,w-2*offset)))
       }else if(p.kind==='auditorium'){
         const [width,depth]=p.size_m
         const entry=anchor(p).add(new T.Vector3(-width/2,2.15,hallDoorZ(depth)))

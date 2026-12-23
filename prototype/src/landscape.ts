@@ -151,8 +151,8 @@ function scenery(inside:C,outside:C){
     const ctx=zone?inside:outside
     const tone=colors[Math.floor(rand()*colors.length)]
     // Keep the paved approach clear of randomly scattered scenery.
-    const south=z-library.z-library.size_m[1]/2
-    if(Math.abs(x-library.x)<library.size_m[0]/2+2&&south>0&&south<19)return
+    const west=library.x-library.size_m[0]/2-x
+    if(Math.abs(z-library.z)<library.size_m[1]/2+2&&west>0&&west<19)return
     trees.push({p,h,zone,tone})
     ctx.save()
     ctx.translate(x+h*.22,z+h*.12);ctx.rotate(.55);ctx.scale(h*.84,h*.51)

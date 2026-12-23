@@ -73,7 +73,7 @@ export class Level {
     this.opened=index
     this.doors.forEach((p,i)=>{
       const slide=i===index?p.w:0
-      if(i===0&&this.doorTrim)this.doorTrim.position.x=slide*(p.direction??1)
+      if(i===0&&this.doorTrim)this.doorTrim.position.x=p.west&&slide?-slide:slide*(p.direction??1)
       this.panels!.setMatrixAt(i,p.west
         ?new T.Matrix4().makeScale(.05,2.63,p.w).setPosition(p.x,1.33,p.z-slide)
         :new T.Matrix4().makeScale(p.w,2.63,.05).setPosition(p.x+slide*(p.direction??1),1.33,p.z+.18))
@@ -120,7 +120,7 @@ export class Structure {
       if(u< -this.w/2-.35)return undefined
       return null
     }
-    if(this.p.kind==="library"&&Math.abs(u)<3.55&&v>this.d/2&&v<this.d/2+.43)return y<.4?.14:null
+    if(this.p.kind==="library"&&Math.abs(v)<3.55&&u< -this.w/2&&u> -this.w/2-.43)return y<.4?.14:null
     if(Math.abs(u)>this.w/2+.35||Math.abs(v)>this.d/2+.35)return undefined
     const stair=stairHeight(this,u,v,y)
     if(stair!==undefined)return stair

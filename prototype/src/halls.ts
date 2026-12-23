@@ -35,6 +35,8 @@ function meetingRoom(f:Level){
     }
   }
 }
+// Leave the east-west entrance aisle clear. Display and collision use the same rows.
+const bookRows=[-9,-4,2.5]
 function shop(b:Batch){
   b.sign('新 华 书 店',0,2.92,-13.7,8,1.56,'#ae2029')
   b.sign('收银台',-10,2.61,9.3,2.3,.6,'#9b2623')
@@ -45,7 +47,7 @@ function shop(b:Batch){
   for(const x of [-12,-5,5,12]){
     const title=['文学','人文','新书','科普'][[-12,-5,5,12].indexOf(x)]
     b.sign(title,x,2.65,3,2,.65,'#a6262b')
-    for(const z of [-9,-4,1]){
+    for(const z of bookRows){
       b.box(x,.47,z,4.96,.92,1.68,oak)
       b.box(x,.96,z,5.12,.11,1.86,'#eed5ac')
       for(let j=0;j<11;j++)for(const s of [-1,1]){
@@ -55,6 +57,56 @@ function shop(b:Batch){
       }
     }
   }
+}
+
+// Front-local X runs south and positive Z points west toward path-51.
+function westEntrance(f:Level,w:number,D:number){
+  const L=w/2
+  const facade=new Batch(f.shell.group),box=facade.box
+  facade.group.rotation.y=-Math.PI/2
+  const opening=3.84
+  f.doors.push({x:-D+.35,z:0,w:opening,west:true})
+  for(const side of [-1,1]){
+    const span=L-opening/2
+    f.wall(-D+.44,side*(L+opening/2)/2,.12,span)
+    for(let j=1;j<7;j++)box(side*(opening/2+j*span/7),2.17,D-.36,.09,4.34,.14,ink)
+  }
+  const trim=new Batch(facade.group)
+  f.doorTrim=trim.group
+  trim.box(0,1.33,D-.309,.046,2.63,.074,'#384544')
+  for(const side of [-1,1]){
+    trim.box(.19*side,1.23,D-.18,.042,.81,.042,'#d4d4c9','rod')
+    for(const y of [.89,1.57])trim.box(.19*side,y,D-.26,.043,.043,.16,'#c6c6c0')
+    trim.box(0,1.33+side*1.28,D-.31,opening,.07,.08,'#404446')
+  }
+  trim.finish()
+  for(const side of [-1,1]){
+    for(const offset of [2.14,6.56,10.98,14.99]){
+      box(side*offset,2.16,D-.18,.44,4.32,.56,'#505052')
+    }
+    box(side*(L+2)/2,.46,D-.405,L-2,.91,.16,'#edece5')
+    box(side*(L+2)/2,3.31,D-.38,L-2,.085,.18,'#343c3b')
+  }
+  box(0,3.07,D-.33,4.12,.21,.4,'#393b3b')
+  // A single low sill meets the 14 cm lobby floor and the paved path.
+  box(0,-.07,D+.21,8,.14,.43,'#cfcabe')
+  box(0,.004,D+.35,7.86,.009,.052,ink)
+  const plants=canopy(328)
+  for(const s of [-1,1]){
+    box(4*s,.48,D-.24,.7,.89,.48,oak)
+    plants.tree(4*s,D-.24,2,true)
+    plants.shrubs(4*s,D-.24,.68,.48)
+  }
+  plants.finish(mesh=>facade.group.add(mesh))
+  facade.group.add(surface('stone',0,-.067,D+3.83,w,7.66))
+  const glazing=new T.MeshStandardMaterial({color:'#1e4650',roughness:.22,transparent:true,opacity:.54,depthWrite:false})
+  for(const side of [-1,1]){
+    const paneWidth=L-2
+    const window=new T.Mesh(new T.PlaneGeometry(paneWidth,3.35),glazing)
+    window.position.set(side*(2+paneWidth/2),2.59,D-.442)
+    facade.group.add(window)
+  }
+  facade.finish()
 }
 
 export function library(m:Structure){
@@ -76,11 +128,15 @@ export function library(m:Structure){
       }
     }
     for(const s of [-1,1]){
-      box(s*(L-.15),h/2,0,.3,h,d,'#465456')
-      f.wall(s*(L-.15),0,.3,d)
+      if(i&&s<0){
+        box(-L+.47,h/2,0,.08,h,d,pane,'glass')
+        f.wall(-L+.47,0,.08,d)
+      }else if(s>0){
+        box(s*(L-.15),h/2,0,.3,h,d,'#465456')
+        f.wall(s*(L-.15),0,.3,d)
+      }
       for(let j=0;j<24;j++){
         const u=w*((j+.5)/24-.5),v=s*(D-.53)
-        if(!i&&s>0&&Math.abs(u)<2)continue
         box(u,h/2,v,w/24,h,.08,pane,'glass')
         f.wall(u,v,w/24,.08)
         box(u-w/48,h/2,v,.11,h,.2,ink)
@@ -89,47 +145,12 @@ export function library(m:Structure){
       box(0,h-.19,s*(D-.3),w,.38,.6,ink)
     }
     if(!i){
-      f.doors.push({x:0,z:D-.53,w:w/12})
-      const trim=new Batch(f.shell.group)
-      f.doorTrim=trim.group
-      trim.box(0,1.33,D-.309,.046,2.63,.074,'#384544')
-      for(const side of [-1,1]){
-        trim.box(.19*side,1.23,D-.18,.042,.81,.042,'#d4d4c9','rod')
-        for(const y of [.89,1.57])trim.box(.19*side,y,D-.26,.043,.043,.16,'#c6c6c0')
-        trim.box(0,1.33+side*1.28,D-.31,w/12,.07,.08,'#404446')
-      }
-      trim.finish()
-      for(const side of [-1,1]){
-        for(const offset of [2.13,7.72,13.44,17.24]){
-          box(side*offset,2.16,D-.18,.44,4.32,.56,'#505052')
-        }
-        box(side*(L+2)/2,.46,D-.405,L-2,.91,.16,'#edece5')
-        box(side*(L+2)/2,3.31,D-.38,L-2,.085,.18,'#343c3b')
-      }
-      box(0,3.07,D-.33,4.12,.21,.4,'#393b3b')
-      // A single low sill meets the 14 cm lobby floor and the paved path.
-      box(0,-.07,D+.21,8,.14,.43,'#cfcabe')
-      box(0,.004,D+.35,7.86,.009,.052,ink)
-      const plants=canopy(328)
-      for(const s of [-1,1]){
-        box(4*s,.48,D-.24,.7,.89,.48,oak)
-        plants.tree(4*s,D-.24,2,true)
-        plants.shrubs(4*s,D-.24,.68,.48)
-      }
-      plants.finish(mesh=>f.shell.group.add(mesh))
+      westEntrance(f,d,L)
       inner(-10,.55,9,12,1.1,1.22,oak)
       inner(-10,1.13,9,12.2,.14,1.37,'#473c32')
       f.fixtures.push([-10,9,12,1.37])
       f.inside.sign('新 华 书 店',-10,.63,9.63,4,.76,'#a62227')
-      f.shell.group.add(surface('stone',0,-.067,D+1.92,w,3.8))
-      const glazing=new T.MeshStandardMaterial({color:'#1e4650',roughness:.22,transparent:true,opacity:.54,depthWrite:false})
-      for(const side of [-1,1]){
-        const paneWidth=L-2
-        const window=new T.Mesh(new T.PlaneGeometry(paneWidth,3.35),glazing)
-        window.position.set(side*(2+paneWidth/2),2.59,D-.442)
-        f.shell.group.add(window)
-      }
-      for(const x of [-12,-5,5,12])for(const z of [-9,-4,1])f.fixtures.push([x,z,5.12,1.86])
+      for(const x of [-12,-5,5,12])for(const z of bookRows)f.fixtures.push([x,z,5.12,1.86])
       for(const x of [5,11]){
         inner(x,.52,9,3,1.04,1.74,'#8b5839')
         inner(x,1.34,9,3,.54,1.75,pane,'glass')
@@ -165,7 +186,7 @@ export function library(m:Structure){
     }
     for(let x=-18;x<=18;x+=6)for(let z=-11;z<=11;z+=5.5)inner(x,h-.33,z,3.6,.09,.24,'#fffad7')
   })
-  moxiangScreen(m.floors[1],D)
+  moxiangScreen(m.floors[1],L,d)
   m.roof.box(0,9.68,0,w,.49,d,'#303944')
   m.roof.group.add(surface('felt',0,9.94,0,w,d))
 }

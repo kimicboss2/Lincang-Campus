@@ -21,6 +21,10 @@ export function arrival(m:Structure,room=false,index=2,senior=false){
     target.z-=1.26
     return {target,start:target.clone().add(new Vector3(4.2,0,0))}
   }
+  if(p.kind==='library'){
+    target.x-=m.w/2
+    return {target,start:target.clone().add(new Vector3(-12.69,0,0))}
+  }
   if(p.kind==='dorm'){
     const point=(u:number,v:number,y=1.7)=>new Vector3(p.x+p.cos*u-p.sin*v,y,p.z+p.sin*u+p.cos*v)
     const x=m.entrance,D=m.d/2
