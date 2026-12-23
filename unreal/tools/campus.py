@@ -4,6 +4,7 @@ from math import sin,cos,pi,atan2,degrees,hypot
 import json
 import unreal as u
 from gardens import Geometry,rgb
+from southgate import letters
 
 data=json.loads(Path(__file__).with_name('campus-layout.inferred.json').read_text(encoding='utf-8-sig'))
 features={f['id']:f for f in data['features']}
@@ -62,7 +63,7 @@ def roads(g):
             x,y,d,w=footprint(key)
             end=y-w/2 if y>0 else y+w/2
             g.box(x,end*.5,1.2,d*.62,abs(end),2.4,'d3cab7')
-        if f['kind']=='dorm' and f.get('number'):
+        if f['kind']=='dorm' and key in ('roof-41','roof-42','roof-43','roof-44','roof-45'):
             x,y,d,w=footprint(key)
             g.box(x-d/2-210,y,1.1,420,6000,2.2,'c0b7a5')
 
@@ -144,6 +145,23 @@ def build(gardens,spawn,cube,material):
         actor.set_actor_enable_collision(True)
     g=Geometry()
     roads(g)
+    for i in range(3):
+        block('FlagStep',14652+i*34,165,13+10*i,34,270,26+20*i,None)
+    for s in (-1,1):
+        block('FlagRail',15016,165+s*583,116,532,23,104,None)
+        for x in (14750,15282):
+            block('FlagRail',x,165+s*364,116,24,450,104,None)
+    block('FlagRear',15282,165,116,24,270,104,None)
+    g.box(15282,165,127,14,270,10,'e1dfd6')
+    block('StoneBalls',2010,117,26,39,690,52,None)
+    # Tree corridors flanking the teaching area. Leave cross streets open.
+    for road in ('path-50','path-51'):
+        x,y,d,w=footprint(road)
+        for j in range(18):
+            xx=3120+j*1030
+            if abs(xx-14311)<680: continue
+            gardens.put(gardens.trees[j%3],(xx,y+(w/2+173)*(1 if road=='path-50' else -1),0),
+                        1.02+.17*sin(j*4),137*j)
     sport(g,block)
     shore=[position(*p) for p in features['pond-28']['shore_px']]
     centre=position(309,290)
@@ -179,6 +197,23 @@ def build(gardens,spawn,cube,material):
                     g.box(x,y+sign*(w/2+4),z,d-90,8,155,'406372')
                 else:
                     g.box(x+sign*(d/2+4),y,z,8,w-90,157,'496976')
+        if k=='arts':
+            front=x-d/2
+            g.box(front-38,y,914,62,w-220,1510,'a33829')
+            g.box(front-78,y,974,28,w*.69,810,'42667a')
+            for j in range(-16,17):
+                g.box(front-102,y+j*w*.021,974,20,13,812,'91a7ae')
+            for j in (-1,1):
+                g.box(front-159,y+j*(w/2-170),840,320,340,1680,'dbdbd3')
+            g.box(front-159,y,1580,320,w,360,'d9d9d5')
+            letters(g,'艺体楼',front-336,y,1587,155,218,'514842',16,'312b28')
+            g.box(x,y+w/2+34,950,d-360,48,1150,'a23e32')
+            g.box(x,y+w/2+65,944,d*.77,24,696,'4b7689')
+            for j in range(-14,15):
+                g.box(x+j*d*.027,y+w/2+84,944,12,15,696,'a8b4b4')
+            for j in range(9):
+                g.box(front-339-j*38,y,81-j*9,38,w*.57,158-j*18,'bdbfbb')
+                block('ArtsStep',front-339-j*38,y,80-j*9,38,w*.57,160-j*18,None)
         if k=='library':
             # West face toward path-51.
             g.box(x,y-w/2-120,380,d-80,300,38,'965931')
@@ -186,6 +221,16 @@ def build(gardens,spawn,cube,material):
             for i in range(-32,33):
                 g.box(x+i*(d-100)/65,y-w/2-26,620,19,45,440,'b27142')
             g.box(x,y-w/2-14,164,630,20,328,'263a44')
+            sign=Geometry()
+            letters(sign,'墨香斋',0,0,0,154,262,'fff6e5',14,'432b21')
+            gardens.put(sign.save('LibrarySign'),(x,y-w/2-75,503),1,90)
+            for j in range(-4,5):
+                g.box(x+j*330,y-w/2-51,713,68,14,193,'25353a')
+            for j in range(-3,4):
+                g.box(x+j*103,y-w/2-33,167,7,10,330,'969f9f')
+            for j in range(3):
+                g.box(x,y-w/2-110-j*138,21-j*6,1410,138,36-j*12,'c8bba6')
+                block('LibraryStep',x,y-w/2-110-j*138,19.5-j*6,1410,138,39-j*12,None)
     for s in (-1,1):
         block('WestGate',*position(16,222+s*25),261,650,402,522,'a4a6a5')
     # Border with breaks at south and west entrances.

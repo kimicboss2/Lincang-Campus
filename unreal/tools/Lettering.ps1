@@ -3,7 +3,7 @@ param([Parameter(Mandatory)][string]$OutputFile)
 Add-Type -AssemblyName System.Drawing
 $glyphs=@{}
 $names=[Drawing.FontFamily]::Families.Name
-foreach($line in '临沧市第一中学','爱国敬业诚信友善南门'){
+foreach($line in '临沧市第一中学','爱国敬业诚信友善南门至圣先师墨香斋艺体楼'){
     $family=if($line.StartsWith('临') -and (Test-Path "$env:WINDIR\Fonts\simkai.ttf")){'KaiTi'}else{'Microsoft YaHei'}
     $font=[Drawing.FontFamily]::new($family)
     foreach($letter in $line.ToCharArray()){

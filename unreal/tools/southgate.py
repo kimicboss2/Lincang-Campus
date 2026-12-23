@@ -110,12 +110,13 @@ FINISHES={
     "Frame":((.022,.024,.031),.46,.38),
     "Panel":((.009,.006,.009),0,.60),
     "LED":((1,.039,.004),0,.50),
+    "Marble":((.71,.69,.63),0,.63),
     "Soil":((.056,.026,.014),0,.94),
 }
 
-def name_wall(gardens):
+def import_landmarks(gardens):
     mats={}
-    for part in ("NameWall","SchoolName","LEDFrame","LEDMessage","Planter"):
+    for part in ("NameWall","SchoolName","LEDFrame","LEDMessage","Planter","Sage"):
         path=Path(__file__).with_name("SM_SG_"+part+".fbx")
         task=u.AssetImportTask()
         task.set_editor_property("filename",str(path))
@@ -125,12 +126,14 @@ def name_wall(gardens):
         u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
         mesh,=[o for o in task.get_objects() if isinstance(o,u.StaticMesh)]
         bounds=mesh.get_bounding_box()
+        if part=="Sage":
+            assert 375<bounds.max.z<385 and bounds.min.x<-60
         if part=="NameWall":
             assert abs(bounds.max.y-bounds.min.y-1668)<1 and abs(bounds.max.z-349)<1
         if part in ("SchoolName","LEDMessage","Planter"):
             assert bounds.max.x<-85
         # Use the common origin. The invisible wall proxy supplies collision.
-        comp=gardens.put(mesh,(0,0,0))
+        comp=gardens.put(mesh,(2784,118,0) if part=="Sage" else (0,0,0))
         comp.get_owner().set_actor_label(path.stem)
         slots=comp.get_material_slot_names()
         u.log("SG_IMPORTED "+path.stem+" "+str([str(s) for s in slots]))
@@ -277,10 +280,88 @@ def street(g):
         b(-3480,sign*800,15,203,201,27,"6f716b")
         b(-3480,sign*800,29,178,176,3,"514434")
 
+def plaza(g,gardens):
+    b=g.box
+    # Pedestal inscription is provisional. The statue faces south.
+    letters(g,"至圣先师",2715,117,79,25,31,"dab261",2,"917034")
+    gardens.put(gardens.trees[2],(3060,117,60),1.28,62)
+    for s in (-1,1):
+        b(3042,117+s*250,22,408,12,44,"b8b7ae")
+        b(3042+s*200,117,22,12,500,44,"b8b7ae")
+    rng=Random(2026)
+    def flowers(x,y,z,r):
+        for j in range(30):
+            a=j*2.4
+            span=r*rng.random()**.5
+            p=plus((x,y,z),radial(a,span,rng.uniform(-6,5)))
+            w=radial(a+pi/2,5,0)
+            mid=plus(p,radial(a,8,7))
+            g.quad(p,plus(mid,w),plus(mid,radial(a,8,-2)),sub(mid,w),
+                   rgb(rng.choice(["315626","164632","304c26"])))
+            if j%4==0:
+                c=plus(p,(0,0,13))
+                for k in range(6):
+                    t=k*pi/3
+                    m=plus(c,radial(t,5,2))
+                    v=radial(t+pi/2,3,0)
+                    g.quad(c,plus(m,v),plus(m,radial(t,5,2)),sub(m,v),
+                           rgb(rng.choice(["c81725","a31123","e72e32"])))
+    for i in range(9):
+        for j in range(11):
+            flowers(2866+i*44,-103+j*44,94,24)
+    # Three approach steps with matching walkable proxies in campus.py.
+    marble="e1dfd6"
+    for i in range(3):
+        x=14652+i*34
+        for s in (-1,1):
+            b(x,165+s*68,15+i*20,34,135,18,"b98c7d")
+            b(x-1,165+s*68,24+i*20,36,135,3,"d2ab9c")
+    for side in (-1,1):
+        for j in range(4):
+            y=165+side*(145+146*j)
+            for x in (14750,15282):
+                b(x,y,113,22,22,98,marble)
+                b(x,y,161,28,28,8,"c7c7bd")
+                b(x,y,174,24,24,20,marble)
+                if j<3:
+                    for z,h in [(78,25),(127,9)]:
+                        b(x,y+side*73,z,13,146,h,marble)
+                    b(x,y+side*73,106,12,20,34,"d4d4ca")
+        for j in range(4):
+            x=14750+133*j
+            y=165+side*583
+            b(x+66.5,y,79,133,15,28,marble)
+            b(x+66.5,y,127,133,14,10,marble)
+            if j:
+                b(x,y,114,21,21,100,marble)
+                b(x,y,173,25,25,25,marble)
+        for j in range(8):
+            y=165+side*(181+j*53)
+            for x,z in [(14663,5),(14710,41)]:
+                for k in range(12):
+                    a=k*pi/6
+                    def pot(t,r,h):
+                        return plus((x,y,z),radial(t,r,h))
+                    g.quad(pot(a,14,0),pot(a+pi/6,14,0),pot(a+pi/6,21,31),
+                           pot(a,21,31),rgb("eae8dd",.86+.12*cos(a)))
+                b(x,y,z+19,20,20,36,"315326")
+                flowers(x,y,z+36,20)
+    # Dark stone traffic bollards across the centre only.
+    for i in range(10):
+        y=117+(i-4.5)*72
+        b(2010,y,9,38,38,10,"6b6966")
+        for j in range(12):
+            for k in range(6):
+                def ball(m,n):
+                    a=(n-3)*pi/6
+                    return plus((2010,y,31),radial(m*pi/6,21*cos(a),21*sin(a)))
+                g.quad(ball(j,k),ball(j+1,k),ball(j+1,k+1),ball(j,k+1),rgb("84827d"))
+
 def build(gardens):
     stone,metal,glass=[Geometry() for _ in range(3)]
-    name_wall(gardens)
+    import_landmarks(gardens)
     street(stone)
+    plaza(stone,gardens)
     foliage_mesh=foliage()
     for j in range(6):
         gardens.put(foliage_mesh,(-172,(j-2.5)*277,39.2),1,j%2*180)
