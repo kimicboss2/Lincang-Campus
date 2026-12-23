@@ -11,3 +11,4 @@ Saved/
 *.suo
 *.local
 /raw-media/
+*.blend[0-9]*

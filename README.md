@@ -10,7 +10,7 @@
 
 - [Three.js 原型](prototype/) 来自工作区的 8fc263e 归档。含地图、漫游、部分室内、楼梯、孔子像与[预览图](prototype/preview/)。原型文档保留历史记录，新需求以计划书为准。
 - 本次用 Node.js 24.19.0 验证了构建、布局校验和四组脚本。尚未人工验收画面或测帧。构建提示主脚本压缩前超过 500 kB。
-- UE5 工程尚未创建。第一批可认领 [工程初始化](https://github.com/kimicboss2/Lincang-Campus/issues/1)、[布局校准](https://github.com/kimicboss2/Lincang-Campus/issues/2) 和 [写实样段](https://github.com/kimicboss2/Lincang-Campus/issues/3)。
+- [UE5 工程和路线图](unreal/) 已提交初版，待编译与实机验收。第一批可认领 [工程初始化](https://github.com/kimicboss2/Lincang-Campus/issues/1)、[布局校准](https://github.com/kimicboss2/Lincang-Campus/issues/2) 和 [写实样段](https://github.com/kimicboss2/Lincang-Campus/issues/3)。
 
 ## 体验网页版
 

@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Modules": [
+    {
+      "Name": "Lincang",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
