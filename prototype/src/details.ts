@@ -1,3 +1,4 @@
+import {canopy} from './canopy'
 import * as T from 'three'
 import {pixel} from './data'
 import type {Part} from './scenario'
@@ -73,6 +74,7 @@ export function grove(p:Part,add:Add,box:Box){
   let seed=Math.floor(p.rect_px[0]*997+p.rect_px[1])
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
   const cols=Math.max(1,Math.round(w/4.5)),rows=Math.max(1,Math.round(d/4.5))
+  const belt=canopy(seed)
   const leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
     new T.MeshLambertMaterial({flatShading:true}),cols*rows)
   const obj=new T.Object3D()
@@ -82,6 +84,10 @@ export function grove(p:Part,add:Add,box:Box){
     const x=(i+.5+(rand()-.5)*.25)*w/cols-w/2
     const z=(j+.5+(rand()-.5)*.25)*d/rows-d/2
     const h=4+rand()*2.1
+    if(p.kind==='treeBelt'){
+      belt.tree(x,z,h*(1.85+rand()*1.02),true)
+      continue
+    }
     box(x,h/2,z,.36,h,.36,'#75593e')
     obj.position.set(x,h,z)
     obj.rotation.set(0,rand()*Math.PI,0)
@@ -90,5 +96,6 @@ export function grove(p:Part,add:Add,box:Box){
     leaves.setMatrixAt(i*rows+j,obj.matrix)
     leaves.setColorAt(i*rows+j,new T.Color(palette[Math.floor(rand()*palette.length)]))
   }
-  add(leaves)
+  if(p.kind==='treeBelt')belt.finish(add)
+  else add(leaves)
 }

@@ -5,7 +5,7 @@ import * as T from 'three'
 import {readFileSync} from 'node:fs'
 const result=await build({entryPoints:['src/explore.ts'],bundle:true,write:false,format:'esm',platform:'node'})
 const {explore}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))
-const canvas={getContext:()=>({fillRect(){},fillText(){},getImageData:()=>({data:[]}),putImageData(){}})}
+const canvas={getContext:()=>({fillRect(){},fillText(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},ellipse(){},fill(){},getImageData:()=>({data:[]}),putImageData(){}})}
 globalThis.document={createElement:()=>canvas}
 const plan=JSON.parse(readFileSync('campus-layout.inferred.json'))
 const models=explore()
@@ -68,7 +68,11 @@ for(const source of plan.features){
     move(a-offset,z);move(x,landing)
     assert(Math.abs(y-low-(up?1:-1)*m.rise)<.01)
   }
-  move(x,landing)
+  if(p.kind==='library'){
+    assert.equal(models.sample(p.x,p.z+D-.53,0),null,'former south door must be closed')
+    x=-L-12.69;z=0
+    move(0,0)
+  }else move(x,landing)
   assert.equal(y,.14)
   if(p.kind==='wing'){
     const door=m.floors[0].doors[2].x
@@ -116,9 +120,20 @@ for(const source of plan.features){
       move(x,-D+6.5);move(x,D-2)
     }
   }else if(p.kind==='library'){
+    const [lobby,upper]=m.floors
+    const screens=upper.shell.group.getObjectsByProperty('name','Moxiang screen')
+    assert.equal(screens.reduce((sum,o)=>sum+o.count,0),469)
+    assert(lobby.doors[0].west)
+    lobby.slide(-L,0)
+    assert.equal(lobby.doorTrim.position.x,-lobby.doors[0].w)
+    lobby.slide(0,0)
+    assert.equal(lobby.doorTrim.position.x,0)
     move(0,12);move(L-3,12);move(x,-6)
     assert.equal(y,.14+m.rise)
     move(17,-6);move(17,-.5);move(-16,-.5);move(-16,-6);move(-16,-.5);move(17,-.5);move(17,-6);move(L-3,-6);move(x,6)
+    move(0,6);move(0,0);move(-L-12.69,0)
+    assert.equal(y,0)
+    move(-L+2,0)
   }else{
     move(0,24);move(36,24);move(36,-12);move(7.3,-12);move(7.3,-26)
     assert(y>9)

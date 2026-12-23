@@ -10,7 +10,7 @@ export function grain(kind:Finish){
   const c=canvas.getContext('2d')!
   let seed=947
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  c.fillStyle={stone:'#cdc7bd',asphalt:'#494e53',timber:'#c38e5d',felt:'#464951',grass:'#84a45e',metal:'#afb6b9'}[kind]
+  c.fillStyle={stone:'#c7bfb3',asphalt:'#494e53',timber:'#c38e5d',felt:'#464951',grass:'#84a45e',metal:'#afb6b9'}[kind]
   c.fillRect(0,0,512,512)
   const wood=kind==='timber',grass=kind==='grass'
   if(!grass&&kind!=='asphalt'){
@@ -28,6 +28,15 @@ export function grain(kind:Finish){
     c.fillStyle=random()>.45?'#30471f60':'#ddc58e66'
     c.fillRect(random()*512,random()*512,1+random()*2,random()*8)
   }
+  if(kind==='stone'){
+    // Flush darker joints every four slabs, with a light bevel and mineral flecks.
+    c.fillStyle='#705f50';c.fillRect(0,0,512,8);c.fillRect(0,0,8,512)
+    c.fillStyle='#fff8db88';c.fillRect(0,8,512,1);c.fillRect(8,0,1,512)
+    for(let k=0;k<6400;k++){
+      c.fillStyle=random()<.55?'#503c2a32':'#fff9e755'
+      c.fillRect(random()*512,random()*512,random()*2.3,random()*2)
+    }
+  }
   const data=c.getImageData(0,0,512,512)
   for(let i=0;i<data.data.length;i+=4){
     const tone=(random()-.5)*(kind==='asphalt'?58:grass?45:19)
@@ -35,7 +44,7 @@ export function grain(kind:Finish){
   }
   c.putImageData(data,0,0)
   const map=new T.CanvasTexture(canvas)
-  map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4
+  map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8
   tiles.set(kind,map)
   return map
 }
@@ -43,7 +52,7 @@ export function grain(kind:Finish){
 const finishes=new Map<Finish,T.Material>()
 export function surface(kind:Finish,x:number,y:number,z:number,w:number,d:number){
   const map=grain(kind)
-  if(!finishes.has(kind))finishes.set(kind,new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:kind==='stone'?.08:.035,roughness:.83}))
+  if(!finishes.has(kind))finishes.set(kind,new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:kind==='stone'?.032:.035,roughness:.83}))
   const geo=new T.PlaneGeometry(w,d)
   const uv=geo.getAttribute('uv'),size=kind==='stone'?3.6:5
   for(let i=0;i<4;i++)uv.setXY(i,(uv.getX(i)*w+x-w/2)/size,(uv.getY(i)*d-z-d/2)/size)
@@ -56,6 +65,25 @@ const geometry={
   crown:new T.IcosahedronGeometry(.5,1),rod:new T.CylinderGeometry(.5,.5,1,10)
 }
 type Shape=keyof typeof geometry
+let foliageMaterial:T.MeshStandardMaterial|undefined
+function foliage(){
+  if(foliageMaterial)return foliageMaterial
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=256
+  const c=canvas.getContext('2d')!
+  let seed=832
+  const next=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  c.fillStyle='#697058';c.fillRect(0,0,256,256)
+  for(let i=0;i<5200;i++){
+    const x=next()*256,y=next()*256
+    c.fillStyle=['#fbffc9','#deebbf','#909c71','#525e48'][i%4]
+    c.beginPath();c.ellipse(x,y,1+next()*3,1+next(),next()*Math.PI,0,Math.PI*2);c.fill()
+  }
+  const map=new T.CanvasTexture(canvas)
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.repeat.set(4,2)
+  return foliageMaterial=new T.MeshStandardMaterial({map,roughness:1})
+}
 const matte=new T.MeshStandardMaterial({roughness:.77})
 const glass=new T.MeshStandardMaterial({transparent:true,opacity:.35,depthWrite:false,roughness:.19})
 const light=new T.MeshBasicMaterial({color:'#fff9e9'})
@@ -114,7 +142,7 @@ export class Batch {
   }
   finish(){
     for(const [key,items] of this.bins){
-      const mesh=new T.InstancedMesh(key in geometry?geometry[key as Shape]:geometry.box,key==='glass'?glass:key==='light'?light:key==='camo'?camouflage():matte,items.length)
+      const mesh=new T.InstancedMesh(key in geometry?geometry[key as Shape]:geometry.box,key==='glass'?glass:key==='light'?light:key==='camo'?camouflage():key==='crown'?foliage():matte,items.length)
       items.forEach(({m,c},i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
       mesh.computeBoundingSphere()
       this.group.add(mesh)

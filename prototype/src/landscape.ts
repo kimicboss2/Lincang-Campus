@@ -1,3 +1,5 @@
+import {daylight} from './valleySky'
+import {canopy} from './canopy'
 import {grain} from './materials'
 import {reserved,referenceOnly,parts} from './scenario'
 import * as T from 'three'
@@ -129,6 +131,7 @@ function scenery(inside:C,outside:C){
   const trees:{p:V,h:number,zone:number,tone:string}[]=[]
   const colors=['#528666','#679b6b','#7aac70','#467455','#498668','#819e5c','#3c765e','#80ab70']
   const tmp=new T.Vector2()
+  const library=parts.find(p=>p.kind==='library')!
   const dining=parts.find(p=>p.kind==='dining'&&p.number===3)!
   function tree(x:number,z:number,small=false){
     if(Math.abs(x-dining.x)<13&&z>dining.z&&z<dining.z+32)return
@@ -146,7 +149,11 @@ function scenery(inside:C,outside:C){
     if(trees.some(t=>t.p.distanceToSquared(p)<((t.h+h)*.245)**2))return
     const zone=inside.isPointInPath(ring,512+x*1024/lawnSize,512+z*1024/lawnSize)?1:0
     const ctx=zone?inside:outside
-    trees.push({p,h,zone,tone:colors[Math.floor(rand()*colors.length)]})
+    const tone=colors[Math.floor(rand()*colors.length)]
+    // Keep the paved approach clear of randomly scattered scenery.
+    const west=library.x-library.size_m[0]/2-x
+    if(Math.abs(z-library.z)<library.size_m[1]/2+2&&west>0&&west<19)return
+    trees.push({p,h,zone,tone})
     ctx.save()
     ctx.translate(x+h*.22,z+h*.12);ctx.rotate(.55);ctx.scale(h*.84,h*.51)
     const shade=ctx.createRadialGradient(-.18,0,0,0,0,1)
@@ -173,7 +180,17 @@ function scenery(inside:C,outside:C){
   }
   const solid=new T.MeshLambertMaterial({flatShading:true})
   zones.forEach((group,zone)=>{
-    const items=trees.filter(t=>t.zone===zone)
+    const nearby=canopy(415)
+    const items=trees.filter(t=>{
+      if(t.zone!==zone)return false
+      const nearLibrary=Math.abs(t.p.x-library.x)<48&&Math.abs(t.p.y-library.z)<40
+      if(nearLibrary||(zone && Math.abs(t.p.x-69)<54 && t.p.y>-34 && t.p.y<143)){
+        nearby.tree(t.p.x,t.p.y,t.h)
+        return false
+      }
+      return true
+    })
+    nearby.finish(m=>group.add(m))
     const trunks=new T.InstancedMesh(new T.CylinderGeometry(.048,.062,.45,6),basic('#896345'),items.length)
     const leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),solid,items.length)
     const pine=new T.InstancedMesh(new T.ConeGeometry(1,1,8),solid,items.length*2)
@@ -235,7 +252,7 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   const shadow=surface(lawnSize,baseY+.1,new T.MeshBasicMaterial({map:texture(shade),transparent:true,depthWrite:false}))
   add(campus,shadow)
   const sun=new T.DirectionalLight(0xfff7dc,2.05)
-  sun.position.set(-215,380,195)
+  sun.position.copy(daylight)
   sun.castShadow=true
   sun.shadow.mapSize.set(2048,2048)
   Object.assign(sun.shadow.camera,{left:-330,right:330,bottom:-300,top:300,near:5,far:940})
@@ -243,15 +260,27 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   sun.shadow.bias=-.00018
   sun.shadow.normalBias=.12
   const sky=new T.HemisphereLight(0xf4fbff,0xc1d7b4,1.88)
-  scene.add(sky,sun)
+  scene.add(sky,sun,sun.target)
   const lantern=new T.PointLight(0xffebc9,0,16,1.4)
   scene.add(lantern)
+  // A tighter orthographic projection keeps leaf shadows crisp on the main axis.
+  function focusShadows(camera:T.Camera,walking:boolean){
+    const p=camera.position
+    const plaza=walking&&Math.abs(p.x-69)<48&&p.z>-48&&p.z<173
+    const width=plaza?144:330
+    if(sun.shadow.camera.right===width)return false
+    sun.target.position.set(plaza?69:0,0,plaza?61:0)
+    sun.position.copy(sun.target.position).add(daylight)
+    Object.assign(sun.shadow.camera,{left:-width,right:width,bottom:-width,top:width})
+    sun.shadow.camera.updateProjectionMatrix()
+    return true
+  }
   function lighting(night:boolean,walking:boolean){
-    sun.color.setHex(night?0x9dbdff:0xfff7dc)
-    sun.intensity=night?.52:2.05
-    sky.color.setHex(night?0xa9c5ff:0xf4fbff)
-    sky.groundColor.setHex(night?0x8e93ae:0xc1d7b4)
-    sky.intensity=night?.87:1.88
+    sun.color.setHex(night?0x9dbdff:0xfffaea)
+    sun.intensity=night?.52:walking?3.05:1.9
+    sky.color.setHex(night?0xa9c5ff:walking?0xbad9ff:0xf4fbff)
+    sky.groundColor.setHex(night?0x8e93ae:walking?0xdec6a7:0xc1d7b4)
+    sky.intensity=night?.87:walking?1.13:1.88
     lantern.intensity=night&&walking?19:0
   }
 
@@ -393,5 +422,5 @@ export function landscape(scene:T.Scene, refresh:()=>void){
     }
     refresh()
   }
-  return {filter,calibrate,pick,lighting,lantern}
+  return {filter,calibrate,pick,lighting,lantern,focusShadows}
 }

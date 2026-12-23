@@ -1,3 +1,4 @@
+import {contacts} from './paving'
 import * as T from 'three'
 import {Batch} from './materials'
 import {pixel,pitches,campus} from './data'
@@ -91,6 +92,7 @@ export function amenities(root:T.Group,parts:Part[],hiddenPitches:Set<string>){
     })
     stops.push([x,z,.55,.54])
   }
+  contacts(group,stops.filter(([x,z])=>Math.abs(x-69)<22&&z>3&&z<132))
   b.finish()
   const fields=pitches.filter(p=>!hiddenPitches.has(p.id)).map(p=>{
     const g=new T.Group(),batch=new Batch(g),box=batch.box,posts:Obstacle[]=[]

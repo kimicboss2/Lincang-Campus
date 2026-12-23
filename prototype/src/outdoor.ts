@@ -1,3 +1,5 @@
+import {contacts,plazaStone} from './paving'
+import {canopy} from './canopy'
 import {sage} from './sage'
 import * as T from 'three'
 import type {Part} from './scenario'
@@ -7,8 +9,12 @@ export function paving(p:Part,add:(mesh:T.Mesh)=>void){
   const [w,d]=p.size_m
   const road=['path-49','path-50','path-51','path-52'].includes(p.id)
   const across=w>d
-  const y=road?(across?.066:.058):.084
-  add(surface(road?'asphalt':'stone',0,y,0,w,d))
+  const y=road?(across?.066:.058):p.id==='path-53'?.081:.084
+  // Anchor UVs to the campus, then restore the group-local mesh origin.
+  const slab=surface(road?'asphalt':'stone',p.x,y,p.z,w,d)
+  if(['path-53','path-54','path-55','path-56','path-57','path-58'].includes(p.id))slab.material=plazaStone()
+  slab.position.set(0,y,0)
+  add(slab)
   if(!road)return
   for(const s of [-1,1]){
     const m=new T.Mesh(new T.PlaneGeometry(across?w:.14,across?.14:d),new T.MeshBasicMaterial({color:'#f1eee2'}))
@@ -41,23 +47,48 @@ function flag(b:Batch,x:number,y:number,z:number){
 export function grounds(root:T.Group,parts:Part[]){
   const b=new Batch(root),box=b.box
   const obstacles:number[][]=[]
+  const find=(id:string)=>parts.find(p=>p.id===id)!
+  const rows=canopy(268)
+  let seed=914
+  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+  const litter=new T.InstancedMesh(new T.CircleGeometry(1,6),new T.MeshLambertMaterial({side:T.DoubleSide}),1024)
+  const fallen=new T.Object3D()
+  let count=0
   function tree(x:number,z:number,h:number){
-    box(x,h*.31,z,.44,h*.62,.44,'#664531','rod')
-    for(let i=0;i<13;i++){
-      const a=i*2.4,r=h*.15*Math.sqrt(i/12)
-      box(x+r*Math.cos(a),h*(.81-i*.014),z+r*Math.sin(a),h*.39,h*.45,h*.37,['#245334','#315d31','#47703c','#193f29'][i%4],'crown')
+    box(x,.105,z,1.75,.075,1.75,'#54402c')
+    for(const sign of [-1,1]){
+      box(x+sign*.89,.136,z,.12,.12,1.9,'#978e7d')
+      box(x,.136,z+sign*.89,1.69,.12,.12,'#978e7d')
     }
+    for(let i=0;i<18;i++){
+      const a=random()*Math.PI*2,r=1.35+random()**2*3.8
+      fallen.position.set(x+Math.cos(a)*r,.094,z+Math.sin(a)*r)
+      fallen.rotation.set(-Math.PI/2+.05*random(),0,random()*6)
+      fallen.scale.set(.034+random()*.06,.018+random()*.017,1)
+      fallen.updateMatrix()
+      litter.setMatrixAt(count,fallen.matrix)
+      litter.setColorAt(count++,new T.Color().setHSL(.075+random()*.13,.42,.25+random()*.18))
+    }
+    rows.tree(x,z,h*(1+.16*Math.sin(x*7.3+z*13.9)))
     obstacles.push([x,z,.7,.7])
+  }
+  for(const side of [-1,1])for(let i=0;i<5;i++){
+    const x=find('path-56').x+side*(16+i*4.6),z=find('path-55').z-6
+    rows.fan(x,z,5.3+.5*Math.sin(i))
+    box(x,.16,z,1.65,.24,1.65,'#756650')
+    for(let j=0;j<9;j++){
+      const a=j*2.4
+      box(x+.57*Math.sin(a),.39,z+.57*Math.cos(a),.66,.48,.68,j%2?'#487038':'#61732b','crown')
+    }
+    obstacles.push([x,z,.34,.34])
   }
   function hedge(x:number,z:number,w:number,d:number){
     box(x,.2,z,w,.4,d,'#938a77')
     box(x,.46,z,w-.15,.36,d-.15,'#453d28')
-    for(let i=0;i<w*3;i++)for(const s of [-1,1]){
-      box(x-w/2+i/3+.2,.7,z+s*(d/2-.3),.69,.65+.14*Math.sin(i),.8,i%3?'#446628':'#6b872e','crown')
-    }
+    rows.shrubs(x,z,w,d)
     obstacles.push([x,z,w,d])
   }
-  const find=(id:string)=>parts.find(p=>p.id===id)!
+
   const axis=find('path-56'),x=axis.x
   const z=find('path-55').z
   const marble='#eeeae1'
@@ -151,6 +182,10 @@ export function grounds(root:T.Group,parts:Part[]){
     const p=find(id)
     for(let i=-7;i<=7;i++)box(x+i*.72,.077,p.z,.38,.01,p.size_m[1]-.9,'#f6f5ec')
   }
+  contacts(b.group,[[x,z,12,5.6],...obstacles])
+  litter.count=count
+  b.group.add(litter)
+  rows.finish(m=>b.group.add(m))
   b.finish()
   return {g:b.group,platform,blocks:(a:number,v:number)=>b.group.visible&&obstacles.some(([u,t,w,d])=>Math.abs(a-u)<w/2+.33&&Math.abs(v-t)<d/2+.33)}
 }
