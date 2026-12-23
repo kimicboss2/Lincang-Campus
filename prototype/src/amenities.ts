@@ -3,6 +3,10 @@ import * as T from 'three'
 import {Batch} from './materials'
 import {pixel,pitches,campus} from './data'
 import type {Part} from './scenario'
+import furniture from './amenities.json'
+
+type ModelBatch={pos:number[];normal:number[];indices:number[];copies:[number,number,number,string][]}
+type Spot={x:number;z:number;yaw:number}
 
 const steel='#344a4c',paint='#21695d',wood='#b16e40',white='#fff9e8'
 type Obstacle=[number,number,number,number]
@@ -12,15 +16,36 @@ export function amenities(root:T.Group,parts:Part[],hiddenPitches:Set<string>){
   const group=new T.Group(),b=new Batch(group),box=b.box
   root.add(group)
   const stops:Obstacle[]=[]
-  function bench(x:number,z:number,s:number){
-    for(const side of [-1,1]){
-      box(x,.28,z+side*.85,.54,.43,.08,steel)
-      box(x+s*.29,.61,z+side*.85,.05,.79,.07,steel)
-      box(x,.74,z+side*.85,.58,.052,.08,steel)
-      box(x-s*.24,.62,z+side*.85,.054,.26,.054,steel)
+  const lampSpots:Spot[]=[],benchSpots:Spot[]=[]
+  // Place the bevelled Sculta models in batches after all stops and planters
+  // have been collected, so each geometry group costs one draw call.
+  function placeModel(batches:ModelBatch[],spots:Spot[]){
+    if(!spots.length)return
+    const q=new T.Quaternion(),p=new T.Vector3(),m=new T.Matrix4(),one=new T.Vector3(1,1,1),local=new T.Vector3(),colour=new T.Color()
+    const up=new T.Vector3(0,1,0)
+    for(const batch of batches){
+      const geo=new T.BufferGeometry()
+      geo.setAttribute('position',new T.Float32BufferAttribute(batch.pos,3))
+      geo.setAttribute('normal',new T.Float32BufferAttribute(batch.normal,3))
+      geo.setIndex(batch.indices)
+      const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.62,metalness:.18}),batch.copies.length*spots.length)
+      let n=0
+      for(const spot of spots){
+        q.setFromAxisAngle(up,spot.yaw)
+        for(const copy of batch.copies){
+          local.set(copy[0],copy[1],copy[2]).applyQuaternion(q)
+          p.set(spot.x+local.x,copy[1],spot.z+local.z)
+          mesh.setMatrixAt(n,m.compose(p,q,one))
+          mesh.setColorAt(n++,colour.set(copy[3]))
+        }
+      }
+      mesh.castShadow=mesh.receiveShadow=true
+      mesh.computeBoundingSphere()
+      group.add(mesh)
     }
-    for(let i=-2;i<=2;i++)box(x+.108*i,.52,z,.094,.065,2.13,wood)
-    for(let i=0;i<3;i++)box(x+s*.25,.71+i*.112,z,.058,.095,2.12,wood)
+  }
+  function bench(x:number,z:number,s:number){
+    benchSpots.push({x,z,yaw:s<0?Math.PI:0})
     stops.push([x,z,.72,2.14])
     for(const side of [-1,1]){
       const v=z+side*1.55
@@ -46,14 +71,9 @@ export function amenities(root:T.Group,parts:Part[],hiddenPitches:Set<string>){
     stops.push([x,z,1.22,.55])
   }
   function lamp(x:number,z:number){
-    box(x,.36,z,.31,.65,.31,steel,'rod')
-    box(x,2.65,z,.123,4.9,.123,steel,'rod')
-    box(x,5.05,z,.56,.13,.56,steel,'rod')
-    box(x,5.34,z,.42,.5,.42,'#fff4c5','light')
-    for(const i of [-1,1])for(const j of [-1,1])
-      box(x+i*.2,5.35,z+j*.2,.038,.52,.038,steel)
-    box(x,5.65,z,.74,.115,.74,steel)
-    box(x,5.75,z,.45,.13,.45,steel)
+    lampSpots.push({x,z,yaw:0})
+    // The emissive panel stays a Batch light so the night pass keeps it bright.
+    box(x,4.98,z,.34,.42,.34,'#fff6d6','light')
     stops.push([x,z,.34,.34])
   }
   for(const p of parts){
@@ -70,6 +90,12 @@ export function amenities(root:T.Group,parts:Part[],hiddenPitches:Set<string>){
       const {x,y}=pixel([(v===643?717.5:718.5)+s*(v===643?15:34),v])
       bench(x,y,s)
     }
+  }
+  // Four illustrative plaza lamps flank the main walk and give the night view
+  // local warm pools; their positions stay clear of the benches above.
+  for(const [u,v] of [[666,486],[776,486],[666,555],[776,555]] as const){
+    const {x,y}=pixel([u,v])
+    lamp(x,y)
   }
   for(const point of [[456,674],[924,673],[693,591],[742,591],[953,347],[656,218],[831,216],[329,390]]){
     const {x,y}=pixel(point)
@@ -94,6 +120,8 @@ export function amenities(root:T.Group,parts:Part[],hiddenPitches:Set<string>){
   }
   contacts(group,stops.filter(([x,z])=>Math.abs(x-69)<22&&z>3&&z<132))
   b.finish()
+  placeModel(furniture.lamp as ModelBatch[],lampSpots)
+  placeModel(furniture.bench as ModelBatch[],benchSpots)
   const fields=pitches.filter(p=>!hiddenPitches.has(p.id)).map(p=>{
     const g=new T.Group(),batch=new Batch(g),box=batch.box,posts:Obstacle[]=[]
     root.add(g)

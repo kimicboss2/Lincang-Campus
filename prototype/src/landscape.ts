@@ -1,6 +1,7 @@
-import {daylight} from './valleySky'
+import {daylight} from './sun'
 import {canopy} from './canopy'
-import {grain} from './materials'
+import {crownTexture,grain} from './materials'
+import {waterNight} from './pond'
 import {reserved,referenceOnly,parts} from './scenario'
 import * as T from 'three'
 import {campus, osm, extent, pitches, roads, xyz, type Feature} from './data'
@@ -92,6 +93,49 @@ function pitchMesh(f:Feature,tex:T.Texture){
   return mesh
 }
 
+// Large-scale colour and dry-patch variation, sampled through the map UVs so
+// lawns, outer ground and their tile textures age together.
+function ageNoise(){
+  const n=64,pixels=new Uint8Array(n*n*4)
+  let seed=1733
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const grid=(cells:number)=>{
+    const g=Float32Array.from({length:cells*cells},()=>rand())
+    return (x:number,y:number)=>{
+      const u=x/cells*n,v=y/cells*n
+      const x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0
+      const at=(i:number,j:number)=>g[((j%cells+cells)%cells)*cells+((i%cells+cells)%cells)]
+      const s=fx*fx*(3-2*fx),t=fy*fy*(3-2*fy)
+      return (1-t)*((1-s)*at(x0,y0)+s*at(x0+1,y0))+t*((1-s)*at(x0,y0+1)+s*at(x0+1,y0+1))
+    }
+  }
+  const a=grid(8),b=grid(4)
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=4*(y*n+x)
+    pixels[i]=Math.round(255*Math.min(1,Math.max(0,a(x,y)*.7+rand()*.3)))
+    pixels[i+1]=Math.round(255*Math.min(1,Math.max(0,b(x,y)*.75+rand()*.25)))
+    pixels[i+2]=128;pixels[i+3]=255
+  }
+  const tex=new T.DataTexture(pixels,n,n)
+  tex.wrapS=tex.wrapT=T.RepeatWrapping
+  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearFilter
+  tex.needsUpdate=true
+  return tex
+}
+function ageMap(mat:T.MeshBasicMaterial|T.MeshLambertMaterial,scale:number,strength:number,tex:T.Texture){
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.ageMap={value:tex}
+    shader.uniforms.ageScale={value:scale}
+    shader.fragmentShader='uniform sampler2D ageMap;uniform float ageScale;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec3 ageSample=texture2D(ageMap,vMapUv*ageScale).rgb;
+      diffuseColor.rgb*=mix(.84,1.12,ageSample.r);
+      float dry=smoothstep(.52,.86,ageSample.g);
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.2,1.08,.78),dry*${strength.toFixed(2)});
+    `)
+  }
+  mat.customProgramCacheKey=()=>'aged'+scale+'_'+strength
+}
+
 // Schematic foliage is generated as map decoration only, never returned by
 // picking, collision or export. Keep the same seed across visits and filters.
 function scenery(inside:C,outside:C){
@@ -129,7 +173,7 @@ function scenery(inside:C,outside:C){
   const boxes=pitches.filter(f=>!referenceOnly.has(f.id)).map(f=>new T.Box2().setFromPoints(f.points).expandByScalar(5))
   const lines=roads.flatMap(f=>f.points.slice(1).map((p,i)=>[f.points[i],p]))
   const trees:{p:V,h:number,zone:number,tone:string}[]=[]
-  const colors=['#528666','#679b6b','#7aac70','#467455','#498668','#819e5c','#3c765e','#80ab70']
+  const colors=['#3f7254','#4c8358','#568a5a','#3a674c','#477a52','#5b7f45','#35664f','#4c7d55']
   const tmp=new T.Vector2()
   const library=parts.find(p=>p.kind==='library')!
   const dining=parts.find(p=>p.kind==='dining'&&p.number===3)!
@@ -171,29 +215,40 @@ function scenery(inside:C,outside:C){
     }
   }
   // Canopy texture follows the wooded gaps between the traced roofs, roads and pond.
-  for(let i=0;i<3200;i++)tree(rand()*514-254,rand()*338-174,rand()<.43)
+  for(let i=0;i<3800;i++)tree(rand()*514-254,rand()*338-174,rand()<.43)
   for(let i=0;i<185;i++){
     const x=(rand()-.5)*1490,z=(rand()-.5)*1390
     const inner=Math.abs(x)<347&&Math.abs(z)<302
     if(inner&&Math.hypot(x,z)<112)continue
     for(let j=0;j<(inner?5:10);j++)tree(x+(rand()-.5)*58,z+(rand()-.5)*53,j%3===1)
   }
-  const solid=new T.MeshLambertMaterial({flatShading:true})
+  const solid=new T.MeshLambertMaterial({flatShading:true,color:'#cdd2c0'})
+  const leafy=new T.MeshLambertMaterial({flatShading:true,map:crownTexture(),color:'#c9cfbb'})
+  // Pointer devices keep the layered leaf-card trees across the campus lawn;
+  // touch devices stay on the cheaper native crowns for frame time headroom.
+  const detailed=!(navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches)&&new URLSearchParams(location.search).get('quality')!=='low'
   zones.forEach((group,zone)=>{
-    const nearby=canopy(415)
+    const hero=canopy(415)
+    const scatter=detailed?canopy(415+zone*7,true):undefined
     const items=trees.filter(t=>{
       if(t.zone!==zone)return false
       const nearLibrary=Math.abs(t.p.x-library.x)<48&&Math.abs(t.p.y-library.z)<40
+      // The plaza and library courts keep full branch detail.
       if(nearLibrary||(zone && Math.abs(t.p.x-69)<54 && t.p.y>-34 && t.p.y<143)){
-        nearby.tree(t.p.x,t.p.y,t.h)
+        hero.tree(t.p.x,t.p.y,t.h)
+        return false
+      }
+      if(scatter&&zone===1){
+        scatter.tree(t.p.x,t.p.y,t.h)
         return false
       }
       return true
     })
-    nearby.finish(m=>group.add(m))
+    hero.finish(m=>{if(!zone)m.castShadow=false;group.add(m)})
+    scatter?.finish(m=>group.add(m))
     const trunks=new T.InstancedMesh(new T.CylinderGeometry(.048,.062,.45,6),basic('#896345'),items.length)
-    const leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),solid,items.length)
-    const pine=new T.InstancedMesh(new T.ConeGeometry(1,1,8),solid,items.length*2)
+    const leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),leafy,items.length*2)
+    const pine=new T.InstancedMesh(new T.ConeGeometry(1,1,8),solid,items.length*3)
     const obj=new T.Object3D()
     let n=0,k=0
     items.forEach(({p,h,tone},i)=>{
@@ -201,13 +256,18 @@ function scenery(inside:C,outside:C){
       obj.position.set(p.x,h*.22,p.y);obj.scale.setScalar(h);obj.updateMatrix()
       trunks.setMatrixAt(i,obj.matrix)
       if(rand()>.23){
-        obj.position.y=h*.645;obj.rotation.z=(rand()-.5)*.45
-        obj.scale.set(h*.33,h*.405,h*.34);obj.updateMatrix()
-        leaves.setMatrixAt(n,obj.matrix);leaves.setColorAt(n++,new T.Color(tone))
-      }else for(let j=0;j<2;j++){
-        obj.position.y=h*(.5+.28*j)
-        obj.scale.set(h*(.34-j*.09),h*.75,h*(.34-j*.09));obj.updateMatrix()
-        pine.setMatrixAt(k,obj.matrix);pine.setColorAt(k++,new T.Color(tone).multiplyScalar(.78+.18*j))
+        const base=new T.Color(tone)
+        // Two overlapping lobes break the single-ball silhouette of old crowns.
+        obj.position.set(p.x+(rand()-.5)*h*.1,h*.6,p.y+(rand()-.5)*h*.1);obj.rotation.z=(rand()-.5)*.35
+        obj.scale.set(h*.34,h*.4,h*.35);obj.updateMatrix()
+        leaves.setMatrixAt(n,obj.matrix);leaves.setColorAt(n++,base)
+        obj.position.set(p.x+(rand()-.5)*h*.18,h*.78,p.y+(rand()-.5)*h*.18);obj.rotation.z=(rand()-.5)*.5
+        obj.scale.set(h*.23,h*.26,h*.24);obj.updateMatrix()
+        leaves.setMatrixAt(n,obj.matrix);leaves.setColorAt(n++,base.clone().multiplyScalar(1.12+rand()*.12))
+      }else for(let j=0;j<3;j++){
+        obj.position.set(p.x,h*(.48+.23*j),p.y);obj.rotation.z=(rand()-.5)*.16
+        obj.scale.set(h*(.33-j*.075),h*(.55-j*.06),h*(.33-j*.075));obj.updateMatrix()
+        pine.setMatrixAt(k,obj.matrix);pine.setColorAt(k++,new T.Color(tone).multiplyScalar(.7+.13*j))
       }
     })
     leaves.count=n;pine.count=k
@@ -236,6 +296,8 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   const [forest,grove]=scenery(grass,base)
   const floorTexture=texture(base)
   const terrain=new T.MeshBasicMaterial({map:floorTexture})
+  const aging=ageNoise()
+  ageMap(terrain,3.2,.22,aging)
   const floor=surface(outsideSize,baseY,terrain)
   const flatFloor=basic('#eaf2e9'),flatLawn=basic('#cbe7a9')
   scene.add(floor,forest)
@@ -263,6 +325,16 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   scene.add(sky,sun,sun.target)
   const lantern=new T.PointLight(0xffebc9,0,16,1.4)
   scene.add(lantern)
+  // Six warm pools: four plaza lamps plus the two nearest the library road.
+  const poolLights=[44.0,43.0,96.0,43.0,44.0,75.4,96.0,75.4,171.5,-46.15,171.5,1.85].reduce<T.SpotLight[]>((list,v,i,a)=>{
+    if(i%2)return list
+    const light=new T.SpotLight(0xffd9a0,0,42,.82,.6,1.6)
+    light.position.set(v,5.05,a[i+1])
+    light.target.position.set(v,0,a[i+1])
+    list.push(light)
+    return list
+  },[])
+  for(const light of poolLights)scene.add(light,light.target)
   // A tighter orthographic projection keeps leaf shadows crisp on the main axis.
   function focusShadows(camera:T.Camera,walking:boolean){
     const p=camera.position
@@ -276,12 +348,14 @@ export function landscape(scene:T.Scene, refresh:()=>void){
     return true
   }
   function lighting(night:boolean,walking:boolean){
+    waterNight(night)
     sun.color.setHex(night?0x9dbdff:0xfffaea)
-    sun.intensity=night?.52:walking?3.05:1.9
+    sun.intensity=night?.46:walking?3.45:2.75
     sky.color.setHex(night?0xa9c5ff:walking?0xbad9ff:0xf4fbff)
     sky.groundColor.setHex(night?0x8e93ae:walking?0xdec6a7:0xc1d7b4)
-    sky.intensity=night?.87:walking?1.13:1.88
-    lantern.intensity=night&&walking?19:0
+    sky.intensity=night?.68:walking?1.0:1.32
+    lantern.intensity=night&&walking?26:0
+    for(const light of poolLights){light.visible=night;light.intensity=night?62:0}
   }
 
   const foundation = new T.Mesh(new T.ExtrudeGeometry(shapeOf(campus),{depth:-baseY,bevelEnabled:false}),basic('#a5c79c'))
@@ -306,6 +380,7 @@ export function landscape(scene:T.Scene, refresh:()=>void){
   const detail=grain('grass').clone()
   detail.repeat.setScalar(1/5)
   const grassMat=new T.MeshLambertMaterial({map:lawn,lightMap:detail,lightMapIntensity:1.35,color:0xbed3ac,side:T.DoubleSide})
+  ageMap(grassMat,14,.36,aging)
   const land=face(campus,0,grassMat)
   land.receiveShadow=true
   add(campus,land,true)

@@ -51,7 +51,9 @@ function spray(palm:boolean){
   return tex
 }
 type Item={m:T.Matrix4,c:T.Color}
-export function canopy(seed:number){
+// lean trees trade branch density for a lighter in-scene footprint while
+// keeping the layered leaf-card silhouette of the hero trees.
+export function canopy(seed:number,lean=false){
   const rand=randomSource(seed|0),bark:Item[]=[],leaf:Item[]=[],palm:Item[]=[]
   const up=new T.Vector3(0,1,0)
   function limb(a:T.Vector3,b:T.Vector3,r:number){
@@ -65,21 +67,27 @@ export function canopy(seed:number){
     const fork=new T.Vector3(x+rand()*.28,h*.31,z+rand()*.28)
     const tip=new T.Vector3(x-.24+rand()*.5,h*.89,z-.24+rand()*.5)
     limb(base,fork,h*.028);limb(fork,tip,h*.018)
-    const tint=new T.Color().setHSL(.21+rand()*.06,.33,.57+rand()*.15)
+    const tint=new T.Color().setHSL(.22+rand()*.05,.3,.49+rand()*.12)
     const phase=rand()*6
-    for(let i=0;i<15;i++){
-      const t=i/15,az=i*2.4+phase
+    const branches=lean?10:15,perBranch=slender?6:lean?6:9
+    for(let i=0;i<branches;i++){
+      const t=i/branches,az=i*2.4+phase
       const start=fork.clone().lerp(tip,t*.89)
       if(slender) start.y-=h*.18*(1-t)
-      const reach=h*(slender?.14:.27)*(1-.6*t)*(.7+.45*rand())
+      const reach=h*(slender?.14:lean?.3:.27)*(1-.6*t)*(.7+.45*rand())
       const point=start.clone().add(new T.Vector3(reach*Math.cos(az),h*(.12+rand()*.12),reach*Math.sin(az)))
-      const bend=start.clone().lerp(point,.52);bend.y-=h*.048
-      limb(start,bend,h*.009*(1-.56*t));limb(bend,point,h*.005)
-      for(let j=0;j<(slender?6:9);j++){
-        const a=az+j*2.4,spread=rand()*.09*h
+      if(lean){
+        // A single spar per tier keeps lean crowns light without changing their outline.
+        limb(start,point,h*.0065*(1-.5*t))
+      }else{
+        const bend=start.clone().lerp(point,.52);bend.y-=h*.048
+        limb(start,bend,h*.009*(1-.56*t));limb(bend,point,h*.005)
+      }
+      for(let j=0;j<perBranch;j++){
+        const a=az+j*2.4,spread=rand()*(lean?.11:.09)*h
         const pos=point.clone().add(new T.Vector3(spread*Math.cos(a),h*(rand()-.52)*.15,spread*Math.sin(a)))
         const rot=new T.Quaternion().setFromEuler(new T.Euler((rand()-.52)*2.3,a,(rand()-.5)*2.1,'YXZ'))
-        const w=h*(slender?.19:.28)*(.73+rand()*.55)
+        const w=h*(slender?.19:lean?.37:.28)*(.73+rand()*.55)
         leaf.push({m:new T.Matrix4().compose(pos,rot,new T.Vector3(w,w,1)),c:tint.clone().multiplyScalar(.37+.66*t+.46*rand())})
       }
     }
@@ -105,15 +113,17 @@ export function canopy(seed:number){
     for(const items of [bark,leaf,palm]){
       if(!items.length)continue
       const wood=items===bark
-      const geo=wood?new T.CylinderGeometry(.58,1,1,7):new T.PlaneGeometry(1,1,1,6)
+      // Flat leaf cards need no height segments (the palm bends its blade);
+      // open limb tubes skip end caps that are never visible in a crown.
+      const geo=wood?new T.CylinderGeometry(.58,1,1,7,1,true):items===palm?new T.PlaneGeometry(1,1,1,6):new T.PlaneGeometry(1,1)
       if(items===palm){
         const pos=geo.getAttribute('position')
         for(let i=0;i<pos.count;i++)pos.setZ(i,.74*(pos.getY(i)+.5)**2)
         geo.computeVertexNormals()
       }
       const material=wood?new T.MeshLambertMaterial():new T.MeshLambertMaterial({
-        map:spray(items===palm),alphaTest:.28,side:T.DoubleSide,
-        emissive:0x273619,emissiveIntensity:.33
+        map:spray(items===palm),color:'#c9cfbb',alphaTest:.34,alphaToCoverage:true,side:T.DoubleSide,
+        emissive:0x273619,emissiveIntensity:.12
       })
       const mesh=new T.InstancedMesh(geo,material,items.length)
       items.forEach(({m,c},i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})

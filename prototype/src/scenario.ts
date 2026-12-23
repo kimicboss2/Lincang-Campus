@@ -16,6 +16,7 @@ import {contains,grove,pavedSquare,trace,tracedBlock} from './details'
 import {perimeter} from './perimeter'
 import {get,pixel,campus} from './data'
 import {buildGate,gateBlocks} from './gate'
+import {pond as lake} from './pond'
 
 export const referenceOnly=new Set(plan.referenceOnlyPitchIds)
 export const angle=T.MathUtils.degToRad(plan.angle_deg)
@@ -128,11 +129,7 @@ export function scenario(scene:T.Scene,pick:T.Object3D[]){
         area(stadium(w-12,d-12),.055,'#81b982')
         break
       case 'pond':{
-        const pool=new T.Shape(p.shore_px!.map(pair=>{
-          const pt=pixel(pair)
-          return new T.Vector2(pt.x-p.x,p.z-pt.y)
-        }))
-        area(pool,.035,'#438b91')
+        lake(p,g)
         swans(g)
         g.traverse(o=>{if(o instanceof T.Mesh&&!o.userData.part)register(o)})
         break
@@ -251,6 +248,13 @@ export function scenario(scene:T.Scene,pick:T.Object3D[]){
     o.castShadow=o instanceof T.InstancedMesh||o.geometry.type==='ExtrudeGeometry'
   })
   const towerGroup=objects.find(o=>o.p===bridge)!.g
+  // The lake is walkable only up to the actual shore polygon; the player must
+  // not cross the bank or use the surrounding rectangle as a shortcut.
+  const pondObj=objects.find(o=>o.p.kind==='pond')
+  const pondShore=pondObj?.p.shore_px?.map(pair=>{
+    const pt=pixel(pair)
+    return new T.Vector2(pt.x-pondObj.p.x,pt.y-pondObj.p.z)
+  })??[]
   const solids=new Set(['westRoom','domeWing','barber','laundry','administration','multiHall','annex','westGate','southGate','technology','gallery'])
   const barriers=objects.filter(({p})=>solids.has(p.kind)).map(o=>({...o,reach:Math.max(...o.p.size_m)/2+2}))
   const stands=objects.find(o=>o.p.kind==='stands')!
@@ -311,7 +315,7 @@ export function scenario(scene:T.Scene,pick:T.Object3D[]){
       plaza.g.visible=!ref&&ids.has("plaza")&&layers.has("inferred")
       for(const {p,g} of objects)g.visible=!ref&&ids.has(p.featureId)&&layers.has(layer(p))
     },
-    blocks:(x:number,z:number,y=0)=>y<2&&(street.blocks(x,z)||plaza.blocks(x,z))||barriers.some(({p,g,reach})=>g.visible&&Math.abs(p.x-x)<=reach&&Math.abs(p.z-z)<=reach&&(
+    blocks:(x:number,z:number,y=0)=>y<1.5&&pondObj!==undefined&&contains(pondShore,x-pondObj.p.x,z-pondObj.p.z,0)||y<2&&(street.blocks(x,z)||plaza.blocks(x,z))||barriers.some(({p,g,reach})=>g.visible&&Math.abs(p.x-x)<=reach&&Math.abs(p.z-z)<=reach&&(
       hasPortico(p)?y<2&&inside(p,x,z,.6):
       p.kind==='gallery'?service.get(p)!.blocks(x-p.x,z-p.z)||service.get(p)!.onDeck(z-p.z)&&inside(p,x,z,.18)&&!inside(p,x,z,-.48):
       inside(p,x,z,.6)))

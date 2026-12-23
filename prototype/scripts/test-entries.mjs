@@ -12,14 +12,15 @@ const result=await build({stdin:{contents:`
  export {examReading} from './src/examClock'
  export {className} from './src/classes'
  export {arrival} from './src/arrival'
+ export {roomCount,roomSpec} from './src/dorm'
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'})
 const ctx=new Proxy({createLinearGradient:()=>ctx,getImageData:()=>({data:[]})},{get:(o,k)=>o[k]??(()=>{})})
 globalThis.document=Object.assign(new EventTarget(),{createElement:()=>({getContext:()=>ctx})})
 globalThis.window=new EventTarget()
 globalThis.HTMLElement=class {}
-const {pillarText,scenario,parts,campus,pixel,xyz,wallRuns,towerArrival,Walker,arrival,examReading,className,tvCorner,culture}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))
+const {pillarText,scenario,parts,campus,pixel,xyz,wallRuns,towerArrival,Walker,arrival,examReading,className,tvCorner,culture,roomCount,roomSpec}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))
 const scene=new T.Scene(),models=scenario(scene,[])
-assert.equal(pillarText,'边疆人民心向党党的光辉照边疆')
+assert.equal(pillarText,'党的光辉照边疆边疆人民心向党')
 const landmark=name=>scene.getObjectByName(name).getWorldPosition(new T.Vector3())
 const flag=landmark('flagpole'),stone=landmark('motto-stone')
 assert.equal(flag.x,stone.x)
@@ -30,10 +31,23 @@ scene.traverse(o=>{if(o.material===plaque.material)plaques++})
 assert.equal(plaques,1)
 const statue=landmark('confucius')
 assert(statue.z<landmark('south-plaque').z && statue.z>parts.find(p=>p.id==='path-57').z+14)
+const pond=parts.find(p=>p.kind==='pond')
+assert(models.blocks(pond.x,pond.z),'pond interior must block walking')
+assert(!models.blocks(pond.x,pond.z+22),'pond shore approach must stay walkable')
 const cam=new T.PerspectiveCamera()
 const walker=new Walker(cam,Object.assign(new EventTarget(),{style:{}}),campus.points)
 walker.blocks=models.blocks
 walker.ground=models.sample
+// Walking straight at the lake from the shore must stop at the waterline.
+const lakeCam=new T.PerspectiveCamera()
+const lakeWalker=new Walker(lakeCam,Object.assign(new EventTarget(),{style:{}}),campus.points)
+lakeWalker.blocks=models.blocks
+lakeWalker.ground=models.sample
+lakeWalker.enter(new T.Vector3(pond.x,1.7,pond.z+22),new T.Vector3(pond.x,.5,pond.z))
+lakeWalker.setStick(0,1)
+for(let i=0;i<160;i++)lakeWalker.update(.05)
+assert(!models.blocks(lakeCam.position.x,lakeCam.position.z),'lake walker must remain outside water')
+assert(lakeCam.position.z<pond.z+21.3,'lake walker must reach the shore and stop')
 let entries=0,rooms=0
 for(const p of parts){
   const m=models.building(p)
@@ -53,11 +67,13 @@ for(const p of parts){
   assert(cam.position.distanceTo(expected)<.2,p.id+' stopped at '+cam.position.toArray()+' expected '+expected.toArray())
   entries++
   if(p.kind==='dorm'){
-    const wash=arrival(m,true,0)
+    const ri=Math.min(4,roomCount(m.w)-1)
+    const wash=arrival(m,true,0,false,4,ri)
     walker.enter(wash.start,wash.target)
-    assert(Math.abs(cam.position.y-1.84)<.01)
+    assert(Math.abs(cam.position.y-(1.7+m.floors[4].y))<.02,'505 wash on the fifth floor')
     assert(!models.blocks(cam.position.x,cam.position.z))
-    assert(cam.getWorldDirection(new T.Vector3()).dot(new T.Vector3(p.cos,0,p.sin))>.9)
+    const dir=wash.target.clone().sub(wash.start).setY(0).normalize()
+    assert(cam.getWorldDirection(new T.Vector3()).setY(0).normalize().dot(dir)>.9)
   }
   if(p.kind==='wing'){
     const span=(m.w-10)/4
@@ -249,6 +265,21 @@ assert(cam.position.z<shop.z,'market aisle')
 console.log('红柱西门、旋梯五层双向通行、科技楼平台、校园超市入口和主通道通过')
 const dorm=parts.find(p=>p.kind==='dorm'&&p.number===1)
 const lod=models.building(dorm)
+// D01/D02/D04: 505 is the fifth room on the fifth floor of the illustration
+// building, its plan is mirrored relative to 504, and it is a two-cubicle,
+// three-faucet, mirror-free wet band. The building number stays unconfirmed.
+assert.equal(lod.floors.length,5)
+assert.equal(dorm.number,1)
+const spec505=roomSpec(lod.w,lod.d,4),spec504=roomSpec(lod.w,lod.d,3)
+assert.equal(spec505.cubicles,2)
+assert.equal(spec505.faucets,3)
+assert.equal(spec505.mirror,false)
+assert.equal(spec505.sgn,1,'505 is odd: WCs left, wash counter right')
+assert.equal(spec504.sgn,-1,'504 is even: WCs right, wash counter left')
+assert.notEqual(spec505.panX,spec504.panX)
+const start505=arrival(lod,true,2,false,4,4)
+assert(Math.abs(start505.start.y-(lod.floors[4].y+1.7))<.01)
+assert(!models.blocks(start505.start.x,start505.start.z))
 cam.position.set(0,1.7,0)
 models.update(cam,true)
 assert(lod.floors.every(f=>!f.root.visible))

@@ -38,7 +38,7 @@ let stone:T.MeshStandardMaterial|undefined
 export function plazaStone(){
   if(stone)return stone
   const map=mineral()
-  stone=new T.MeshStandardMaterial({color:'#c6beb0',roughness:.76,map,bumpMap:map,bumpScale:.006})
+  stone=new T.MeshStandardMaterial({color:'#b8a48e',roughness:.78,map,bumpMap:map,bumpScale:.007})
   stone.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
       vec2 metres=vMapUv*3.6;
@@ -58,12 +58,16 @@ export function plazaStone(){
       float joint=max(gap.x,gap.y);
       float rim=1.-smoothstep(.002,.039,min(edge.x,edge.y));
       float flecks=(grain.g-.5)*.16+(grain.r-.5)*.13;
-      float wear=wash*.26+cloud*.24+variation.y*.086+flecks;
+      float wear=wash*.34+cloud*.3+variation.y*.1+flecks;
       vec2 band=abs(fract((metres+vec2(.37,.23)*vec2(1.24,.82))/vec2(6.2,5.74)+.5)-.5)*vec2(6.2,5.74);
       vec2 inlay=1.-smoothstep(vec2(.047)-footprint,vec2(.047)+footprint,band);
       float darkBand=max(inlay.x,inlay.y)*clamp(1.-max(footprint.x,footprint.y),0.,1.);
-      diffuseColor.rgb*=1.+wear-.32*joint-.06*rim-.27*darkBand;
+      diffuseColor.rgb*=1.+wear-.34*joint-.07*rim-.27*darkBand;
       diffuseColor.rgb+=vec3(.026,.004,-.035)*(variation.z+wash);
+      // Soft dirt and moss-like staining pools across the plaza rather than
+      // a uniformly clean slab.
+      float dirt=smoothstep(.16,.44,cloud+wash*.35);
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.84,.77,.65),dirt*.36);
     `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
       roughnessFactor=clamp(.68+.18*variation.y+.29*cloud+.23*wash+.18*joint,.42,.94);

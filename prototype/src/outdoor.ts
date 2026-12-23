@@ -154,8 +154,10 @@ export function grounds(root:T.Group,parts:Part[]){
   const south=find('path-57')
   const treeZ=south.z+14
   hedge(south.x,treeZ,5,4)
-  tree(south.x,treeZ,11.2)
-  box(south.x,2.25,treeZ,.68,4.5,.68,'#624530','rod')
+  // Offset the tree so its trunk no longer rises directly behind the statue's head.
+  const treeX=south.x+2.2
+  tree(treeX,treeZ,11.2)
+  box(treeX,2.25,treeZ,.68,4.5,.68,'#624530','rod')
   sage(b.group,south.x,treeZ+2.58)
   obstacles.push([south.x,treeZ+2.58,1.54,1.34])
   const road=find('path-49')
@@ -192,7 +194,10 @@ export function grounds(root:T.Group,parts:Part[]){
 
 // The gate is south (+Z) in the existing campus frame. A thin cylindrical
 // decal follows only the surviving south wall of the pierced column.
-export const pillarText='边疆人民心向党党的光辉照边疆'
+// Read top to bottom from the south-facing visible face (handoff M04, 图6):
+// the first line is the party's light reaching the frontier, the second the
+// frontier people's hearts turning to the party. No punctuation between lines.
+export const pillarText='党的光辉照边疆边疆人民心向党'
 export function inscription(x:number,r:number,h:number){
   const c=document.createElement('canvas')
   c.width=160;c.height=pillarText.length*160

@@ -1,11 +1,71 @@
+import * as T from 'three'
 import {switchback} from './stairs'
 import type {Batch} from './materials'
 import {Structure,ivory,ink,pane,type Level} from './structure'
 
-const metal='#d7d0bb',quilt=['#59604c','#454b53','#736557','#53655f']
+// Grey steel bunk frames per the handoff (D06); bedding stays illustrative.
+const metal='#9aa3a5',quilt=['#59604c','#454b53','#736557','#53655f']
 const rooms=(w:number)=>Math.max(1,Math.floor((w-5)/5.25))
+export const roomCount=rooms
 export const spanOf=(width:number)=>(width-5)/rooms(width)
 export const roomX=(w:number,j:number)=>2.5+(j-(rooms(w)-1)/2)*spanOf(w)
+
+// One room's replaceable layout parameters. Odd-numbered rooms (j even for the
+// 1-based room number) have the two WCs on the left (-X) and the wash counter on
+// the right; even-numbered rooms mirror the whole wet band (D02).
+export type RoomSpec={
+  j:number
+  sgn:1|-1
+  compact:boolean
+  span:number
+  cx:number
+  zB0:number
+  zB1:number
+  mid:number
+  beds:[number,number]
+  cabinetZ:number
+  cubicles:1|2
+  pans:number
+  showers:number
+  faucets:number
+  cabinetLayers:number
+  doorsZ:number[]
+  partitionX:number
+  wcOuterX:number
+  panX:number
+  vanityX:number
+  outerGlassZ:number
+  mirror:false
+}
+export function roomSpec(w:number,d:number,j:number):RoomSpec{
+  const span=spanOf(w),D=d/2
+  // roof-32 is only 9.4 m deep: keep a marked compact variant instead of
+  // squashing the standard two-cubicle wet band into it (D08/D09).
+  const compact=D<5.2
+  const balconyDepth=compact?.55:.95
+  const bathDepth=compact?1.35:2.0
+  const zB0=-D+balconyDepth
+  const zB1=zB0+bathDepth
+  const mid=(zB0+zB1)/2
+  const bed1=Math.max(-2.33,zB1+1.27)
+  const bed2=bed1+2.66
+  const cubicles=compact?1:2
+  const sgn:1|-1=j%2===0?1:-1
+  const cx=roomX(w,j)
+  const doorsZ=cubicles===2?[zB0+.5,zB1-.5]:[mid]
+  return {
+    j,sgn,compact,span,cx,zB0,zB1,mid,
+    beds:[bed1,bed2],
+    cabinetZ:bed1+1.33,
+    cubicles,pans:cubicles,showers:cubicles,faucets:3,cabinetLayers:5,doorsZ,
+    partitionX:cx+sgn*(-1.02),
+    wcOuterX:cx+sgn*(-span/2+.1),
+    panX:cx+sgn*(-span/2+.42),
+    vanityX:cx+sgn*(span/2-.38),
+    outerGlassZ:-D+.15,
+    mirror:false,
+  }
+}
 
 function bunk(b:Batch,x:number,z:number,s:number,id:number){
   const box=b.box,a=x-s*.49
@@ -29,55 +89,134 @@ function bunk(b:Batch,x:number,z:number,s:number,id:number){
   for(const y of [1.69,2.61])box(a,y,z,.05,.12,1.84,'#f1eaf4','glass')
 }
 
-// Looking in from the corridor: -X is the WC and +X is the wash counter.
-function balcony(f:Level,x:number,D:number,span:number,h:number){
+// Closed glazing at the outer wall and the inner glazed screen that separates
+// the window balcony from the wet band. A wide centre opening stays walkable.
+function balconyShell(f:Level,spec:RoomSpec,h:number){
   const wall=f.inside.box,outer=f.shell.box
-  const mid=-D+1.02,glassZ=-D+.15
-  const tile='#e0e7e3',frame='#e9efec',teal='#527975'
-  outer(x,1.91,glassZ,span-.12,2.18,.05,'#86b7c7','glass')
-  outer(x,h-.2,glassZ,span,.4,.16,tile)
+  const {cx,span}=spec
+  const tile='#e0e7e3',frame='#e9efec'
+  const glassZ=spec.outerGlassZ
+  outer(cx,1.91,glassZ,span-.12,2.18,.05,'#86b7c7','glass')
+  outer(cx,h-.2,glassZ,span,.4,.16,tile)
   for(let n=-2;n<=2;n++)
-    outer(x+n*(span-.17)/4,1.92,glassZ,.07,2.2,.125,frame)
-  for(const y of [.86,2.42,2.98])outer(x,y,glassZ,span,.074,.115,frame)
-  // The opaque half-wall and return panel screen the toilet from the beds.
-  const left=x-span/2+.1,partition=x-1.02
-  wall((left+partition)/2,h/2,-D+1.94,partition-left,h,.19,tile)
+    outer(cx+n*(span-.17)/4,1.92,glassZ,.07,2.2,.125,frame)
+  for(const y of [.86,2.42,2.98])outer(cx,y,glassZ,span,.074,.115,frame)
+  f.wall(cx,glassZ,span,.12)
+
+  const zP=spec.zB0,opening=Math.min(2.6,span-2.4),side=(span-opening)/2
   for(const t of [-1,1]){
-    const z=mid+t*.665
-    wall(partition,h/2,z,.105,h,.42,tile)
-    f.wall(partition,z,.105,.42)
+    const u=cx+t*(opening/2+side/2)
+    outer(u,1.35,zP,side-.06,2.3,.05,'#86b7c7','glass')
+    outer(u,2.55,zP,side,.12,.14,frame)
+    outer(u,.12,zP,side,.09,.14,frame)
+    outer(cx+t*(opening/2),1.35,zP,.08,2.55,.14,frame)
+    f.wall(u,zP,side,.1)
   }
-  wall(partition,2.82,mid,.105,1.16,.91,tile)
-  f.inside.sign('卫生间',partition+.063,2.49,mid,.69,.26,teal,'#fff',Math.PI/2)
-  // Inward-open door, leaving the central passage clear.
-  wall(partition-.45,1.11,mid+.439,.89,2.22,.055,teal)
-  wall(partition-.79,1.04,mid+.385,.12,.05,.083,ink)
-  f.wall(partition-.45,mid+.439,.89,.055)
-  f.fixtures.push([left+.38,mid,.74,.48])
-  const wash=x+span/2-.5
-  f.fixtures.push([wash,mid,.72,1.51])
-  wall(wash,.41,mid,.6,.8,1.46,teal)
-  wall(wash,.84,mid,.73,.12,1.53,'#f9f9f5')
-  wall(wash+.31,1.63,mid,.048,.91,1.37,'#9dbcc6')
-  for(const y of [1.17,2.1])wall(wash+.3,y,mid,.071,.04,1.43,frame)
-  for(const side of [-1,1]){
-    const z=mid+side*.36
-    wall(wash-.045,.907,z,.44,.025,.53,'#94b5bc')
-    wall(wash+.21,1.026,z,.04,.245,.04,ink)
-    wall(wash+.12,1.144,z,.21,.046,.04,ink)
+  outer(cx,2.55,zP,opening,.16,.14,frame)
+  wall(cx,.01,zP-.1,.14,.02,.14,'#7c8985')
+}
+
+// The two WCs (left on odd rooms), the long three-faucet wash counter with no
+// mirror, and the clothes rail in the balcony. Geometry is in the room-local
+// frame: q is measured from the room centre, X(q)=cx+sgn*q mirrors even rooms.
+function washBand(f:Level,spec:RoomSpec,h:number){
+  const wall=f.inside.box
+  const {sgn,zB0,zB1,mid,cubicles,doorsZ}=spec
+  const X=(q:number)=>spec.cx+sgn*q
+  const tile='#dfe7e2',frame='#e9efec',teal='#527975',counterTop='#f1f0e9'
+  const qOuter=-spec.span/2+.1,qPart=-1.02
+  // Tiled skin along the outer wall of the wet band.
+  wall(X(-spec.span/2+.105),1.45,mid,.02,2.3,zB1-zB0,'#d4dfda')
+  // Divider between the two cubicles, running from the outer wall to the screen.
+  if(cubicles===2){
+    const width=qPart-qOuter
+    wall(X((qOuter+qPart)/2),h/2,mid,width,h,.08,tile)
+    f.wall(X((qOuter+qPart)/2),mid,width,.08)
   }
-  wall(x,2.71,mid,1.72,.036,.036,metal)
-  for(let k=0;k<3;k++)wall(x-.5+k*.41,2.32,mid,.34,.76,.045,['#678ebe','#faf9ef','#bfcddd'][k])
+  // The partition with two door openings facing the wash counter (one when
+  // the building is too shallow, marked compact in roomSpec).
+  const doorW=cubicles===2?.68:.8
+  const segments:[number,number][]=[]
+  let z=zB0
+  for(const zc of doorsZ){
+    const a=zc-doorW/2
+    if(a>z+.01)segments.push([z,a])
+    z=zc+doorW/2
+  }
+  if(z<zB1-.01)segments.push([z,zB1])
+  for(const [a,b] of segments){
+    wall(X(qPart),h/2,(a+b)/2,.09,h,b-a,tile)
+    f.wall(X(qPart),(a+b)/2,.09,b-a)
+  }
+  for(const [k,zc] of doorsZ.entries()){
+    // Visual door frame; openings stay clear for walking (D03).
+    for(const t of [-1,1])wall(X(qPart),1.06,zc+t*(doorW/2+.02),.15,2.12,.045,frame)
+    wall(X(qPart),2.16,zc,.15,.08,doorW+.08,frame)
+    // A sliding door leaf parked over one half of the opening: reads as a door
+    // while leaving a clear walk-through half (it is not in the collision set).
+    wall(X(qPart+.06),1.11,zc+doorW*.25,.035,2.02,doorW*.5,'#8fb7b8')
+    wall(X(qPart+.08),1.1,zc+doorW*.06,.03,.16,.035,ink)
+    f.inside.sign(cubicles===1?'卫浴':(k===0?'卫浴一':'卫浴二'),X(qPart+.12),2.4,zc,Math.min(.5,doorW*.75),.16,teal,'#fff',sgn*Math.PI/2)
+  }
+  // Each cubicle: squat pan, foot pads, shower head/mixer, drain.
+  for(const zc of doorsZ){
+    const xPan=spec.panX
+    wall(xPan,.035,zc,.62,.07,.82,'#e9ece6')
+    wall(xPan,.076,zc,.22,.012,.46,'#7d8c84')
+    for(const t of [-1,1])wall(xPan+sgn*t*.2,.088,zc,.14,.024,.56,'#c9d4ce')
+    f.fixtures.push([xPan,zc,.64,.84])
+    const zs=zc+.3
+    wall(X(-spec.span/2+.13),1.55,zs,.035,.95,.035,metal)
+    wall(X(-spec.span/2+.22),2.06,zs,.22,.035,.035,metal)
+    wall(X(-spec.span/2+.32),1.99,zs,.09,.045,.2,metal)
+    wall(X(-spec.span/2+.13),1.02,zs,.07,.12,.14,frame)
+    wall(X(qPart-.38),.012,zc-.27,.14,.012,.14,'#6f7c78')
+    for(const t of [-2,-1,0,1,2])wall(X(qPart-.38),.017,zc-.27+t*.022,.11,.006,.009,'#a7b2ae')
+  }
+  // Continuous long wash counter along the other side, three basins/faucets.
+  const zLen=zB1-zB0-.1
+  const xV=spec.vanityX
+  wall(xV,.42,mid,.5,.82,zLen,teal)
+  wall(xV,.05,mid,.46,.06,zLen,'#3f5657')
+  wall(xV,.86,mid,.58,.08,zLen+.06,counterTop)
+  // Low tiled splashback only: the handoff requires NO mirror above the counter.
+  wall(X(spec.span/2-.11),1.24,mid,.02,.78,zLen,'#d5e0db')
+  wall(X(spec.span/2-.11),1.65,mid,.03,.05,zLen+.06,frame)
+  const pitch=(zLen-.35)/spec.faucets
+  for(let k=0;k<spec.faucets;k++){
+    const zf=mid+(k-(spec.faucets-1)/2)*pitch
+    wall(xV-.02,.907,zf,.34,.02,.44,'#bfd1cf')
+    wall(X(spec.span/2-.2),1.02,zf,.04,.3,.04,ink)
+    wall(X(spec.span/2-.33),1.16,zf,.26,.035,.035,ink)
+    wall(X(spec.span/2-.46),1.1,zf,.035,.1,.035,ink)
+    for(const t of [-1,1])wall(X(spec.span/2-.22),1.04,zf+t*.11,.035,.035,.06,ink)
+    wall(xV+.16,.96,zf+.19,.05,.12,.05,k%2?'#eaf1ee':'#e7cf9f','rod')
+    wall(xV+.16,1.025,zf+.19,.028,.03,.028,k%2?'#4b7f78':'#6b4f36')
+  }
+  f.fixtures.push([xV,mid,.64,zLen+.06])
+
+  // Laundry hangs on a rail inside the balcony (beyond the wet band).
+  const zRod=spec.zB0-.28,railY=2.57
+  wall(spec.cx,2.58,zRod,spec.span*.78,.036,.036,metal)
+  const hang=(offset:number,w:number,hh:number,color:string)=>{
+    const xx=spec.cx+offset
+    wall(xx,railY-hh/2,zRod,w,hh,.034,color)
+    for(const t of [-1,1])wall(xx+t*w*.36,railY-.015,zRod,.016,.07,.024,'#d9c79b')
+  }
+  hang(-spec.span*.24,.5,.76,'#e7e2d3')
+  wall(spec.cx-spec.span*.24,railY-.56,zRod+.012,.5,.075,.012,'#9ab5bf')
+  hang(-spec.span*.06,.3,.5,'#d6c4b3')
+  hang(spec.span*.1,.32,.46,'#f3f0e7')
+  hang(spec.span*.25,.28,.9,'#5e7b96')
 }
 
 export function dorm(m:Structure){
-  const {w,d,rise:h}=m,L=w/2,D=d/2,span=spanOf(w),hall=D-2.45,bal=-D+1.94
+  const {w,d,rise:h}=m,L=w/2,D=d/2,span=spanOf(w),hall=D-2.45
   switchback(m,-1)
   const count=rooms(w)
   m.entrance=roomX(w,Math.floor((count-1)/2))
-  // The shallowest footprints fit two bunks in tandem but no floor lockers.
-  const beds=[Math.max(bal+1.19,-2.33),Math.max(bal+3.45,.33)]
-  const lockers=hall-beds[1]>3
+  const base=roomSpec(w,d,0)
+  const beds=base.beds
 
   m.floors.forEach((f,i)=>{
     const shell=f.shell.box,inner=f.inside.box
@@ -95,50 +234,50 @@ export function dorm(m:Structure){
       if(s>0)shell(0,h-.34,edge,w,.26,.21,'#acc1bb')
       else shell(-L+2.5,2.11,edge,5,2.58,.18,ivory)
     }
-    // Keep the top stairwell open for the flight from below.
-    for(let j=0;j<=count;j++){
+    // Full-depth party walls between rooms and the stairwell.
+    for(let j=0;j<count;j++){
       const x=-L+5+j*span
-      inner(x,h/2,(bal+hall)/2,.15,h,hall-bal,ivory)
-      f.wall(x,(bal+hall)/2,.15,hall-bal)
-      inner(x,h/2,-D+1.01,.15,h,1.87,ivory)
-      f.wall(x,-D+1.01,.15,1.87)
-      for(const s of [-1,1])shell(x,h/2,s*(D-.24),.28,h,.39,ivory)
+      inner(x,h/2,(hall-D)/2,.15,h,hall+D,ivory)
+      f.wall(x,(hall-D)/2,.15,hall+D)
     }
     for(let j=0;j<count;j++){
       const x=roomX(w,j)
+      const spec=roomSpec(w,d,j)
       f.doorway(x,hall,span,1.36,h,'#e2e8de')
       f.inside.sign(String((i+1)*100+j+1),x+.95,2.85,hall+.115,.72,.34,'#285d5a')
+      // Low screen with upper glazing between the bedroom and the wet band,
+      // leaving the 1.56 m centre aisle open.
       for(const s of [-1,1]){
         const length=span/2-.78,u=x+s*(length/2+.78)
-        shell(u,.48,bal,length,.96,.14,ivory)
-        shell(u,1.87,bal,length,1.82,.06,pane,'glass')
-        shell(u,h-.43,bal,length,.86,.16,ivory)
-        for(const t of [-1,0,1])shell(u+t*(length-.05)/2,1.87,bal,.048,1.86,.13,ivory)
-        f.wall(u,bal,length,.14)
+        shell(u,.48,spec.zB1,length,.96,.14,ivory)
+        shell(u,1.87,spec.zB1,length,1.82,.06,pane,'glass')
+        shell(u,h-.43,spec.zB1,length,.86,.16,ivory)
+        for(const t of [-1,0,1])shell(u+t*(length-.05)/2,1.87,spec.zB1,.048,1.86,.13,ivory)
+        f.wall(u,spec.zB1,length,.14)
         const side=x+s*(span/2-.69)
         for(const v of beds)f.fixtures.push([side,v,1.08,2.09])
-        if(lockers)f.fixtures.push([side,2.74,.82,1.5])
+        // Wooden cabinet between the two bunks on the same side (D07).
+        f.fixtures.push([side,spec.cabinetZ,.84,.6])
       }
-      shell(x,h-.43,bal,1.56,.86,.16,ivory)
+      balconyShell(f,spec,h)
+      washBand(f,spec,h)
       inner(x,3,0,.19,.075,1.92,'#fff','light')
-      balcony(f,x,D,span,h)
     }
     f.furnish=b=>{
       for(let j=0;j<count;j++){
-        const left=roomX(w,j)-span/2+.1,v=-D+1.02
-        b.box(left+.13,.52,v,.2,.88,.47,ivory)
-        b.box(left+.43,.26,v,.59,.42,.43,ivory,'ball')
-        b.box(left+.46,.46,v,.56,.08,.42,'#ffffff','ball')
-        b.box(left+.46,.49,v,.39,.031,.29,'#89a2ab','ball')
-      }
-      for(let j=0;j<count;j++)for(const s of [-1,1]){
-        const x=roomX(w,j)+s*(span/2-.69)
-        for(const v of beds)bunk(b,x,v,s,j+i+(s>0?1:0)+(v>0?2:0))
-        if(lockers)for(let k=0;k<4;k++){
-          const z=2.17+k*.38
-          b.box(x,1,z,.81,2,.369,'#c7ceca')
-          b.box(x-s*.42,1,z,.035,.16,.036,ink)
-          for(let n=0;n<3;n++)b.box(x-s*.411,1.68+n*.055,z,.014,.017,.22,'#788681')
+        const spec=roomSpec(w,d,j)
+        for(const s of [-1,1]){
+          const side=spec.cx+s*(spec.span/2-.69)
+          for(const v of beds)bunk(b,side,v,s,j+i+(s>0?1:0)+(v>0?2:0))
+          // Five-layer timber cabinet, doors only on the aisle-facing side and
+          // each door about half the cabinet front width (D07).
+          const zc=spec.cabinetZ,face=side-s*.415
+          b.box(side,1.02,zc,.82,2.04,.56,'#9d7651')
+          for(let k=0;k<=5;k++)b.box(face,.02+k*.4,zc,.022,.014,.56,'#6d5339')
+          for(let k=0;k<5;k++){
+            b.box(face,.22+k*.4,zc-.14,.024,.34,.26,k%2?'#b5895e':'#ad7f55')
+            b.box(face-s*.014,.22+k*.4,zc-.04,.012,.04,.04,'#4f3a29','rod')
+          }
         }
       }
     }

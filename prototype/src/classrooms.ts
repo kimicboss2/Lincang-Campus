@@ -40,6 +40,18 @@ function classroom(b:Batch,c:number,z:number,w:number,d:number,id:number,lab:num
   const box=b.box
   const front=c-w/2+.14
   equipment(b,c,z,w,d,front)
+  // Timber sill board and a little classroom life along the window.
+  const sill=z-d/2+.17,base=1.0075
+  box(c,.985,sill+.025,w-.5,.045,.25,'#c99c6d')
+  box(c,.962,sill+.14,w-.5,.025,.028,'#a97c52')
+  const px=c-w*.27+(id%3)*.16,bx=c+w*.14-((id>>1)%3)*.2,cx=c+w*.31
+  box(px,base+.065,sill+.06,.14,.13,.14,'#b97452')
+  for(const [dx,dy,dz] of [[0,.2,0],[-.055,.24,.03],[.06,.225,-.03]] as const)
+    box(px+dx,base+dy,sill+.06+dz,.16,.15,.14,['#5f8257','#6f9162','#567a50'][id%3],'ball')
+  for(let q=0;q<3;q++)box(bx,base+.017+q*.034,sill+.07,.22-q*.02,.03,.16-q*.01,['#7e9db0','#c8b27d','#a96552'][(id+q)%3])
+  box(cx,base+.055,sill+.08,.08,.11,.08,'#d5dfe0','rod')
+  b.rod([cx,base+.08,sill+.08],[cx-.04,base+.2,sill+.1],.016,['#3b7d7a','#b8624b','#3f5d8a'][id%3])
+  b.rod([cx,base+.08,sill+.08],[cx+.045,base+.19,sill+.06],.014,['#b8624b','#3b7d7a','#c89a3c'][(id+1)%3])
   box(front,1.77,z,.1,1.54,4.4,'#194a42')
   box(front+.05,.96,z,.15,.06,4.5,'#969f99')
   addClock(b,front,z)
@@ -73,7 +85,9 @@ function classroom(b:Batch,c:number,z:number,w:number,d:number,id:number,lab:num
   culture(b,c,z,w,d,id)
   for(let g=0;g<4;g++)for(let j=0;j<2;j++)for(let r=0;r<6;r++){
     const x=c-2.6+r*1.04,a=z+(g-1.5)*1.79+(j-.5)*.64
-    box(x,.73,a,.53,.145,.62,'#ffffff','camo')
+    box(x,.73,a,.53,.14,.62,['#d6c7a9','#cdbc9c','#dccfb4'][(id+g+j+r)%3])
+    box(x,.662,a,.545,.03,.635,'#8d9494')
+    box(x,.802,a,.49,.012,.075,'#b5b0a3')
     // Stable per-desk disorder, including after furniture is unloaded.
     let seed=(id*48+g*12+j*6+r+1)*7919
     const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)

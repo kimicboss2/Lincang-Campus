@@ -86,6 +86,12 @@ function westEntrance(f:Level,w:number,D:number){
     }
     box(side*(L+2)/2,.46,D-.405,L-2,.91,.16,'#edece5')
     box(side*(L+2)/2,3.31,D-.38,L-2,.085,.18,'#343c3b')
+    // Dark plinth, stone sill cap and vertical joints on the white skirting.
+    box(side*(L+2)/2,.035,D-.38,L-2,.07,.26,'#565c5c')
+    box(side*(L+2)/2,.105,D-.37,L-2,.085,.28,'#777b79')
+    box(side*(L+2)/2,.93,D-.315,L-2+.06,.055,.30,'#d8d4c7')
+    box(side*(L+2)/2,.90,D-.385,L-2,.03,.20,'#3c4544')
+    for(let u=.95;u<L-2;u+=2.44)box(side*(2+u),.50,D-.324,.022,.72,.014,'#cfcdc6')
   }
   box(0,3.07,D-.33,4.12,.21,.4,'#393b3b')
   // A single low sill meets the 14 cm lobby floor and the paved path.
@@ -189,6 +195,16 @@ export function library(m:Structure){
   moxiangScreen(m.floors[1],L,d)
   m.roof.box(0,9.68,0,w,.49,d,'#303944')
   m.roof.group.add(surface('felt',0,9.94,0,w,d))
+  // Pale coping around the dark fascia, plus a west gutter and two downpipes.
+  for(const s of [-1,1]){
+    m.roof.box(0,9.985,s*(d/2-.11),w+.10,.09,.30,'#d8d4c7')
+    m.roof.box(s*(w/2-.11),9.985,0,.30,.09,d-.30,'#d8d4c7')
+  }
+  m.roof.box(-w/2-.05,9.58,0,.16,.12,d,'#6d7679')
+  for(const z of [-d/2+.9,d/2-.9]){
+    m.roof.box(-w/2-.14,4.8,z,.10,9.2,.10,'#4b5559','rod')
+    for(const y of [1.0,3.7,6.4,9.1])m.roof.box(-w/2-.145,y,z,.17,.19,.17,'#727c7f')
+  }
 }
 
 function chair(b:Batch,x:number,y:number,z:number,color:string,dir=1){
@@ -223,30 +239,40 @@ export function arena(m:Structure){
   const {w,d}=m,L=w/2,D=d/2
   const [ground,stands]=m.floors
   const box=ground.shell.box,upper=stands.inside.box
-  const amber='#bc713e'
+  // Public photos show the arts building as a white block with a red band,
+  // broad blue-grey glazing and pale roof edges, not the earlier timber-orange box.
+  const amber='#e6e1d6'
   ground.inside.group.add(surface('timber',0,0,0,w,d))
   for(const s of [-1,1]){
     for(let j=0;j<35;j++){
       const t=(j/35-.5)*d
-      box(s*(L-.2),8.4,t+.34,.35,16.8,.57,'#993e2e')
+      box(s*(L-.2),8.4,t+.34,.35,16.8,.57,'#c7432f')
       box(s*(L-.62),5.5,t+d/70,.36,11,d/35,amber)
       box(s*(L-.62),13.96,t+d/70,.13,6,d/35,pane,'glass')
-      box(s*(L-.69),1,t+d/70,.52,2,d/35,'#b7afa5')
+      box(s*(L-.69),1,t+d/70,.52,2,d/35,'#d4d0c6')
     }
     ground.wall(s*(L-.62),0,.5,d)
     ground.doorway(0,s*(D-.26),w,6,16.88,amber)
     for(let j=0;j<40;j++){
       const x=w*((j+.5)/40-.5)
-      box(x,9,s*(D-.55),.07,14,.11,'#974f2f')
-      box(x,8.46,s*(D-.09),.32,16.92,.18,'#923b2e')
+      box(x,9,s*(D-.55),.07,14,.11,'#cbc6ba')
+      box(x,8.46,s*(D-.09),.32,16.92,.18,'#c7432f')
     }
     for(let j=0;j<33;j++){
       const x=w*(j/32-.5),h=2.6*(1-(x/L)**2)
-      if(h>0)m.roof.box(x,17+h/2,s*(D-.22),w/32,h+.1,.38,'#ae603e')
+      if(h>0)m.roof.box(x,17+h/2,s*(D-.22),w/32,h+.1,.38,'#d8d4c9')
     }
     for(let j=0;j<11;j++)box((j-5)*6.6,14,s*(D-.64),4.7,2.9,.15,'#607e86')
   }
-  ground.shell.sign('艺 体 楼',0,7,D-.01,13,2,'#793728')
+  ground.shell.sign('艺 体 楼',0,7,D-.01,13,2,'#f1eee6','#b22c20')
+  // Front returns: threshold band over the doors, a red cap rail that ties the
+  // vertical posts, and fine amber panel joints between them.
+  for(const s of [-1,1]){
+    ground.shell.box(0,2.78,s*(D-.155),w,.22,.30,'#d5d0c2')
+    ground.shell.box(0,16.78,s*(D-.10),w,.22,.34,'#8b3729')
+    ground.shell.box(0,16.64,s*(D-.13),w,.06,.26,'#4f2a22')
+    for(let j=0;j<40;j+=2)ground.shell.box(w*(j/40-.5),9.8,s*(D-.158),.028,13.7,.02,'#c9c4b8')
+  }
   for(let j=-4;j<=4;j++)if(j)ground.inside.box(j*8,2.15,-13,.79,4.3,1,amber)
   upper(0,-.23,-12.5,w-2,.46,3,amber)
   for(let j=0;j<14;j++){

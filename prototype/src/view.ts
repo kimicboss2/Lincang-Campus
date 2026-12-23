@@ -1,9 +1,11 @@
 import {valleySky} from './valleySky'
+import panoramaURL from './highland.webp?url'
 import {clockDue,paintClock} from './examClock'
 import {stableFrame} from './stableFrame'
 import {walkRender} from './walkRender'
 import {arrival} from './arrival'
 import {windowGlow} from './materials'
+import {nightMaterials,registerNight} from './night'
 import {hallDoorZ} from './auditorium'
 import {stores} from './storefront'
 import {referenceOnly,scenario,parts,anchor,layer,angle,type Part} from './scenario'
@@ -19,13 +21,18 @@ const $=(id:string)=>document.getElementById(id)!
 const vec=(angle:number,tilt:number,d:number)=>new T.Vector3().setFromSphericalCoords(d,tilt,angle)
 export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk:boolean)=>void){
   const canvas=$('map') as HTMLCanvasElement
-  const param=new URLSearchParams(location.search).get('stable')
+  const query=new URLSearchParams(location.search)
+  const param=query.get('stable')
+  const statsOn=query.get('stats')==='1'
+  const quality=query.get('quality')
   const mobile=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
   const commit=(param==='1'||(mobile&&param!=='0'))?stableFrame(canvas):undefined
   const source=commit?document.createElement('canvas'):canvas
+  const fullRatio=Math.min(devicePixelRatio,commit?1:1.75)
+  let ratio=quality==='low'?Math.min(fullRatio,1):fullRatio
   let renderer:T.WebGLRenderer
   try{
-    renderer=new T.WebGLRenderer({canvas:source,antialias:true,alpha:false,preserveDrawingBuffer:true})
+    renderer=new T.WebGLRenderer({canvas:source,antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'})
   }catch(error){
     const startup=$('startup')
     startup.classList.add('failed')
@@ -34,16 +41,69 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     throw error
   }
   // Keep fill and texture costs bounded on small, high-DPI displays.
-  renderer.setPixelRatio(Math.min(devicePixelRatio,commit?1:1.75))
+  renderer.setPixelRatio(ratio)
+  // Filmic response keeps sunlit ivory walls from clipping and unifies the
+  // photographic sky with the procedural materials.
+  renderer.toneMapping=T.ACESFilmicToneMapping
+  renderer.toneMappingExposure=1.04
+  // Count both the scene pass and the FXAA quad in the performance readout.
+  renderer.info.autoReset=false
   // The campus is static. Rebuild the daylight shadow map only on layer / cut changes.
-  renderer.shadowMap.enabled=!commit
-  renderer.shadowMap.type=T.PCFShadowMap
+  renderer.shadowMap.enabled=!commit&&quality!=='low'
+  renderer.shadowMap.type=T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=true
   const present=commit?undefined:walkRender(renderer)
+  // Image-based ambient light from a small synthetic sky dome. This gives the
+  // glazed facades, metals and water a believable sky reflection; touch/stable
+  // rendering skips the extra startup cost.
+  let envDay:T.Texture|undefined,envNight:T.Texture|undefined
+  const statsBox=document.createElement('div')
+  statsBox.id='stats'
+  statsBox.hidden=!statsOn
+  document.querySelector('main')?.append(statsBox)
   const scene=new T.Scene()
   scene.background=new T.Color('#e5f1e9')
   scene.fog=new T.Fog('#e5f1e9',1050,1820)
+  if(!commit){
+    const dome=(dark:boolean)=>{
+      const s=new T.Scene()
+      const mat=new T.ShaderMaterial({
+        side:T.BackSide,
+        vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:`varying vec3 d;
+          void main(){
+            vec3 v=normalize(d);
+            float h=clamp(v.y,0.,1.);
+            vec3 sky=mix(${dark?'vec3(.055,.07,.12)':'vec3(.74,.84,.90)'},${dark?'vec3(.012,.02,.05)':'vec3(.24,.42,.70)'},pow(h,.55));
+            float sun=pow(max(dot(v,normalize(vec3(-.38,.62,.68))),0.),240.);
+            float halo=pow(max(dot(v,normalize(vec3(-.38,.62,.68))),0.),8.);
+            sky+=${dark?'vec3(.25,.3,.45)':'vec3(6.,5.4,4.2)'}*sun+${dark?'vec3(.02,.03,.05)':'vec3(.35,.32,.24)'}*halo;
+            sky=mix(sky,${dark?'vec3(.02,.025,.035)':'vec3(.32,.36,.28)'},smoothstep(0.,-.32,v.y));
+            gl_FragColor=vec4(sky,1.);
+          }`
+      })
+      s.add(new T.Mesh(new T.SphereGeometry(10,32,16),mat))
+      return s
+    }
+    const pmrem=new T.PMREMGenerator(renderer)
+    envDay=pmrem.fromScene(dome(false),.04).texture
+    envNight=pmrem.fromScene(dome(true),.04).texture
+    scene.environment=envDay
+    scene.environmentIntensity=.42
+    // Swap the daytime sky dome for the school's own 2K plateau panorama once
+    // it decodes, so glazing and water reflect the photographed cloudscape.
+    new T.TextureLoader().load(panoramaURL,tex=>{
+      tex.mapping=T.EquirectangularReflectionMapping
+      tex.colorSpace=T.SRGBColorSpace
+      const daylightEnv=pmrem.fromEquirectangular(tex).texture
+      envDay=daylightEnv
+      if(!night){scene.environment=daylightEnv;scene.environmentIntensity=.42}
+      refresh()
+      tex.dispose()
+      pmrem.dispose()
+    })
+  }
   const camera=new T.PerspectiveCamera(fov,1,.4,6000)
   const controls=new OrbitControls(camera,canvas)
   controls.minDistance=8;controls.maxDistance=4200
@@ -99,12 +159,12 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     walker.enter(start,office.center)
     refresh()
   }
-  function enter(p:Part,room=false,index=2,senior=false){
+  function enter(p:Part,room=false,index=2,senior=false,floorIndex=0,roomIndex?:number){
     const m=models.building(p)
     if(!m)return
     inspect()
     if(!walking)startWalking()
-    const {start,target}=arrival(m,room,index,senior)
+    const {start,target}=arrival(m,room,index,senior,floorIndex,roomIndex)
     walker.enter(start,target)
     refresh()
   }
@@ -182,6 +242,9 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
   function setNight(on:boolean){
     night=on
     windowGlow(on)
+    registerNight(scene)
+    nightMaterials(on)
+    if(envDay&&envNight){scene.environment=on?envNight:envDay;scene.environmentIntensity=on?.3:.42}
     projection()
   }
   function projection(){
@@ -391,7 +454,11 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
       if(v.z>1||v.z< -1||Math.abs(v.x)>1||Math.abs(v.y)>1)continue
       const small=w<820
       const x=(v.x+1)*w/2-(part.kind==='westGate'?(small?13:9):0),y=(1-v.y)*h/2
-      const half=part.kind==='wing'?(small?10:16):part.kind.endsWith('Gate')?(small?15:22):small?20:30
+      const base=part.kind==='wing'?(small?10:16):part.kind.endsWith('Gate')?(small?15:22):small?20:30
+      // Measure the real pill width once it is laid out; hidden pills fall back
+      // to a character estimate so overlapping rows still resolve consistently.
+      const measured=el.offsetWidth?el.offsetWidth/2:(el.textContent?.length||5)*(small?3.9:4.1)
+      const half=Math.max(base,Math.min(small?64:96,measured))
       if(occupied.some(q=>Math.abs(q.x-x)<half+q.half&&Math.abs(q.y-y)<(small?17:29)))continue
       occupied.push({x,y,half})
       visible.add(el)
@@ -418,11 +485,21 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     refresh()
   })
   let last=performance.now(),blockedUntil=0,lastPaint=-Infinity
+  // A slow walking frame for a couple of seconds lowers the fill budget before
+  // the user notices stutter. The drop is monotonic within a session.
+  const perf={renders:0,ms:0,window:last,lastRender:0,slow:0,cooldown:0}
+  function setRatio(next:number){
+    ratio=Math.max(1,Math.min(fullRatio,next))
+    renderer.setPixelRatio(ratio)
+    renderer.setSize(w,h,false)
+    refresh()
+  }
   function frame(time:number){
     requestAnimationFrame(frame)
     if(lost||document.hidden)return
+    const delta=time-last
     if(walking){
-      if(walker.update((time-last)/1000))refresh()
+      if(walker.update(delta/1000))refresh()
       if(walker.blocked)blockedUntil=time+180
       document.body.classList.toggle('blocked',time<blockedUntil)
     }else if(anim){
@@ -439,6 +516,9 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     if(!dirty||(commit&&time-lastPaint<15))return
     lastPaint=time
     dirty=false
+    // Lazy furniture and highlights may introduce new unlit materials while
+    // night is already on; fold them into the night tint before drawing.
+    if(night){registerNight(scene);nightMaterials(true)}
     // Keep the depth range tight enough to separate thin cartographic layers.
     camera.near = walking ? .14 : Math.max(.5,camera.position.y*.18)
     camera.updateProjectionMatrix()
@@ -451,11 +531,34 @@ export function createView(select:(f:Feature,part?:Part)=>void,modeChanged:(walk
     updateSky(camera,walking,night)
     models.update(camera,walking)
     paintClock()
+    renderer.info.reset()
+    const began=performance.now()
     if(walking&&present)present(scene,camera)
     else renderer.render(scene,camera)
+    const cost=performance.now()-began
     if(commit&&(renderer.getContext().isContextLost()||!commit(source))){
       refresh()
       return
+    }
+    // Sample frame pacing only while the walker keeps redrawing the scene.
+    // A hidden tab or an idle held frame never counts as a slow frame.
+    if(!commit&&walking&&perf.lastRender&&time-perf.lastRender<140){
+      if(time-perf.lastRender>27)perf.slow++
+      else perf.slow=Math.max(0,perf.slow-1)
+      if(perf.slow>42&&ratio>1&&time-perf.cooldown>2500){
+        setRatio(ratio*.82)
+        perf.slow=0;perf.cooldown=time
+      }
+    }
+    perf.lastRender=time
+    perf.renders++;perf.ms+=cost
+    if(time-perf.window>=500){
+      const fps=perf.renders*1000/(time-perf.window)
+      const ms=perf.renders?perf.ms/perf.renders:0
+      const info=renderer.info
+      Object.assign(window,{__lcStats:{fps:Math.round(fps*10)/10,ms:Math.round(ms*100)/100,calls:info.render.calls,triangles:info.render.triangles,lines:info.render.lines,geometries:info.memory.geometries,textures:info.memory.textures,ratio:Math.round(ratio*100)/100,quality:quality||'auto',walking}})
+      if(statsOn)statsBox.textContent='FPS '+fps.toFixed(0)+' · 绘制 '+ms.toFixed(1)+' ms · 批次 '+info.render.calls+' · 三角 '+(info.render.triangles/1000).toFixed(0)+'k · 纹理 '+info.memory.textures+' · DPR '+ratio.toFixed(2)+(walking?' · 漫游':'')
+      perf.renders=0;perf.ms=0;perf.window=time
     }
     $('startup')?.remove()
     drawHUD()
