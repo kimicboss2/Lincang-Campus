@@ -57,11 +57,35 @@ def letters(g,text,x,y,z,size,pitch,face,depth,side):
                 else:
                     g.quad(a,b,c,d,rgb(face))
 
-def finish_material(name,metal,rough,glow=False):
+def finish_material(name,metal,rough,glow=False,colour=None):
     e=u.MaterialEditingLibrary
     m=u.AssetToolsHelpers.get_asset_tools().create_asset(name,"/Game/CampusMaterials",u.Material,u.MaterialFactoryNew())
     m.set_editor_property("two_sided",True)
-    v=e.create_material_expression(m,u.MaterialExpressionVertexColor,-440,0)
+    if colour is None:
+        v=e.create_material_expression(m,u.MaterialExpressionVertexColor,-440,0)
+    else:
+        v=e.create_material_expression(m,u.MaterialExpressionConstant3Vector,-440,0)
+        v.set_editor_property("constant",u.LinearColor(*colour,1))
+        if name in ("M_SG_Granite","M_SG_Plinth","M_SG_Soil"):
+            pos=e.create_material_expression(m,u.MaterialExpressionWorldPosition,-930,-230)
+            detail=e.create_material_expression(m,u.MaterialExpressionCustom,-200,-220)
+            pins=[]
+            for pin_name in ("P","Tint"):
+                pin=u.CustomInput()
+                pin.set_editor_property("input_name",pin_name)
+                pins.append(pin)
+            detail.set_editor_property("inputs",pins)
+            detail.set_editor_property("output_type",u.CustomMaterialOutputType.CMOT_FLOAT3)
+            detail.set_editor_property("code","""
+float3 p=floor(P.xyz*2.0);
+float grain=frac(52.982*frac(dot(p,float3(.06711,.005837,.01313))))-.5;
+float fade=saturate(1.-length(fwidth(P.xyz)));
+float shade=frac(dot(floor(P.yz/float2(100,88)),float2(.451,.379)))-.5;
+return Tint.rgb*(1.+.35*grain*fade+.06*shade);
+""")
+            assert e.connect_material_expressions(pos,"",detail,"P")
+            assert e.connect_material_expressions(v,"",detail,"Tint")
+            v=detail
     assert e.connect_material_property(v,"",u.MaterialProperty.MP_BASE_COLOR)
     for i,(prop,value) in enumerate([(u.MaterialProperty.MP_ROUGHNESS,rough),(u.MaterialProperty.MP_METALLIC,metal)]):
         n=e.create_material_expression(m,u.MaterialExpressionConstant,-300,180+i*110)
@@ -76,30 +100,48 @@ def finish_material(name,metal,rough,glow=False):
     u.EditorAssetLibrary.save_loaded_asset(m)
     return m
 
-def name_wall(g,gold,led):
-    b=g.box
-    b(0,0,30,206,1664,55,"48474b")
-    b(0,0,65,201,1660,16,"ccc7be")
-    b(0,0,201,161,1620,265,"777578")
-    for direction in (-1,1):
-        for col in range(16):
-            for row in range(2):
-                b(direction*83,(col-7.5)*100,116+row*87,6,99.45,86.6,
-                  "827c76" if direction<0 else "adafb1")
-    b(0,0,294,172,1626,96,"272932")
-    b(-88,0,294,7,1610,88,"100f17")
-    for col in range(16):
-        b(88,(col-7.5)*100,291,5,99.4,87,"adafb1")
-    b(0,0,345,183,1642,8,"d3cfc6")
-    b(0,0,338,179,1634,5,"4a4947")
-    letters(gold,"临沧市第一中学",-95,0,164,147,212,"f3c067",10,"83521f")
-    letters(led,"爱国  敬业  诚信  友善",-94,0,292,76,103,"ff2416",3,"af150e")
-    for sign in (-1,1):
-        b(0,sign*810,168,185,25,206,"dfdfdd")
-        b(0,sign*830,57,208,35,101,"a6a7a7")
-    b(-168,0,18,134,1675,32,"817971")
-    b(-168,0,36,143,1685,8,"c4c1ba")
-    b(-168,0,42,124,1665,6,"49332a")
+# FBX slots use the names authored in assets/Architecture/SouthGate/model.py.
+# Values are linear colour, metallic and roughness. Keep the LED independently replaceable.
+FINISHES={
+    "Granite":((.38,.351,.303),0,.49),
+    "Plinth":((.113,.099,.092),0,.45),
+    "Joints":((.079,.074,.068),0,.8),
+    "Brass":((.91,.53,.135),.78,.3),
+    "Frame":((.022,.024,.031),.46,.38),
+    "Panel":((.009,.006,.009),0,.60),
+    "LED":((1,.039,.004),0,.50),
+    "Soil":((.056,.026,.014),0,.94),
+}
+
+def name_wall(gardens):
+    mats={}
+    for part in ("NameWall","SchoolName","LEDFrame","LEDMessage","Planter"):
+        path=Path(__file__).with_name("SM_SG_"+part+".fbx")
+        task=u.AssetImportTask()
+        task.set_editor_property("filename",str(path))
+        task.set_editor_property("automated",True)
+        task.set_editor_property("save",True)
+        task.set_editor_property("destination_path","/Game/SouthGate/"+part)
+        u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+        mesh,=[o for o in task.get_objects() if isinstance(o,u.StaticMesh)]
+        bounds=mesh.get_bounding_box()
+        if part=="NameWall":
+            assert abs(bounds.max.y-bounds.min.y-1668)<1 and abs(bounds.max.z-349)<1
+        if part in ("SchoolName","LEDMessage","Planter"):
+            assert bounds.max.x<-85
+        # Use the common origin. The invisible wall proxy supplies collision.
+        comp=gardens.put(mesh,(0,0,0))
+        comp.get_owner().set_actor_label(path.stem)
+        slots=comp.get_material_slot_names()
+        u.log("SG_IMPORTED "+path.stem+" "+str([str(s) for s in slots]))
+        for index,slot in enumerate(slots):
+            key=str(slot).removeprefix("MI_SG_")
+            if key not in mats:
+                colour,metal,rough=FINISHES[key]
+                mats[key]=finish_material("M_SG_"+key,metal,rough,key=="LED",colour)
+            comp.set_material(index,mats[key])
+    assert set(mats)==set(FINISHES),list(mats)
+    u.log("SG_WALL_READY")
 
 def foliage():
     g=Geometry()
@@ -236,12 +278,12 @@ def street(g):
         b(-3480,sign*800,29,178,176,3,"514434")
 
 def build(gardens):
-    stone,metal,glass,gold,led=[Geometry() for _ in range(5)]
-    name_wall(stone,gold,led)
+    stone,metal,glass=[Geometry() for _ in range(3)]
+    name_wall(gardens)
     street(stone)
     foliage_mesh=foliage()
     for j in range(6):
-        gardens.put(foliage_mesh,(-168,(j-2.5)*277,43),1,j%2*180)
+        gardens.put(foliage_mesh,(-172,(j-2.5)*277,39.2),1,j%2*180)
     for sign in (-1,1):
         towers(stone,glass,metal,sign)
         railings(metal,sign)
@@ -267,8 +309,6 @@ def build(gardens):
     for name,g,mat in [
         ("SouthStone",stone,gardens.mat),
         ("SouthRail",metal,finish_material("M_Steel",.48,.32)),
-        ("SouthGlazing",glass,gardens.glass),
-        ("SouthName",gold,finish_material("M_Brass",.39,.29)),
-        ("SouthDisplay",led,finish_material("M_Display",0,.5,True))]:
+        ("SouthGlazing",glass,gardens.glass)]:
         comp=gardens.put(g.save(name),(0,0,0))
         comp.set_material(0,mat)

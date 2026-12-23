@@ -150,6 +150,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).parent))
 from gardens import Gardens
 import southgate
+import campus
 gardens=Gardens(spawn)
 for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     args = re.fullmatch(r"(Place|StartAt)\((.+)\);",line)
@@ -158,6 +159,8 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
         spawn(u.PlayerStart, u.Vector(*map(int,fields),105))
         continue
     kind,x,y,z,d,w,h,color,solid = fields
+    if color=="0x72936e":
+        x,y,d,w=15000,-6500,40400,57500
     if gardens.add(color,*map(int,(x,y,z,d,w,h))):
         continue
     a = spawn(u.StaticMeshActor,u.Vector(float(x),float(y),float(z)))
@@ -171,6 +174,7 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     a.set_actor_enable_collision(solid=="true")
 gardens.finish()
 southgate.build(gardens)
+campus.build(gardens,spawn,meshes["Cube"],material)
 sun = spawn(u.DirectionalLight,u.Vector(0,0,5000),u.Rotator(roll=0,pitch=-38,yaw=73))
 sun.light_component.set_mobility(u.ComponentMobility.MOVABLE)
 sun.light_component.set_editor_property("atmosphere_sun_light",True)
@@ -179,5 +183,18 @@ spawn(u.VolumetricCloud,u.Vector())
 sky=spawn(u.SkyLight,u.Vector(0,0,350))
 sky.light_component.set_mobility(u.ComponentMobility.MOVABLE)
 sky.light_component.set_editor_property("real_time_capture",True)
+if Path(__file__).with_name("overview.txt").exists():
+    base_plane = spawn(u.StaticMeshActor,u.Vector(15000,-6800,-400))
+    base_plane.static_mesh_component.set_static_mesh(meshes["Cube"])
+    base_plane.static_mesh_component.set_material(0,material("0x293948"))
+    base_plane.set_actor_scale3d(u.Vector(1300,1500,1))
+    base_plane.set_actor_enable_collision(False)
+    camera = spawn(u.CameraActor,u.Vector(-680,-6800,37600),u.Rotator(pitch=-68))
+    camera.camera_component.set_editor_property("post_process_blend_weight",1.0)
+    settings=u.PostProcessSettings()
+    settings.set_editor_property("override_auto_exposure_bias",True)
+    settings.set_editor_property("auto_exposure_bias",-0.45)
+    camera.camera_component.set_editor_property("post_process_settings",settings)
+    camera.set_editor_property("auto_activate_for_player",u.AutoReceiveInput.PLAYER0)
 assert level.save_current_level()
 u.log("LINCANG_PREVIEW_READY")

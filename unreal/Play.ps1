@@ -1,4 +1,4 @@
-param([string]$EngineRoot, [switch]$CheckOnly, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly)
+param([string]$EngineRoot, [switch]$CheckOnly, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview)
 $ErrorActionPreference = 'Stop'
 if (!$EngineRoot) {
     $key = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.9' -ErrorAction SilentlyContinue
@@ -44,8 +44,19 @@ if ($Native -or $BuildGame) {
 } else {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
-    $sources = @('tools\preview.py','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
-    $hash = (($sources | Get-FileHash).Hash | ForEach-Object { $_.Substring(0,8) }) -join ''
+    $sources = @('tools\preview.py','tools\campus.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $meshDir = Join-Path $PSScriptRoot '..\assets\Architecture\SouthGate\FBX'
+    foreach ($part in 'NameWall','SchoolName','Planter','LEDFrame','LEDMessage') {
+        $mesh = Join-Path $meshDir "SM_SG_$part.fbx"
+        if (!(Test-Path -LiteralPath $mesh) -or (Get-Item -LiteralPath $mesh).Length -lt 1024) {
+            throw "Missing FBX data. Run git lfs pull. Asset: $mesh"
+        }
+        $sources += $mesh
+    }
+    $fingerprint = (($sources | Get-FileHash).Hash -join '')
+    if ($Overview) { $fingerprint += 'overview' }
+    $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
+        [Text.Encoding]::ASCII.GetBytes($fingerprint))).Substring(0,24)
     $dir = Join-Path $env:LOCALAPPDATA "LincangPreview59-$hash"
     $project = Join-Path $dir 'LincangPreview.uproject'
     $ready = Join-Path $dir 'ready.txt'
@@ -65,6 +76,7 @@ if ($Native -or $BuildGame) {
         Copy-Item -LiteralPath $sources -Destination $dir
         & "$dir\Lettering.ps1" -OutputFile "$dir\southletters.json"
         $cmd = Join-Path $EngineRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+        if ($Overview) { Set-Content (Join-Path $dir 'overview.txt') 'fixed' }
         & $cmd $project -run=pythonscript "-script=$dir\preview.py" -AllowCommandletRendering -DisablePlugins=ModelContextProtocol -unattended -nosplash -nop4
         $log = Join-Path $dir 'Saved\Logs\LincangPreview.log'
         if ($LASTEXITCODE -ne 0 -or !(Select-String -Path $log -SimpleMatch 'LINCANG_PREVIEW_READY' -Quiet)) {
@@ -81,4 +93,5 @@ if ($Native -or $BuildGame) {
     if ($PrepareOnly) { return }
     $map = '/Game/Campus'
 }
-Start-Process -FilePath $editor -ArgumentList ('"{0}" {1} -game -windowed -ResX=1600 -ResY=900 -nosplash -nop4 -DisablePlugins=ModelContextProtocol -ExecCmds="t.MaxFPS 60"' -f $project,$map)
+$commands = if ($Overview) { 't.MaxFPS 45' } else { 't.MaxFPS 60' }
+Start-Process -FilePath $editor -ArgumentList ('"{0}" {1} -game -windowed -ResX=1600 -ResY=900 -nosplash -nop4 -DisablePlugins=ModelContextProtocol -ExecCmds="{2}"' -f $project,$map,$commands)
