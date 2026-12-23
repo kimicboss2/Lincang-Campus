@@ -1,5 +1,5 @@
 param([string]$EngineRoot, [switch]$CheckOnly, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview,
-      [ValidateSet('Gate','Flag','Statue')][string]$StartPoint='Gate')
+      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome')][string]$StartPoint='Gate')
 $ErrorActionPreference = 'Stop'
 if (!$EngineRoot) {
     $key = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.9' -ErrorAction SilentlyContinue
@@ -45,7 +45,7 @@ if ($Native -or $BuildGame) {
 } else {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
-    $sources = @('tools\preview.py','tools\campus.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('tools\preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $meshDir = Join-Path $PSScriptRoot '..\assets\Architecture\SouthGate\FBX'
     foreach ($part in 'NameWall','SchoolName','Planter','LEDFrame','LEDMessage','Sage') {
         $mesh = Join-Path $meshDir "SM_SG_$part.fbx"
@@ -94,9 +94,12 @@ if ($Native -or $BuildGame) {
     if ($PrepareOnly) { return }
     $map = '/Game/Campus'
 }
-$commands = if ($Overview) { 't.MaxFPS 45' } else { 't.MaxFPS 60' }
+$commands = if ($Overview) { 't.MaxFPS 45' } else { 't.MaxFPS 60,r.MotionBlurQuality 0' }
 if (!$Overview -and !$Native) {
     if ($StartPoint -eq 'Flag') { $commands += ',BugItGo 13850 165 110 0 0 0' }
+    if ($StartPoint -eq 'Dome') { $commands += ',BugItGo 5258 5304 138 22 31 0' }
+    if ($StartPoint -eq 'Rear') { $commands += ',BugItGo 4958 4445 138 0 90 0' }
+    if ($StartPoint -eq 'Classroom') { $commands += ',BugItGo 4958 5380 138 0 -90 0' }
     if ($StartPoint -eq 'Statue') { $commands += ',BugItGo 1620 117 110 0 0 0' }
 }
 Start-Process -FilePath $editor -ArgumentList ('"{0}" {1} -game -windowed -ResX=1600 -ResY=900 -nosplash -nop4 -DisablePlugins=ModelContextProtocol -ExecCmds="{2}"' -f $project,$map,$commands)

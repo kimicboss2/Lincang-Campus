@@ -56,39 +56,95 @@ for s in (-1,1):
     loft([(x,y*s,z,a,b,.065) for x,y,z,a,b in [(-22,35,206,5,4),(-30,34,218,12,10),(-41,29,248,15,14),(-48,23,271,16,16),(-51,20,281,12,12),(-50,21,286,5,6)]],48,9)
     for i in range(3):
         stroke([(-49-i,s*(29-i*2),282,1),(-64,s*(23-i*2),275-i*2,2.1),(-60,s*(25-i*2),252-i*4,2.3),(-44,s*32,226-i*3,1.8),(-25,s*36,211-i*2,.5)])
-    oval(-55,s*12,278,9,11,7)
-# Interlocked hands, separate digits
-for i in range(4):
-    stroke([(-58,14,283-i*2.5,2),(-65,6,284-i*2.6,1.75),(-66,-3,283-i*2.6,1.55),(-63,-9,281-i*2.5,1.1)])
-stroke([(-59,-13,277,3),(-65,-8,284,2.7),(-64,1,286,2),(-61,5,284,1.3)])
-# Head inclined towards the entrance
-head=len(V)
-loft([(-5,0,296,12,14),(-9,0,307,14,14),(-16,0,310,14,13),(-16,0,315,16,15),(-14,0,320,18,17),(-14,0,323,18,17),(-13,0,326,19,18),(-12,0,329,20,18),(-12,0,331,20,18),(-11,0,333,20,18),(-10,0,336,20,18),(-10,0,341,22,18),(-9,0,350,20,18),(-7,0,357,15,14),(-5,0,361,5,6)],72)
-for i in range(head,len(V)):
-    x,y,z=V[i]
-    if x>-.14: continue
-    def relief(a,b,w,h):
-        return exp(-((abs(y)*100-a)/w)**2-((z*100-b)/h)**2)
-    V[i]=(x-.033*relief(10,326,6,5)-.017*relief(6,320,6,4)
-          +.012*relief(7,332,5,2)-.018*relief(7,336,6,3),y,z)
-loft([(-32,0,321,2,3),(-34,0,323,4.6,4.1),(-35,0,326,4.4,3.8),(-32,0,332,3,2.2),(-30,0,339,1.9,2.6)],24)
+hand_v,hand_f=len(V),len(F)
 for s in (-1,1):
-    oval(-9,s*17.5,326,4.4,3.1,8.4)
-    oval(-32,s*3,324,3.7,2.4,2.2)
-    oval(-29,s*7.4,332,2.4,4.7,1.6)
-    for j in [-1,1]:
-        stroke([(-31.5,s*3,332,.5),(-32,s*6,332+j*.9,.76),(-30.7,s*9,332+j*.85,.71),(-27,s*13,333,.38)])
-    stroke([(-31,s*2,336,1.35),(-32,s*6,337,1.6),(-29,s*11,337.8,1.3),(-24,s*15,336,.35)])
+    # Wrists taper into cuffs. Left hand wraps diagonally around the right fist.
+    stroke([(-50,s*21,275,6.4),(-55,s*14,277,5.7),(-57,s*9,278,6.3)])
+oval(-56,-3,278,6.5,8.3,6.6)
+loft([(-59,9,271,2,3),(-60,8,273,4,6),(-61,7,278,5,8),
+      (-60,8,283,4.5,7),(-58,10,285,2,4)])
+for j,(base,end,r) in enumerate([(284,-8,1.68),(281.4,-10,1.8),(278.5,-9,1.65),(275.8,-6,1.39)]):
+    y=3+j*.67
+    stroke([(-57,16,base-4,r*1.65),(-61,11,base-2,r*1.76),(-64,7,base-.9,r*1.48),
+            (-65,y,base,r*1.28),(-65.6,y-1,base,r*1.36),
+            (-65.4,(y+end)*.5,base-.7,r),(-65,(y+end)*.5-1,base-1,r*1.09),
+            (-64,end+2,base-1.6-j*.36,r*.92),(-62.6,end,base-2.6-j*.45,r*.85),
+            (-60.9,end-.4,base-3.7-j*.45,.71)],12)
+stroke([(-57,-13,278,4.6),(-60,-9,282,3.5),(-62,-6,286,2.7),
+        (-61,-3,286.8,2.26),(-59,1,286,1.99),(-57,3,284,1.23)],12)
+stroke([(-56,13,280,4),(-55,7,284,3),(-55,1,285,2.3),(-54,-4,282,1.5)])
+# Fuse intersecting fingers, palm and wrist, leaving the gaps at the fingertips.
+hand=bpy.data.meshes.new('Hands')
+hand.from_pydata(V[hand_v:],[],[tuple(j-hand_v for j in f) for f in F[hand_f:]])
+del V[hand_v:],F[hand_f:]
+bm=bmesh.new()
+bm.from_mesh(hand)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+bm.to_mesh(hand)
+bm.free()
+o=bpy.data.objects.new('Hands',hand)
+bpy.context.collection.objects.link(o)
+bpy.context.view_layer.objects.active=o
+o.select_set(True)
+hand.remesh_voxel_size=.0034
+bpy.ops.object.voxel_remesh()
+smooth=o.modifiers.new('Palm transitions','SMOOTH')
+smooth.factor=.89
+smooth.iterations=7
+bpy.ops.object.modifier_apply(modifier=smooth.name)
+V.extend(tuple(v.co) for v in o.data.vertices)
+F.extend(tuple(i+hand_v for i in f.vertices) for f in o.data.polygons)
+bpy.data.objects.remove(o,do_unlink=True)
+# One continuous carved surface. Sample more densely across the eyes and nose.
+profile=[(296,-5,12,14),(307,-9,14,14),(313,-15,16,14),(320,-14,18,17),
+         (327,-12,19,18),(337,-11,20,18.5),(348,-9,20,18),(356,-7,16,15),(361,-5,5,6)]
+rows=[]
+angles=[pi-1.32+2.64*i/134 for i in range(135)]+[pi+1.32+(2*pi-2.64)*i/36 for i in range(1,36)]
+for z in [296,302,306,309,311,313]+[314+j*.32 for j in range(107)]+[350,353,356,359,361]:
+    p,q=next((p,q) for p,q in zip(profile,profile[1:]) if p[0]<=z<=q[0])
+    cx,a,b=[l+(h-l)*(z-p[0])/(q[0]-p[0]) for l,h in zip(p[1:],q[1:])]
+    row=[]
+    for t in angles:
+        x=cx+a*cos(t)
+        y=b*sin(t)
+        u=abs(y)
+        def G(m,h,w,d):
+            return exp(-((u-m)/w)**2-((z-h)/d)**2)
+        if cos(t)<0:
+            # Malar planes, nasolabial furrow, temporal hollow and mouth.
+            f=3.35*G(10,326,5.7,4.5)+2.1*G(4,320,6,4)-1.2*G(14,334,3,5)
+            f-=.94*G(5+(324-z)*.68,320,.73,4.4)
+            f+=1.45*G(2,318.7,4.8,1)+1.3*G(1,316.7,5.1,1)
+            f-=.88*G(1,317.86-.022*u*u,6,.42)
+            # Glabella, dorsum, alae and paired recessed nostrils.
+            f+=3.4*G(0,330,2.55,7.8)+4.55*G(0,325.2,2.8,2.36)
+            f+=2.6*G(3.26,324.4,1.67,1.43)-1.9*G(2.48,323.54,1.01,.57)
+            f+=1.1*G(0,323.3,1,1.1)-.56*G(0,321,.65,1.24)
+            # Downcast eyelids and shallow age lines in the same stone.
+            e=332.05+.08*(u-7)-.038*(u-7)**2+.09*sin(y*.4)
+            f-=1.9*G(7.4,332,5.1,3)
+            f+=2.18*G(7.3,336.3+.17*u-.027*(u-7)**2,6,1.89)
+            f+=1.75*G(7.2,e,4.4,1.65)+.58*G(7,e+.5,4,.53)-1.32*G(7,e-.14,4.3,.32)
+            f-=.62*G(7.2,e+1.47,4.2,.42)+.52*G(7,e-1.94,4,.48)
+            f-=.48*G(1.3,338,.5,2.35)
+            for j in range(3):
+                f-=.27*G(3,340.6+j*1.8+.22*cos(y*.62),8,.37)
+            x-=f*min(1,-cos(t)*1.9)
+        row.append((x,y,z))
+    rows.append(row)
+skin(rows)
+for s in (-1,1):
+    oval(-10,s*17.5,326,3.8,2.4,7.7)
+    stroke([(-13,s*18,331,.9),(-12,s*20,334,1.25),(-7,s*20.8,333,1.2),
+            (-6,s*20.2,329,1),(-8,s*20.3,322,.85),(-11,s*19,319,.64)])
+    stroke([(-12,s*19,322,.5),(-10,s*20,326,1),(-10,s*20,330,.5)])
     for j in range(4):
-        stroke([(-34,0,322-j*.75,.9),(-36,s*5,321-j*.7,1.1),(-35,s*10,318-j,1.2),(-33,s*14,312-j*2,.4)])
+        stroke([(-34,0,322-j*.74,.9),(-36,s*5,321-j*.78,1.1),(-35,s*10,318-j,1.2),(-33,s*14,312-j*2,.4)])
     for j in range(5):
         stroke([(-18+j*2,s*15,345,1.4),(-20+j*1.4,s*17,334,1.6),(-19+j,s*16.5,323,1.4),(-29,s*13,311-j,.7)])
-for j in range(3):
-    stroke([(-24,-12,341+j*2,.2),(-32,0,341+j*2,.54),(-24,12,341+j*2,.2)])
-oval(-32,0,317,3,6,1.4)
 loft([(-43,1,287,1,1,0),(-40,0,294,5,8,.08),(-33,0,306,8,14,.08),(-26,0,314,10,16,.05),(-24,0,318,9,14,0)],56,12)
 for j in range(-8,9):
-    stroke([(-31+.07*j*j,j*1.72,317,1.4),(-38+.09*j*j,j*1.62,310,1.48),(-42+.066*j*j,j*1.28,303,1.26),(-46+.038*j*j,j*.91,296+abs(j)*.6,1),(-44,j*.6,286+abs(j)*1.44,.16)])
+    stroke([(-31+.07*j*j,j*1.72,317,1.4),(-38+.09*j*j,j*1.62+.42*sin(j),310,1.48),(-42+.066*j*j,j*1.28+.68*sin(j),303,1.26),(-46+.038*j*j,j*.91,296+abs(j)*.6,1),(-44,j*.6,286+abs(j)*1.44+1.36*sin(4*j),.16)])
 loft([(-6,0,343,21,19),(-6,0,349,23,20),(-5,0,355,21,19),(-3,0,362,15,14),(-2,0,364,9,10)],48)
 for z,a,b in [(348,23,20),(351,23,20),(364,10,10)]:
     loft([(-6,0,z-1,a,b),(-6,0,z,a+1,b+1),(-6,0,z+1,a,b)],48)

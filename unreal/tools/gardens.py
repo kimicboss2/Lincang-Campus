@@ -216,6 +216,7 @@ def facade(width,h):
         b(-110,0,z+342,210,width,28,"dddcd4")
         b(-200,0,z+310,32,width,46,"d7d6d1")
         for i in range(10):
+            if width==6533 and level==0 and i in (1,2): continue
             y=(i-4.5)*span
             for k in range(6):
                 cy=y+(k-2.5)*(span-57)/6

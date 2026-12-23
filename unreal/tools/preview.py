@@ -151,6 +151,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 from gardens import Gardens
 import southgate
 import campus
+import classroom
 gardens=Gardens(spawn)
 for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     args = re.fullmatch(r"(Place|StartAt)\((.+)\);",line)
@@ -162,6 +163,9 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     if color=="0x72936e":
         x,y,d,w=15000,-6500,40400,57500
     if gardens.add(color,*map(int,(x,y,z,d,w,h))):
+        continue
+    if color=="0xd6d4c8" and int(y)==6791:
+        classroom.build(gardens,spawn,meshes["Cube"],material)
         continue
     a = spawn(u.StaticMeshActor,u.Vector(float(x),float(y),float(z)))
     comp = a.static_mesh_component
