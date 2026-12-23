@@ -1,3 +1,4 @@
+import {plazaFront} from './plazaFront'
 import {amenities} from './amenities'
 import {swans,pavilion} from './lakeside'
 import {terrace,terraceHeight} from './terrace'
@@ -201,11 +202,13 @@ export function scenario(scene:T.Scene,pick:T.Object3D[]){
       case 'technology':{
         portico(p,g,register)
         technology(p,bridge,g)
+        plazaFront(p,g)
         g.traverse(o=>{if(o instanceof T.Mesh&&!o.userData.part)register(o)})
         break
       }
       case 'administration':{
         portico(p,g,register)
+        plazaFront(p,g)
         westGlass(g,register,w,d,3.6,18)
         const edge=-w/2
         for(let i=1;i<5;i++){

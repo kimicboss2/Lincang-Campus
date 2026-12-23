@@ -81,3 +81,11 @@ npm run dev
 ## 来源与许可
 
 地图线面及参考图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 使用。再分发时请保留署名和许可说明，并遵守衍生数据库的共享要求。照片、校徽等资料的授权条件另见[调研资料](campus-sources.md)及各来源页面。
+
+## 升旗广场浏览
+
+用浏览器打开生成的 campus-offline.html，在「漫游地点」选择「升旗广场 · 红柱与连廊」。地址末尾加 `?walk=axis` 也可直达。键盘 H 切换观景模式，Esc 退出。触屏保留虚拟摇杆。
+
+[白天](preview/plaza-axis.jpg) · [中心广场](preview/plaza-canopy.jpg) · [夜景](preview/plaza-canopy-night.jpg)
+
+广场的植被、石材、花坛和玻璃反光均为程序生成的示意效果。入口和室内碰撞沿用原型。画面验证使用 Windows Edge，移动设备性能待实测。
