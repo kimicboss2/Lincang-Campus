@@ -9,21 +9,27 @@ const canvas={getContext:()=>({fillRect(){},fillText(){},beginPath(){},moveTo(){
 globalThis.document={createElement:()=>canvas}
 const plan=JSON.parse(readFileSync('campus-layout.inferred.json'))
 const models=explore()
+const dormBundle=await build({stdin:{contents:"export {roomCount,roomSpec} from './src/dorm'",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'})
+const {roomCount,roomSpec}=await import('data:text/javascript;base64,'+Buffer.from(dormBundle.outputFiles[0].contents).toString('base64'))
 let count=0
 for(const source of plan.features){
   const [a,b,w,d]=source.rect_px
-  const p={...source,cos:1,sin:0,x:(a+w/2)*plan.scale,z:(b+d/2)*plan.scale,size_m:source.kind==="dorm"?[Math.max(w,d)*plan.scale,Math.min(w,d)*plan.scale]:[w*plan.scale,d*plan.scale]}
+  // The handoff (D10) asks for real-world walking tests on rotated dorms too:
+  // roof-29 is rotated +90 degrees and roof-03 -90 degrees in scenario.parts.
+  const yaw=source.kind==='dorm'&&source.id==='roof-29'?Math.PI/2:source.kind==='dorm'&&source.id==='roof-03'?-Math.PI/2:0
+  const p={...source,cos:Math.cos(yaw),sin:Math.sin(yaw),x:(a+w/2)*plan.scale,z:(b+d/2)*plan.scale,size_m:source.kind==="dorm"?[Math.max(w,d)*plan.scale,Math.min(w,d)*plan.scale]:[w*plan.scale,d*plan.scale]}
   const g=new T.Group()
   if(!models.build(p,g,()=>{}))continue
   count++
   const m=models.building(p)
   const L=m.w/2,D=m.d/2
   let x=m.entrance,z=D+3,y=0
+  const modelAt=(u,v,h)=>models.sample(p.x+p.cos*u-p.sin*v,p.z+p.sin*u+p.cos*v,h)
   function move(u,v){
     const n=Math.ceil(Math.hypot(u-x,v-z)/.16)
     for(let j=n;j>0;j--){
       x+=(u-x)/j;z+=(v-z)/j
-      const next=models.sample(x+p.x,z+p.z,y)
+      const next=modelAt(x,z,y)
       assert.notEqual(next,null,p.id+' blocked at '+[x,y,z].join())
       y=next
     }
@@ -64,7 +70,7 @@ for(const source of plan.features){
     const low=y
     move(a+offset,landing);move(x,-2.25)
     assert(Math.abs(y-low-(up?1:-1)*m.rise/2)<.01)
-    assert.equal(models.sample(p.x+a,p.z,y),null)
+    assert.equal(modelAt(a,0,y),null)
     move(a-offset,z);move(x,landing)
     assert(Math.abs(y-low-(up?1:-1)*m.rise)<.01)
   }
@@ -86,8 +92,21 @@ for(const source of plan.features){
     }
   }else if(p.kind==='dorm'){
     assert.equal(m.floors.length,5)
+    const cnt=roomCount(m.w)
+    const specs=Array.from({length:cnt},(_,j)=>roomSpec(m.w,m.d,j))
+    assert(specs.every(s=>s.faucets===3&&s.mirror===false),'three faucets and no mirror in every room')
+    assert(specs.every(s=>s.cabinetLayers===5),'five-layer cabinet between the bunks')
+    assert(specs.every(s=>s.pans===s.cubicles&&s.showers===s.cubicles),'each WC has a squat pan and a shower')
+    assert(specs.every(s=>s.cubicles===(s.compact?1:2)))
+    assert(specs.every((s,j)=>j===0||s.sgn!==specs[j-1].sgn),'adjacent rooms mirror the wet band (D02)')
+    if(cnt>4)assert.equal(specs[4].sgn,1,'505 is odd: WCs left, wash counter right')
+    if(p.id==='roof-32'){
+      assert(specs.every(s=>s.compact&&s.cubicles===1),'shallow roof-32 uses the marked compact variant')
+    }else{
+      assert(specs.every(s=>!s.compact&&s.cubicles===2),'standard rooms have two independent WCs (D03)')
+    }
     for(const f of m.floors){
-      assert.equal(f.doors.length,p.number?8:Math.floor((m.w-5)/5.25))
+      assert.equal(f.doors.length,cnt)
       f.detail(true)
       let mattresses=0
       const matrix=new T.Matrix4()
@@ -98,20 +117,44 @@ for(const source of plan.features){
           if(Math.abs(matrix.elements[0]-.966)<.001&&Math.abs(matrix.elements[10]-1.96)<.001)mattresses++
         }
       })
-      assert.equal(mattresses,8*f.doors.length)
-      for(const door of f.doors){
-        move(door.x,landing);move(x,-D+1.02)
-        move(door.x+1.28,z)
-        assert.equal(models.sample(p.x+door.x+(m.w-5)/(2*f.doors.length)-.5,p.z+z,y),null)
-        move(door.x-1.42,z)
-        assert.equal(models.sample(p.x+door.x-(m.w-5)/(2*f.doors.length)+.55,p.z+z,y),null)
-        assert.equal(models.sample(p.x+door.x,p.z-D+.2,y),null)
-        move(door.x,z);move(x,landing)
+      assert.equal(mattresses,8*cnt)
+      for(let j=0;j<cnt;j++){
+        const spec=specs[j],door=f.doors[j]
+        assert(Math.abs(door.x-spec.cx)<1e-9,'door centre matches room centre')
+        // Teleport to the corridor, then walk through the room door, the
+        // bedroom and its centre aisle into the wet band (D05/D08).
+        x=door.x;z=D-1.28;y=f.y
+        move(door.x,spec.zB1+.7)
+        move(door.x,spec.mid)
+        assert.equal(y,f.y)
+        // The closed balcony remains reachable through the centre screen opening.
+        if(!spec.compact){
+          move(door.x,spec.outerGlassZ+.45)
+          assert.equal(modelAt(door.x,spec.outerGlassZ+.1,y),null,'outer glazing must block')
+          move(door.x,spec.mid)
+        }
+        // Two independent WCs, each with its own passable door facing the
+        // wash counter, squat pan, shower and drain (D03).
+        for(let k=0;k<spec.cubicles;k++){
+          const zc=spec.doorsZ[k]
+          move(door.x,zc)
+          move(spec.partitionX-spec.sgn*.42,zc)
+          assert.notEqual(modelAt(spec.partitionX-spec.sgn*.42,zc,y),null,'WC door must be passable')
+          move(door.x,zc)
+        }
+        // Squat pan, continuous wash counter and the five-layer timber cabinet
+        // between the bunks are all solid (D04/D07).
+        assert.equal(modelAt(spec.panX,spec.doorsZ[0],y),null,'squat pan fixture')
+        assert.equal(modelAt(spec.vanityX,spec.mid,y),null,'wash counter fixture')
+        for(const s of [-1,1])assert.equal(modelAt(spec.cx+s*(spec.span/2-.69),spec.cabinetZ,y),null,'cabinet between bunks')
+        // Return to the corridor for the stair test.
+        move(door.x,spec.zB1+.7)
+        move(door.x,D-1.28)
       }
       if(f!==m.floors[4])turn(-1,true)
     }
     for(let j=4;j>0;j--)turn(-1,false)
-    console.log(p.id,'五层、每间八床、右侧洗漱台、左厕、封闭阳台及楼梯往返通过')
+    console.log(p.id,'五层八床、奇偶镜像、双卫三龙头无镜、五层木柜、封闭阳台及楼梯往返通过'+(specs[0].compact?'（浅进深紧凑型）':''))
   }else if(p.kind==='dining'){
     const f=m.floors[0]
     f.detail(true)

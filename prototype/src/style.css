@@ -144,6 +144,9 @@ output{color:var(--green);min-width:50px;text-align:right;font-variant-numeric:t
 .blocked #walk-tip span{display:none}
 #toast{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#1d3935;color:white;display:none;border-radius:10px;z-index:10}
 #toast.show{display:block}
+#stats{position:absolute;right:var(--gap);bottom:96px;z-index:9;padding:6px 10px;border-radius:8px;background:#102026d6;color:#e9f6fb;font:500 11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.2px;pointer-events:none;white-space:nowrap;max-width:calc(100% - 2*var(--gap));overflow:hidden;text-overflow:ellipsis}
+#stats[hidden]{display:none}
+.night #stats{background:#0a1626eb}
 .panelhead:has(#back){border-bottom:1px solid var(--line)}
 .detail,.dialogbody{padding:17px 19px}
 h3{font-size:17px}

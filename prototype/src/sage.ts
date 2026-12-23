@@ -13,7 +13,10 @@ export function sage(parent:T.Group,x:number,z:number){
   b.box(0,.78,0,1.18,.77,.99,'#aea89d')
   b.box(0,1.2,0,1.37,.13,1.14,white)
   b.box(0,1.3,0,1.21,.1,1.01,edge)
-  b.sign('孔 子',0,.8,.504,.72,.34,'#645b52','#ecdbac')
+  // Candidate wording from the user's memory: black tablet with yellow
+  // characters. Kept replaceable until a photo confirms the inscription.
+  b.box(0,.8,0,1.04,.47,.05,'#1b1815')
+  b.sign('至 圣 先 师',0,.8,.531,1,.36,'#1b1815','#e6c35a')
   const V=T.Vector3,stone=new T.MeshStandardMaterial({color:white,roughness:.93})
   function oval(u:number,y:number,v:number,w:number,h:number,d:number,tone=white,tilt=0){
     b.box(u,y,v,w,h,d,tone,'ball',new T.Quaternion().setFromAxisAngle(new V(0,0,1),tilt))

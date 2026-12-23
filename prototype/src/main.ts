@@ -11,6 +11,7 @@ import report from '../validation-report.md?url'
 import photo from '../campus-reference.png'
 import {data, features, campus, pixel, xyz, get, confidence, groups, keyPitch, missing, type Feature, type Group, type Certainty} from './data'
 import {icon} from './icons'
+import {roomCount} from './dorm'
 import {createView} from './view'
 import {clearStudy,showStudy} from './study'
 import type {Calibration} from './landscape'
@@ -41,6 +42,7 @@ const outdoors=new Map([
   ['campus',{name:'中心广场',start:[728,620],to:[728,360]}],
   ['axis',{name:'升旗广场 · 红柱与连廊',start:[718,463],to:[718,329]}],
   ['moxiang',{name:'墨香斋 · 西侧主路入口',start:[947,300.5],to:[974,300.5]}],
+  ['lake',{name:'人工湖 · 湖畔',start:[312,224],to:[260,285]}],
   ['field',{name:'操场',start:[218,590],to:[218,430]}],
   ['west',{name:'西门内侧',start:[72,220],to:[250,220]}],
   ['south',{name:'南门内侧',start:[741,715],to:[741,420]}]
@@ -61,9 +63,10 @@ for(const [id,entry] of visits)destination.add(new Option(entry.name,id))
 destination.add(new Option('校园超市','market'))
 destination.add(new Option('3号楼 · 高三1班门口','senior1'))
 destination.add(new Option('1号楼 · 103 教室','classroom'))
-destination.add(new Option('1号宿舍楼 · 八人间','bunks'))
+destination.add(new Option('1号宿舍楼 · 505 样间（楼号待确认）','505'))
 destination.add(new Option('西南看台 · 中央台阶','stands'))
-destination.add(new Option('宿舍 · 封闭阳台','wash'))
+destination.add(new Option('505 · 封闭阳台与洗漱台','wash'))
+destination.add(new Option('505 · 独立卫浴两间','wc505'))
 for(let i=1;i<=4;i++)destination.add(new Option(i+'号楼 · 教师办公室','office'+i))
 const labIds=['biology','chemistry','physics']
 labIds.forEach((id,i)=>destination.add(new Option('5号楼 · '+['生物','化学','物理'][i]+'实验室',id)))
@@ -344,7 +347,7 @@ function dialog(info:boolean){
   const el=document.querySelector('dialog')!
   el.innerHTML='<div class="panelhead">'+icon(info?'school':'help')+'<h2>'+(info?'校园信息':'操作指南')+'</h2>'+btn('dismiss','close','关闭')+'</div><div class="dialogbody">'+
     (info?'<h3>云南省'+data.school.name+' · '+data.school.scope+'</h3>'+address+'<p class="note">'+warning+'</p><p>校方公布占地 '+data.school.reportedAreas.landMu+' 亩。OSM 参考面约 '+data.school.osmAreaApproxM2.toLocaleString()+' 平方米，未经测绘核界。</p><h4>资料核查 · '+data.checkedOn+'</h4><p>原始资料 '+data.features.length+' 条，另有 '+(features.length-data.features.length)+' 条用户补充记录。共 '+features.filter(f=>f.middle).length+' 条有坐标。独立示意区展示无坐标要素，不参与地图碰撞。学校图标为界面设计，非校徽。</p><div class="downloads"><a download="validation-report.md" href="'+report+'">校验报告 ↗</a><a download="campus-sources.md" href="'+research+'">调研资料 ↗</a><a href="'+photo+'" download="campus-reference.png">参考图 ↗</a></div>':
-    '<h4>轨道俯瞰</h4><p>3D 单指拖动旋转，2D 单指拖动平移。双指可平移或捏合缩放。鼠标右键平移，滚轮缩放。点击地图、标签或图层列表查看资料。按 / 搜索，Esc 返回。</p><h4>地面漫游</h4><p>点宿舍楼、教学楼、艺体楼或墨香斋可切换楼层、透视外墙或从入口漫游。靠近门自动开启。教学楼两端、艺体楼两翼及墨香斋东侧有楼梯。WASD 移动，Shift 加速，拖动环视。左下摇杆或方向键移动，点前进持续行走，再点停下。顶部可返回广场。围墙按参考轮廓示意。检测校区边界与显示中的主要体块。</p><h4>图层与置信度</h4><p>点眼睛切换图层，点图层名展开要素。彩色标签可组合筛选。已核实仅指资料中可证实的事实。推断使用虚线或半透明材质，占位采用淡色线框。全部实际线面均为推断。</p><h4>示意范围</h4><p>草地、树木、道路宽度、球场划线及地台厚度均为装饰。墨香斋沿用卫星图蓝顶建筑的位置，按用户要求展示深灰屋顶，南门、西门按照片试排。顶部开关仅控制新增场景，侧栏控制原始记录。参考底图来自同一份 OSM 数据，不提供独立校界证据。</p>')+'</div>'
+    '<h4>轨道俯瞰</h4><p>3D 单指拖动旋转，2D 单指拖动平移。双指可平移或捏合缩放。鼠标右键平移，滚轮缩放。点击地图、标签或图层列表查看资料。按 / 搜索，Esc 返回。</p><h4>地面漫游</h4><p>点宿舍楼、教学楼、艺体楼或墨香斋可切换楼层、透视外墙或从入口漫游。靠近门自动开启。教学楼两端、艺体楼两翼及墨香斋东侧有楼梯。WASD 移动，Shift 加速，拖动环视。漫游时按 H 隐藏界面。左下摇杆或方向键移动，点前进持续行走，再点停下。顶部可返回广场。围墙按参考轮廓示意。检测校区边界与显示中的主要体块。</p><h4>性能</h4><p>按 F2 或地址加 ?stats=1 查看帧率、绘制调用和三角面数。地址加 ?quality=low 可切到省电画质（关闭实时阴影、限制像素比并减少近景树冠细节）。漫游持续掉帧时会自动降低渲染分辨率。</p><h4>图层与置信度</h4><p>点眼睛切换图层，点图层名展开要素。彩色标签可组合筛选。已核实仅指资料中可证实的事实。推断使用虚线或半透明材质，占位采用淡色线框。全部实际线面均为推断。</p><h4>示意范围</h4><p>草地、树木、道路宽度、球场划线及地台厚度均为装饰。黑天鹅、远山、看台与艺体楼造型、楼栋编号位置、宣传栏文字、旗杆和门卫室均为艺术化推断，不代表实测。墨香斋沿用卫星图蓝顶建筑的位置，按用户要求展示深灰屋顶，南门、西门按照片试排。顶部开关仅控制新增场景，侧栏控制原始记录。参考底图来自同一份 OSM 数据，不提供独立校界证据。</p>')+'</div>'
   $('dismiss').onclick=()=>el.close()
   el.showModal()
   el.onclick=e=>{if(e.target===el)el.close()}
@@ -441,6 +444,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();e
 $('map').addEventListener('webglcontextlost',suspend)
 window.addEventListener('keydown',e=>{
   if(e.isComposing||document.querySelector('dialog[open]'))return
+  if(e.code==='F2'&&!e.repeat){const box=document.getElementById('stats');if(box)box.hidden=!box.hidden;return}
   if(view.walking&&e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target instanceof HTMLInputElement)){
     document.body.classList.toggle('cinema')
     $('map').focus({preventScroll:true})
@@ -497,7 +501,7 @@ function visit(id:string){
   const office=/^office([1-4])$/.exec(id)
   const lab=labIds.indexOf(id)
   const senior=id==='senior1'
-  const bunks=id==='bunks'||id==='wash'
+  const bunks=id==='bunks'||id==='wash'||id==='505'||id==='wc505'
   const room=bunks||senior||id==='classroom'||lab>=0
   const shortcut=visits.get(id)
   const p=shortcut?parts.find(p=>p.kind===shortcut.kind&&(!id.endsWith('stairs')||p.number===1)):id==='tower'?parts.find(p=>p.kind==='bridge'):id==='market'?destinations.find(third):office?destinations.find(p=>p.kind==='wing'&&p.number===Number(office[1])):id==='stands'?parts.find(p=>p.kind==='stands'):destinations.find(p=>bunks?p.kind==='dorm'&&p.number===1:room?p.kind==='wing'&&p.number===(senior?3:lab>=0?5:1):p.id===id||p.kind===id)
@@ -538,7 +542,7 @@ function visit(id:string){
     }
     if(id==='studio')view.walker.enter(point(tech.x+23.6,5.44,p.z),point(tech.x+12,5.44,p.z))
     if(id==='skywalk')view.walker.enter(point(tech.x+21,deck+1.7,p.z),point(p.x+16,deck+1.7,p.z))
-    if(id==='swans')view.walker.enter(point(p.x,1.7,p.z+16),point(p.x,.35,p.z+10))
+    if(id==='swans')view.walker.enter(point(p.x,1.7,p.z+22),point(p.x,.35,p.z+10))
     if(id==='pavilion')view.walker.enter(point(p.x,1.7,p.z+37),point(p.x,7,p.z))
     toast(id==='skywalk'?'向前穿过红柱，沿天桥进入行政楼':shortcut.name)
     return
@@ -569,8 +573,25 @@ function visit(id:string){
     toast('沿黄色踏步上看台，转身看操场')
     return
   }
-  view.enter(p,room,id==='wash'?0:lab>=0?lab:2,senior)
-  toast(bunks?'封闭阳台 · 左侧卫生间，右侧洗漱台':senior?'3号楼四层 · 从东侧连廊数第二间':lab>=0?'实验室分布及设备为示意':room?'向上看空调，转身轻点球机可旋转':'向前走进入'+(p.label||f.title))
+  let floorNo=5,roomNo=5
+  if(bunks){
+    // D01: the sample room is addressed explicitly, and missing floors/rooms
+    // are reported instead of silently opening 104.
+    const q=new URLSearchParams(location.search)
+    floorNo=Number(q.get('floor')??5)
+    roomNo=Number(q.get('room')??5)
+    const count=roomCount(p.size_m[0])
+    if(!Number.isInteger(floorNo)||!Number.isInteger(roomNo)||floorNo<1||floorNo>5||roomNo<1||roomNo>count){
+      toast('样例宿舍没有 '+(Number.isFinite(floorNo)?floorNo:'?')+' 层 '+(Number.isFinite(roomNo)?roomNo:'?')+' 号房（楼号待确认）')
+      return
+    }
+  }
+  view.enter(p,room,id==='wash'?0:id==='wc505'?1:lab>=0?lab:2,senior,floorNo-1,bunks?roomNo-1:undefined)
+  toast(bunks
+    ?id==='wc505'
+      ?`${p.label}（样例楼号待确认）· ${floorNo} 层 ${roomNo} 号房 · 两间独立卫浴，各含蹲厕与淋浴`
+      :`${p.label}（样例楼号待确认）· ${floorNo} 层 ${roomNo} 号房 · ${roomNo%2===1?'左侧卫浴、右侧洗漱台':'右侧卫浴、左侧洗漱台'}`
+    :senior?'3号楼四层 · 从东侧连廊数第二间':lab>=0?'实验室分布及设备为示意':room?'向上看空调，转身轻点球机可旋转':'向前走进入'+(p.label||f.title))
 }
 destination.onchange=()=>{
   const id=destination.value

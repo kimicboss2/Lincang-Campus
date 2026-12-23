@@ -84,9 +84,33 @@ function foliage(){
   map.repeat.set(4,2)
   return foliageMaterial=new T.MeshStandardMaterial({map,roughness:1})
 }
+let crownMap:T.CanvasTexture|undefined
+// Near-neutral leaf speckle so per-instance crown colours keep their palette.
+export function crownTexture(){
+  if(crownMap)return crownMap
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=256
+  const c=canvas.getContext('2d')!
+  let seed=2761
+  const next=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  c.fillStyle='#d8d7c4';c.fillRect(0,0,256,256)
+  for(let i=0;i<5200;i++){
+    const x=next()*256,y=next()*256
+    c.fillStyle=['#fffdf0','#b4bb9a','#929d7c','#ecebd9','#838e71'][i%5]
+    c.globalAlpha=.55+next()*.45
+    c.beginPath();c.ellipse(x,y,1.2+next()*3.4,1+next()*2.2,next()*Math.PI,0,Math.PI*2);c.fill()
+  }
+  c.globalAlpha=1
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4
+  crownMap=map
+  return map
+}
 const matte=new T.MeshStandardMaterial({roughness:.77})
-const glass=new T.MeshStandardMaterial({transparent:true,opacity:.35,depthWrite:false,roughness:.19})
+const glass=new T.MeshStandardMaterial({color:'#cfe6ed',transparent:true,opacity:.32,depthWrite:false,roughness:.11,metalness:.04,envMapIntensity:1.35})
 const light=new T.MeshBasicMaterial({color:'#fff9e9'})
+// Lamp panels are light sources and stay bright in the night pass.
+light.userData.keepNight=true
 export function windowGlow(on:boolean){
   glass.emissive.setHex(on?0xffbd76:0)
   glass.emissiveIntensity=on?.86:0

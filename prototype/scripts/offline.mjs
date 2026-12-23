@@ -14,7 +14,7 @@ let html = readFileSync(new URL('index.html',base),'utf8')
 const css = asset('.css')
 let js = asset('.js')
 for(const name of files){
-  const mime = name.endsWith('.png')?'image/png':name.endsWith('.svg')?'image/svg+xml':name.endsWith('.md')?'text/markdown;charset=utf-8':null
+  const mime = name.endsWith('.png')?'image/png':name.endsWith('.webp')?'image/webp':name.endsWith('.svg')?'image/svg+xml':name.endsWith('.md')?'text/markdown;charset=utf-8':null
   if(!mime)continue
   const uri='data:'+mime+';base64,'+content(name).toString('base64')
   html=html.replaceAll('/assets/'+name,uri)
