@@ -216,6 +216,7 @@ def facade(width,h):
         b(-110,0,z+342,210,width,28,"dddcd4")
         b(-200,0,z+310,32,width,46,"d7d6d1")
         for i in range(10):
+            if width==6533 and level==0 and i in (1,2): continue
             y=(i-4.5)*span
             for k in range(6):
                 cy=y+(k-2.5)*(span-57)/6
@@ -239,47 +240,13 @@ def facade(width,h):
     key=str(width)+"H"+str(h)
     return g.save("Gallery"+key),panes.save("Windows"+key)
 
-def sculpture():
-    # South-facing study with gathered sleeves and a pleated stone robe.
+def pedestal():
     g=Geometry()
-    def form(rings,col,fold=0):
-        previous=None
-        for x,y,z,rx,ry in rings:
-            loop=[]
-            for i in range(40):
-                a=i*pi/20
-                f=1+fold*(sin(11*a)+.5*cos(6*a))
-                loop.append((x+rx*f*cos(a),y+ry*f*sin(a),z))
-            if previous:
-                for j in range(40):
-                    g.quad(previous[j-1],loop[j-1],loop[j],previous[j],rgb(col))
-            previous=loop
-    ivory='ede9de'
-    form([(1,0,125,40,52),(1,0,131,44,54),(1,0,144,42,53),
-          (4,0,221,34,38),(2,0,254,30,36),(-1,0,293,35,47),
-          (-2,0,306,23,38),(-4,0,318,15,16)],ivory,.075)
-    for sign in (-1,1):
-        form([(0,sign*41,194,1,1),(-1,sign*42,202,19,11),
-              (-7,sign*41,246,29,19),(-18,sign*36,276,34,22),
-              (-13,sign*33,290,24,19),(-4,sign*30,303,11,8),
-              (-5,sign*29,305,1,1)],'e5e0d3',.064)
-        form([(-32,sign*28,224,1,1),(-34,sign*26,246,15,15),
-              (-45,sign*17,270,15,20),(-48,sign*13,283,16,16),
-              (-48,sign*10,290,14,14),(-45,sign*9,293,1,1)],ivory,.05)
-    form([(-54,0,280,6,7),(-54,0,287,12,16),(-52,0,294,9,13),
-          (-53,0,298,1,1)],'f6f2ec')
-    form([(-12,0,306,10,11),(-12,0,316,18,15),(-10,0,333,22,19),
-          (-9,0,351,20,18),(-5,0,361,15,14),(0,0,366,1,1)],ivory)
-    form([(-29,0,326,7,5),(-30,0,330,9,4),(-29,0,339,3,2)],'f6f4ea')
-    form([(-48,0,274,1,1),(-40,0,296,7,10),(-29,0,319,8,15),
-          (-25,0,325,6,16)],'dedbd0',.1)
-    form([(-7,0,348,22,20),(-6,0,355,24,21),(-3,0,364,17,15),
-          (2,0,365,9,8),(3,0,372,12,11),(2,0,379,9,9),(3,0,381,1,1)],'dfdccf')
     g.box(0,0,10,198,222,16,'4e4e4e')
     g.box(0,0,24,167,184,14,'323537')
     g.box(0,0,120,157,174,13,'323335')
     g.box(-68,0,72,4,128,65,'161b1e')
-    return g.save("SageStudy")
+    return g.save("MarbleBase")
 
 def foothills():
     g=Geometry()
@@ -364,7 +331,7 @@ class Gardens:
                 y=sign*width+110
                 self.put(palms[i%2],(x,y,0),self.rng.uniform(.90,1.17),i*69+sign*27)
                 self.put(border,(x,y,0),1,90 if i==0 else 0)
-        self.put(sculpture(),(2784,118,0))
+        self.put(pedestal(),(2784,118,0))
         hills=self.put(foothills(),(0,0,0))
         hills.set_material(0,create_material(True))
         hills.set_cast_shadow(False)
@@ -374,17 +341,6 @@ class Gardens:
             self.put(self.trees[1],(2790,sign*1210,0),1.24,sign*51)
             self.put(self.hedge,(2780,sign*1220,0),.92)
             self.put(self.hedge,(3450,sign*1200,0),.57)
-            # Gate reveals, dark stone plinth, stainless rails and notice cases.
-            g=Geometry()
-            for y in (0,92,184):
-                g.box(18,sign*(y+10),102,27,13,196,"817b72")
-                g.box(18,sign*(y+10),226,19,19,52,"d8d7d4")
-            for z in (45,141,196):
-                g.box(18,sign*100,z,6,181,6,"9b9d9c")
-            for x in (-212,-110,-8,94,196):
-                g.box(x,sign*235,42,98,54,79,"524f4a")
-                g.box(x,sign*235,86,101,62,8,"868482")
-            self.put(g.save("Entrance"+str(sign+1)),(0,sign*756,0))
             for i in range(3):
                 board=Geometry()
                 board.box(0,0,153,24,286,148,"813326")
