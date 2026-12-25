@@ -202,7 +202,7 @@ def window_material():
     return m
 
 
-def facade(width,h):
+def facade(width,h,teaching=False):
     g=Geometry()
     b=g.box
     panes=Geometry()
@@ -216,8 +216,10 @@ def facade(width,h):
         b(-110,0,z+342,210,width,28,"dddcd4")
         b(-200,0,z+310,32,width,46,"d7d6d1")
         for i in range(10):
-            if width==6533 and level==0 and i in (1,2): continue
             y=(i-4.5)*span
+            if teaching:
+                if level: b(-204,y,z+69,14,span-32,90,"b1b9bd")
+                continue
             for k in range(6):
                 cy=y+(k-2.5)*(span-57)/6
                 tint=rng.choice(["708e9b","577583","7b9499","638490","55747a"])
@@ -232,13 +234,13 @@ def facade(width,h):
                 b(-204,y,z+137,8,span,7,"717c81")
                 for k in range(10):
                     b(-204,y+span*(k/10-.5),z+121,4,4,29,"778184")
-        if level:
+        if level and not teaching:
             b(-100,0,z+74,6,width-45,12,"878884")
     for k in range(11):
         b(-205,(k-5)*span,h/2,51,48,h,"eeeae1")
     b(-95,0,h-12,266,width+24,25,"f4f2ed")
-    key=str(width)+"H"+str(h)
-    return g.save("Gallery"+key),panes.save("Windows"+key)
+    key=str(width)+"H"+str(h)+("Class" if teaching else "")
+    return g.save("Gallery"+key),None if teaching else panes.save("Windows"+key)
 
 def pedestal():
     g=Geometry()

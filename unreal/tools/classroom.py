@@ -1,4 +1,4 @@
-"""Teaching 1, ground floor. Local +X looks at the board, +Y at the windows."""
+"""Shared classroom geometry for teaching wings 1–4. Local +X looks at the board, +Y at the windows."""
 from datetime import datetime,timezone,timedelta,date
 from math import sin,cos,pi,atan2,sqrt
 from random import Random
@@ -6,8 +6,8 @@ import unreal as u
 from gardens import Geometry,rgb,plus,sub,mul,cross,unit
 from southgate import letters
 
-def build(gardens,spawn,cube,material):
-    origin=(4958,4850,30)
+def furnish(gardens):
+    origin=(0,0,0)
     g=Geometry()
     b=g.box
     wood=Geometry()
@@ -15,22 +15,8 @@ def build(gardens,spawn,cube,material):
     tiles=Geometry()
     fittings(g,gardens,origin)
     def actor(x,y,z,d,w,h,color=None):
-        a=spawn(u.StaticMeshActor,u.Vector(4958+y,4850-x,30+z))
-        a.set_folder_path("Teaching01")
-        c=a.static_mesh_component
-        c.set_static_mesh(cube)
-        a.set_actor_scale3d(u.Vector(w/100,d/100,h/100))
-        if color:
-            c.set_material(0,material('0x'+color))
-        else:
-            a.set_actor_hidden_in_game(True)
-            c.set_cast_shadow(False)
-        a.set_actor_enable_collision(True)
+        gardens.boxes.append((y,-x,z,w,d,h,color))
     actor(588,480,84,68,148,168)
-    # Subtract the classroom from the original building proxy.
-    for lo,hi in [(-5207.5,-640),(640,1325.5)]:
-        actor((lo+hi)/2,0,150,hi-lo,1175,360,'d6d4c8')
-    actor(-1941,0,900,6533,1175,1140,'d6d4c8')
     actor(0,0,-15,1280,1175,30,'817e74')
     actor(0,0,320,1280,1175,20,'ecebe3')
     for i in range(32):
@@ -160,13 +146,6 @@ def build(gardens,spawn,cube,material):
             b(j*325,s*230,281,226,22,5,'a5a9a6')
             for gap in (-6,0,6):
                 rod(g,(j*325-109,s*230+gap,276),(j*325+109,s*230+gap,276),2.45,'fffdf0')
-            light=spawn(u.PointLight,u.Vector(4958+s*230,4850-j*325,290))
-            c=light.light_component
-            c.set_mobility(u.ComponentMobility.MOVABLE)
-            c.set_cast_shadows(j==0)
-            c.set_intensity(16)
-            c.set_editor_property('source_radius',12)
-            c.set_editor_property('attenuation_radius',490)
     finishes(gardens,wood,origin)
     textiles(gardens,origin,tiles,fabric)
     b(0,0,303,129,129,12,'e7e7de')
@@ -279,10 +258,6 @@ def fittings(g,gardens,origin):
         for z in (112,222): b(x,-560,z,153,8,11,'865d43')
         b(x+64*s,-554,114,4,6,28,'555252')
         b(430*s,-562,240,330,12,6,'666765')
-    label=Geometry()
-    label.box(0,0,0,5,142,41,'245951')
-    letters(label,'高一20班',-4,0,0,22,24,'f9f4e8',1,'dbd7cb')
-    gardens.put(label.save('RoomPlaque'),(4363,4420,308))
 
 def surface(name,code,clock=False,roughness=.53):
     e=u.MaterialEditingLibrary
@@ -290,14 +265,14 @@ def surface(name,code,clock=False,roughness=.53):
     m.set_editor_property('two_sided',True)
     node=e.create_material_expression(m,u.MaterialExpressionCustom,-250,0)
     inputs=[]
-    for key in ('P','T'):
+    for key in ('P','T','Center'):
         pin=u.CustomInput()
         pin.set_editor_property('input_name',key)
         inputs.append(pin)
     node.set_editor_property('inputs',inputs)
     node.set_editor_property('output_type',u.CustomMaterialOutputType.CMOT_FLOAT3)
-    node.set_editor_property('code',code)
-    for key,typ in [('P',u.MaterialExpressionWorldPosition),('T',u.MaterialExpressionTime if clock else u.MaterialExpressionVertexColor)]:
+    node.set_editor_property('code','float3 LocalP=P.xyz-Center.xyz;\n'+code.replace('P.','LocalP.'))
+    for key,typ in [('P',u.MaterialExpressionWorldPosition),('Center',u.MaterialExpressionActorPositionWS),('T',u.MaterialExpressionTime if clock else u.MaterialExpressionVertexColor)]:
         arg=e.create_material_expression(m,typ,-560,0)
         assert e.connect_material_expressions(arg,'',node,key)
     assert e.connect_material_property(node,'',u.MaterialProperty.MP_EMISSIVE_COLOR if clock else u.MaterialProperty.MP_BASE_COLOR)
@@ -322,7 +297,7 @@ return T.rgb*(.94+.07*sin(.48*grain)+mask*(.067*shade+.096*noise));
     face=Geometry()
     face.box(0,0,0,1,102,16,'151514')
     led=surface('M_ExamTime',"""
-float2 xy=float2(P.x-4958.,P.z-260.);
+float2 xy=float2(P.x,P.z);
 float t=floor(T)+28800.;
 float lit=0.;
 [unroll] for(int i=0;i<6;i++){
@@ -345,7 +320,7 @@ float lit=0.;
 if(abs(abs(xy.x)-14.)<.9 && abs(abs(xy.y)-2.8)<.9)lit=1.;
 return float3(2.,.055,.012)*lit;
 """,True)
-    gardens.put(face.save('RoomClock'),(4958,4241,260),1,-90).set_material(0,led)
+    gardens.put(face.save('RoomClock'),(0,-609,230),1,-90).set_material(0,led)
 
 def patrol(pivot):
     # Only the optical assembly moves. No scene capture or recording component.
@@ -356,21 +331,21 @@ def patrol(pivot):
     assert e.connect_material_property(tint,'',u.MaterialProperty.MP_BASE_COLOR)
     node=e.create_material_expression(m,u.MaterialExpressionCustom,-290,0)
     inputs=[]
-    for key in ('P','T'):
+    for key in ('P','T','Center'):
         pin=u.CustomInput()
         pin.set_editor_property('input_name',key)
         inputs.append(pin)
     node.set_editor_property('inputs',inputs)
     node.set_editor_property('output_type',u.CustomMaterialOutputType.CMOT_FLOAT3)
     node.set_editor_property('code',"""
-float3 p=P.xyz-float3(PIVOT);
+float3 p=P.xyz-Center.xyz-float3(PIVOT);
 float sweep=.55*sin(T*.39269908)-.15;
 float nod=.09*sin(T*.78539816+.8)+.058;
 float3 side=normalize(float3(1.,-.51,0.));
 float3 v=p*cos(nod)+cross(side,p)*sin(nod)+side*dot(side,p)*(1.-cos(nod));
 return float3(v.x*cos(sweep)-v.y*sin(sweep),v.x*sin(sweep)+v.y*cos(sweep),v.z)-p;
 """.replace('PIVOT',','.join(map(str,pivot))))
-    for key,typ in [('P',u.MaterialExpressionWorldPosition),('T',u.MaterialExpressionTime)]:
+    for key,typ in [('P',u.MaterialExpressionWorldPosition),('Center',u.MaterialExpressionActorPositionWS),('T',u.MaterialExpressionTime)]:
         arg=e.create_material_expression(m,typ,-600,0)
         assert e.connect_material_expressions(arg,'',node,key)
     assert e.connect_material_property(node,'',u.MaterialProperty.MP_WORLD_POSITION_OFFSET)
@@ -401,7 +376,7 @@ def drape(g,x,y):
 
 def textiles(gardens,origin,tiles,fabric):
     ceramic=surface('M_CeramicFlower',"""
-float2 uv=frac((P.xy-float2(4958.,4850.))/40.+float2(.5,0.))-.5;
+float2 uv=frac((P.xy)/40.+float2(.5,0.))-.5;
 float2 p=abs(uv);
 float2 v=float2(max(p.x,p.y),min(p.x,p.y));
 float r=length(v);
