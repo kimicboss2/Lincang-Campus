@@ -1,5 +1,6 @@
 param([string]$EngineRoot, [switch]$CheckOnly, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview,
-      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome')][string]$StartPoint='Gate')
+      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome','Door')][string]$StartPoint='Gate',
+      [ValidatePattern('^[1-4]-[1-4]-[1-4]$')][string]$Room='1-1-1')
 $ErrorActionPreference = 'Stop'
 if (!$EngineRoot) {
     $key = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.9' -ErrorAction SilentlyContinue
@@ -20,6 +21,7 @@ if (!$EngineRoot) {
         }
     }
 }
+if (!$EngineRoot -and (Test-Path 'E:\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe')) { $EngineRoot = 'E:\UE_5.9' }
 if (!$EngineRoot) { throw 'UE 5.9 missing. Set -EngineRoot to the UE_5.9 folder.' }
 $build = Join-Path $EngineRoot 'Engine\Build\BatchFiles\Build.bat'
 $editor = Join-Path $EngineRoot 'Engine\Binaries\Win64\UnrealEditor.exe'
@@ -45,7 +47,7 @@ if ($Native -or $BuildGame) {
 } else {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
-    $sources = @('tools\preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('tools\preview.py','tools\campus.py','tools\classroom.py','tools\teaching.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $meshDir = Join-Path $PSScriptRoot '..\assets\Architecture\SouthGate\FBX'
     foreach ($part in 'NameWall','SchoolName','Planter','LEDFrame','LEDMessage','Sage') {
         $mesh = Join-Path $meshDir "SM_SG_$part.fbx"
@@ -97,9 +99,19 @@ if ($Native -or $BuildGame) {
 $commands = if ($Overview) { 't.MaxFPS 45' } else { 't.MaxFPS 60,r.MotionBlurQuality 0' }
 if (!$Overview -and !$Native) {
     if ($StartPoint -eq 'Flag') { $commands += ',BugItGo 13850 165 110 0 0 0' }
-    if ($StartPoint -eq 'Dome') { $commands += ',BugItGo 5258 5304 138 22 31 0' }
-    if ($StartPoint -eq 'Rear') { $commands += ',BugItGo 4958 4445 138 0 90 0' }
-    if ($StartPoint -eq 'Classroom') { $commands += ',BugItGo 4958 5380 138 0 -90 0' }
+    if ($StartPoint -in 'Classroom','Dome','Rear','Door') {
+        $entry = (Get-Content -Raw -Encoding utf8 (Join-Path $dir 'rooms.json') | ConvertFrom-Json -AsHashtable)[$Room]
+        if (!$entry) { throw "Classroom unavailable: $Room" }
+        $x,$y,$z = $entry.origin
+        $dx,$dy,$pitch,$yaw = switch ($StartPoint) {
+            'Classroom' { 0,530,0,-90 }
+            'Dome' { 300,454,22,31 }
+            'Rear' { 0,-405,0,90 }
+            'Door' { -695,-430,0,0 }
+        }
+        Write-Host "$Room  $($entry.label)"
+        $commands += ',BugItGo {0} {1} {2} {3} {4} 0' -f [math]::Round($x+$dx),[math]::Round($y+$dy),($z+108),$pitch,$yaw
+    }
     if ($StartPoint -eq 'Statue') { $commands += ',BugItGo 1620 117 110 0 0 0' }
 }
 Start-Process -FilePath $editor -ArgumentList ('"{0}" {1} -game -windowed -ResX=1600 -ResY=900 -nosplash -nop4 -DisablePlugins=ModelContextProtocol -ExecCmds="{2}"' -f $project,$map,$commands)

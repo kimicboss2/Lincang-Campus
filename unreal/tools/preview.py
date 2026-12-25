@@ -151,8 +151,9 @@ sys.path.insert(0,str(Path(__file__).parent))
 from gardens import Gardens
 import southgate
 import campus
-import classroom
+import teaching
 gardens=Gardens(spawn)
+school=teaching.School(gardens,spawn,meshes["Cube"],material,campus)
 for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     args = re.fullmatch(r"(Place|StartAt)\((.+)\);",line)
     fields = args[2].split(", ")
@@ -162,10 +163,9 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     kind,x,y,z,d,w,h,color,solid = fields
     if color=="0x72936e":
         x,y,d,w=15000,-6500,40400,57500
-    if gardens.add(color,*map(int,(x,y,z,d,w,h))):
+    if color=="0xd6d4c8" and school.add(*map(int,(x,y,d,w))):
         continue
-    if color=="0xd6d4c8" and int(y)==6791:
-        classroom.build(gardens,spawn,meshes["Cube"],material)
+    if gardens.add(color,*map(int,(x,y,z,d,w,h))):
         continue
     a = spawn(u.StaticMeshActor,u.Vector(float(x),float(y),float(z)))
     comp = a.static_mesh_component
@@ -176,6 +176,7 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
         a.set_actor_hidden_in_game(True)
         comp.set_cast_shadow(False)
     a.set_actor_enable_collision(solid=="true")
+school.verify()
 gardens.finish()
 southgate.build(gardens)
 campus.build(gardens,spawn,meshes["Cube"],material)
