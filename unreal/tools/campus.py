@@ -3,6 +3,7 @@ from pathlib import Path
 from math import sin,cos,pi,atan2,degrees,hypot
 import json
 import unreal as u
+import dorm
 from gardens import Geometry,rgb
 from southgate import letters
 
@@ -188,8 +189,11 @@ def build(gardens,spawn,cube,material):
         n=floors[k]
         h=n*(440 if k in ('arts','library','multiHall') else 348)
         wall={'dorm':'d8cab6','library':'945934','arts':'a53f37','dining':'cb9170'}.get(k,'bfc8ca')
-        block(f.get('label',key),x,y,h/2,d,w,h,wall)
         g.box(x,y,h+16,d+30,w+30,32,'a8aaa7')
+        if key==dorm.SITE:
+            dorm.build(gardens,spawn,block,x,y,d,w)
+            continue
+        block(f.get('label',key),x,y,h/2,d,w,h,wall)
         for sign in (-1,1):
             for j in range(n):
                 z=(j+.52)*h/n
