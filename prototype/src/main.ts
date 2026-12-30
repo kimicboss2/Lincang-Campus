@@ -57,6 +57,7 @@ const visits=new Map([
   ['studio',{kind:'bridge',name:'科技楼 · 二楼录播室'}],
   ['skywalk',{kind:'bridge',name:'四楼 · 天桥到行政楼'}],
   ['swans',{kind:'pond',name:'湖畔 · 黑天鹅'}],
+  ['assembly',{kind:'arts',name:'艺体楼 · 入学教育集会'}],
   ['pavilion',{kind:'multiHall',name:'综合馆 · 南立面'}]
 ])
 for(const [id,entry] of visits)destination.add(new Option(entry.name,id))
@@ -530,6 +531,13 @@ function visit(id:string){
       const x=p.x+side*(p.size_m[0]/2-(side===1?.93:1.34))
       view.walker.enter(point(x,1.84,p.z+p.size_m[1]/2-.79),point(x,3.24,p.z-2))
       toast('靠外墙一侧上楼，到半层平台后转身走另一跑')
+      return
+    }
+    if(id==='assembly'){
+      assembly=true
+      view.setAssembly(true)
+      view.walker.enter(point(p.x,6.14,p.z-12.45),point(p.x,5,p.z+22))
+      toast('艺体楼看台 · 集会布置按照片示意，沿两侧楼梯可下场')
       return
     }
     if(id==='sage'){

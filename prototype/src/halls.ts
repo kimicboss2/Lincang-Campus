@@ -235,6 +235,63 @@ function truss(b:Batch,w:number,d:number){
     }
   }
 }
+// A02-009 and B01-009/010 show the stage opposite the tiered seats.
+// Dimensions are illustrative. Keep a passage behind the stage to the south door.
+const stageZ=22, stageWidth=36, stageDepth=6
+const blocks=[[5.69,10],[15.69,10],[24.87,8]]
+const seatPitch=.82
+function eachBlock(visit:(x:number,z:number,count:number)=>void){
+  for(let row=0;row<23;row++)for(const side of [-1,1])
+    for(const [center,count] of blocks)visit(side*center,-7+row*1.1,count)
+}
+export function arenaFixtures(ground:Level,assembly:boolean){
+  ground.fixtures=[]
+  if(assembly){
+    ground.fixtures.push([0,stageZ,stageWidth,stageDepth])
+    eachBlock((x,z,n)=>ground.fixtures.push([x,z,(n-1)*seatPitch+.55,.61]))
+  }else for(const side of [-1,1])ground.fixtures.push([side*15,7,.2,.2])
+}
+function assemblyStage(b:Batch){
+  const box=b.box,front=stageZ-stageDepth/2,back=stageZ+stageDepth/2
+  box(0,.42,stageZ,stageWidth,.84,stageDepth,'#80432c')
+  box(0,.87,stageZ,stageWidth,.06,stageDepth,'#efbf81')
+  for(let i=0;i<4;i++)box(0,.16+i*.18,front-.01,stageWidth,.035,.03,'#dc9e59')
+  box(0,7,back-.2,stageWidth,14,.4,'#aa6139')
+  box(0,12,front+.7,stageWidth,3.9,1.35,'#ae663d')
+  box(0,11.98,front,26,1.66,.12,'#432f2c')
+  b.sign('临 沧 市 第 一 中 学',0,11.98,front-.08,25.5,1.42,'#70232a','#ffe1a1',Math.PI)
+  function screen(x:number,y:number,z:number,w:number){
+    box(x,y,z,w+.38,w*.47+.38,.3,'#22242b')
+    box(x,y,z-.17,w,w*.47,.06,'#244969')
+    box(x,y-w*.18,z-.21,w,.055,.04,'#d8b16b')
+    b.sign('高一新生入学教育',x,y,z-.23,w*.82,w*.12,'transparent','#fff4d5',Math.PI)
+  }
+  screen(0,5.96,back-.6,16)
+  for(const s of [-1,1]){
+    screen(s*23,6.8,front+.5,8)
+    box(s*23,11.8,front+.5,.14,6,.14,ink)
+    box(s*17,5.45,front+1,2,9.2,2,'#a65c35')
+    box(s*16.62,8,front-.14,.86,3.2,.48,'#202028')
+    for(let j=0;j<20;j++){
+      const x=s*(12.3+j*.19)
+      box(x,5.45,front+.44+.14*Math.cos(j*1.6),.23,9.1,.38,
+        ['#691628','#8b1f32','#591023','#400f1c'][j%4])
+    }
+  }
+  box(0,9.68,front+.33,31.8,.79,.55,'#5a1321')
+  box(0,1.33,front+1.74,10,.86,.85,'#73382a')
+  box(0,1.79,front+1.74,10.2,.08,1,'#b87845')
+  for(let i=-2;i<=2;i++){
+    box(i*2,1.97,front+1.95,.67,.88,.15,'#43292b')
+    box(i*2,1.95,front+1.38,.48,.23,.06,'#f3d3ae')
+  }
+  box(0,14.55,front-1,34,.14,.2,ink)
+  for(const x of [-15,-5,5,15])box(x,16.22,front-1,.075,3.34,.075,ink)
+  for(let i=-10;i<=10;i++){
+    box(i*1.55,14.2,front-1,.44,.63,.54,'#25242b')
+    box(i*1.55,13.87,front-1,.34,.05,.41,'#fff1cd','light')
+  }
+}
 export function arena(m:Structure){
   const {w,d}=m,L=w/2,D=d/2
   const [ground,stands]=m.floors
@@ -301,6 +358,7 @@ export function arena(m:Structure){
     m.stairs(ground,s*36,-6.5,2.8,9)
     for(const j of [1,3])m.stairs(stands,s*j*7.3,-21,2,14,6.44,false)
   }
+  arenaFixtures(ground,false)
   for(const layout of [0,1]){
     const b=new Batch(ground.root);m.layouts.push(b.group);b.group.visible=!layout
     if(!layout){
@@ -315,15 +373,15 @@ export function arena(m:Structure){
       b.box(0,.025,7,.1,.04,18,ivory)
       const ring=new T.Mesh(new T.RingGeometry(2.9,3,48),new T.MeshBasicMaterial({color:'#fffef6'}))
       ring.rotation.x=-Math.PI/2;ring.position.set(0,.05,7);b.group.add(ring)
-    }
+    }else assemblyStage(b)
     b.finish()
   }
-  ground.furnish=b=>{
+  ground.furnish=()=>{
     const seats=new Batch(m.layouts[1])
-    for(let i=0;i<23;i++)for(const s of [-1,1])for(let j=0;j<28;j++)
-      chair(seats,s*(2+j*.82+Math.floor(j/10)*1.8),0,-4+i*1.21,ivory,-1)
+    eachBlock((x,z,n)=>{
+      for(let j=0;j<n;j++)chair(seats,x+(j-(n-1)/2)*seatPitch,0,z,ivory)
+    })
     seats.finish()
-    b.box(0,.25,-8,24,.5,3,'#75452e')
   }
   truss(m.roof,w,d)
 }

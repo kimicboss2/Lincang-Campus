@@ -25,6 +25,18 @@ for(const source of plan.features){
   const L=m.w/2,D=m.d/2
   let x=m.entrance,z=D+3,y=0
   const modelAt=(u,v,h)=>models.sample(p.x+p.cos*u-p.sin*v,p.z+p.sin*u+p.cos*v,h)
+  if(p.kind==='arts'){
+    assert.equal(modelAt(15,7,0),null)
+    models.setAssembly(true)
+    assert.ok(Math.abs(modelAt(0,-12.45,4.44)-4.44)<1e-6)
+    for(let i=-10;i<=18;i++)assert.equal(modelAt(0,i,0),.14)
+    assert.equal(modelAt(2,-7,0),null)
+    assert.equal(modelAt(0,22,0),null)
+    assert.equal(modelAt(0,27,0),.14)
+    models.setAssembly(false)
+    assert.equal(modelAt(0,22,0),.14)
+    assert.equal(modelAt(2,-7,0),.14)
+  }
   function move(u,v){
     const n=Math.ceil(Math.hypot(u-x,v-z)/.16)
     for(let j=n;j>0;j--){

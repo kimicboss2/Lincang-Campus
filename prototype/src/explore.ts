@@ -4,7 +4,7 @@ import {dorm} from './dorm'
 import {auditorium} from './auditorium'
 import * as T from 'three'
 import {teaching} from './classrooms'
-import {library,arena} from './halls'
+import {library,arena,arenaFixtures} from './halls'
 import {enterable,Structure,translucent} from './structure'
 import type {Part} from './scenario'
 
@@ -102,10 +102,6 @@ export function explore(){
   return {build,inspect,update,sample,building:(p:Part)=>buildings.get(p),
     setAssembly(on:boolean){assembly=on
       const ground=[...buildings.values()].find(m=>m.p.kind==='arts')!.floors[0]
-      ground.fixtures=[]
-      for(const s of [-1,1]){
-        if(on)for(let i=0;i<23;i++)for(const [a,w] of [[5.69,7.95],[15.69,7.95],[24.87,6.35]])ground.fixtures.push([s*a,-4+i*1.21,w,.57])
-        else ground.fixtures.push([s*15,7,.2,.2])
-      }
+      arenaFixtures(ground,on)
     }}
 }
