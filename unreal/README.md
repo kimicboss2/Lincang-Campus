@@ -1,5 +1,34 @@
 # 临沧一中 UE 5.9 校园漫游
 
+## 高斯渲染版
+
+双击 Campus.cmd，按 8 看科技楼圆顶，按 5 看湖岸，按 9 到田径场。7 可以打开蓝图地图编辑器。科技楼圆顶和教室里的半球摄像头使用不同入口，后者沿用 Dome.cmd。快捷传送后启动器会恢复步行和碰撞。
+
+UE 5.9 的 Gaussian Splat 插件绘制以下四种资产。楼体、树干、地面、球场标线和天鹅为网格，湖面仍使用波纹着色器。高斯点不承担碰撞。地图由 Play.ps1 在本地构建，首次构建会生成 PLY 并导入 /Game/Detail。
+
+| 资产 | 每份点数 | 放置次数 | 参考依据 |
+| --- | ---: | ---: | --- |
+| SilverDome | 22,498 | 1 | [旧航拍 02:16](https://www.bilibili.com/video/BV1cJ411z7Hg/?t=136) 和网页原型里的圆顶中心与半径 |
+| PineCrown | 12,875 | 24 | B02-006 和 B01-006 的湖岸松树 |
+| BankShrub | 3,610 | 24 | 既有湖岸低灌木 |
+| PitchGrass | 4,092 | 70 | A01-005、027 草地与[运动区俯视 01:45](https://www.bilibili.com/video/BV1PfzZBiE9i/?t=105) |
+
+以上是按参考图和公开视频预览帧设计的程序化三维高斯点。没有用视频原片做相机标定或多视角训练。圆顶分缝、开窗和楼梯间尺寸待现场核实，未推定建筑功能。运动场按既有地图轮廓布置，草皮在跑道内居中，球场尺寸仅供漫游参考。
+
+### 编辑和复查
+
+在 unreal 目录运行下列命令。Blender 5.3 通过顶点和点属性保存位置、颜色、尺度、旋转、不透明度。视口显示点位，使用编辑模式移动顶点。三个对象在场景中的整体偏移仅用于分开显示。请保留对象名称、点属性和原始网格，避免应用点预览修改器。若已有 CampusGaussians.blend，可跳过 build 步骤。
+
+```powershell
+python -B tools/check_splats.py
+python -B tools/campus_splats.py GaussianExport
+blender -b --python-exit-code 1 -P tools/splat_blender.py -- build CampusGaussians.blend
+blender -b CampusGaussians.blend --python-exit-code 1 -P tools/splat_blender.py -- export GaussianOverrides
+./Play.ps1 -PrepareOnly
+```
+
+GaussianOverrides 下与以上三种新资产同名的 PLY 会覆盖默认生成结果。移动这些文件到其他目录可恢复默认版本。可在编辑器 Python 控制台运行 tools/check_map.py，检查高斯资产计数、三个起点、湖岸阻挡、球场横穿和实验室通道。
+
 ## 新照片对应的 UE 预览
 
 双击 Campus.cmd 选择起点。选 7 打开编辑器，需要保留手工修改时请另存地图。

@@ -5,6 +5,7 @@ import json
 import unreal as u
 from gardens import Geometry,rgb
 from southgate import letters
+from campus_splats import import_cloud,place
 
 data=json.loads(Path(__file__).with_name('campus-layout.inferred.json').read_text(encoding='utf-8-sig'))
 features={f['id']:f for f in data['features']}
@@ -67,7 +68,49 @@ def roads(g):
             x,y,d,w=footprint(key)
             g.box(x-d/2-210,y,1.1,420,6000,2.2,'c0b7a5')
 
-def sport(g,block):
+def dome(g,gardens,x,y,d,w,h):
+    from classroom import round_part
+    # Keep the existing [607,365] prototype anchor and 3.25 m shell radius.
+    cx,cy=position(607,365)
+    z=h+32
+    for side in (-1,1):
+        g.box(x+side*d/2,y,z+24,20,w,48,'e4e1d8')
+        g.box(x,y+side*w/2,z+24,d,20,48,'e4e1d8')
+        for j in range(4):
+            zz=174+j*348
+            for k in range(5):
+                yy=y+(k-2)*339
+                g.box(x+side*(d/2+6),yy,zz,10,295,178,'476573')
+                for m in range(-2,3):
+                    g.box(x+side*(d/2+14),yy+m*71,zz,9,6,178,'dbdfd9')
+                g.box(x+side*(d/2+14),yy,zz+44,10,293,6,'e7e4dc')
+            for k in range(-7,8):
+                g.box(x+152*k,y+side*(w/2+12),zz,6,10,166,'e7e4dc')
+    for side in (-1,1):
+        for j in range(5):
+            gardens.put(gardens.trees[j%3],(x-d/2-460-520*j,y+side*(w/2+144),0),.89+.15*cos(j),j*147)
+    base=(cx,cy,z)
+    up=(0,0,1)
+    round_part(g,base,up,[(0,363),(28,363),(43,338),(259,338),(265,353),(279,353),(279,.1)],'e3e0d2',96)
+    round_part(g,base,up,[(270,355),(281,355),(285,330)],'637178',96)
+    # The cap itself is rendered exclusively by native Gaussian Splat.
+    place(gardens,import_cloud('SilverDome'),(cx,cy,z+283),'Technology/Dome')
+    def panel(t,r,height):
+        return (cx+cos(t)*r,cy+sin(t)*r,z+height)
+    for j in range(14):
+        a=j*2*pi/14
+        for k in range(3):
+            t=a+(k-1.5)*.083
+            g.quad(panel(t,340,86),panel(t+.079,340,86),
+                   panel(t+.079,340,219),panel(t,340,219),rgb('465d67'))
+    # Narrow stair tower behind the cylinder, on the roof footprint.
+    g.box(cx+58,cy-582,z+216,530,300,432,'d9d7cd')
+    g.box(cx+58,cy-582,z+439,568,329,18,'f2efe5')
+    for height in (99,303):
+        g.box(cx-211,cy-582,z+height,12,222,136,'415c68')
+        for k in range(-2,3):g.box(cx-220,cy-582+k*46,z+height,8,6,136,'cfdbd8')
+
+def sport(g,block,gardens):
     x,y,length,width=footprint('track-01')
     radius=width/2
     half=length/2-radius
@@ -76,7 +119,7 @@ def sport(g,block):
         return [(x+side*half+r*cos(a+offset),y+r*sin(a+offset))
                 for side,offset in [(1,0),(-1,pi)]
                 for a in [(k-24)*pi/48 for k in range(49)]]
-    red='b45748'
+    red='a63a2e'
     g.box(x,y,3,half*2,width,4,red)
     for side in (-1,1):
         for k in range(0,48,2):
@@ -85,47 +128,80 @@ def sport(g,block):
     for lane in range(9):
         path=edge(radius-lane*121)
         for p,q in zip(path,path[1:]+path[:1]):
-            line(g,p,q,6,6,'efcfb8')
+            line(g,p,q,8,8,'f9e5d7')
     main,*others=data['pitchRects'].values()
-    a,b,d,w=rect(main)
+    _,_,d,w=rect(main)
     # Fit the playing rectangle within the surveyed oval.
     d=min(d,half*2+1780)
     w=min(w,2*(radius-1160))
-    for i in range(12):
-        g.box(a+d*((i+.5)/12-.5),b,5,d/12,w,4,'4b8b43' if i%2 else '518f43')
+    # Centre the clipped grass area so all four corners clear the inside lane.
+    a,b=x,y
+    assert hypot(d/2-half,w/2)<radius-8*121
+    grass=import_cloud('PitchGrass')
+    for i in range(10):
+        xx=a+d*((i+.5)/10-.5)
+        g.box(xx,b,5,d/10,w,4,'446626' if i%2 else '4b712c')
+        for j in range(7):
+            place(gardens,grass,(xx,b+w*((j+.5)/7-.5),7),'Sports/Turf',180*((i+j)%2))
+    for s in (-1,1):
+        for i in range(8):
+            yy=y+s*(radius-121*(i+.5))
+            g.box(x+s*(half-350),yy,6.3,11,117,1,'fff7e1')
+            for j in range(4):
+                g.box(x+s*(half-500-j*102),yy+37,6.3,6,24,1,'f9e4c2')
     for sign in (-1,1):
-        g.box(a+sign*(d/2-36),b,8,10,w-70,1,'efefda')
-        g.box(a,b+sign*(w/2-36),8,d-70,10,1,'efefda')
+        g.box(a+sign*(d/2-36),b,12,14,w-70,1,'fffef0')
+        g.box(a,b+sign*(w/2-36),12,d-70,14,1,'fffef0')
         for size,span in [(1580,3750),(540,1770)]:
-            g.box(a+sign*(d/2-size),b,8,9,span,1,'efefda')
+            g.box(a+sign*(d/2-size),b,12,14,span,1,'fffef0')
             for s in (-1,1):
-                g.box(a+sign*(d/2-size/2),b+s*span/2,8,size,9,1,'efefda')
+                g.box(a+sign*(d/2-size/2),b+s*span/2,12,size,14,1,'fffef0')
         for s in (-1,1):
             g.box(a+sign*(d/2-36),b+s*366,129,12,12,244,'f7f4ee')
         g.box(a+sign*(d/2-36),b,251,12,744,12,'f7f4ee')
         # The south bend contains two grass insets separated by a path.
         g.quad((x-half-1450,y+sign*270,7),(x-half-1450,y+sign*2490,7),
                (x-half-2630,y+sign*1040,7),(x-half-2490,y+sign*570,7),rgb('719049'))
-    ring(g,a,b,885,9)
-    g.box(a,b,8,10,w-70,1,'efefda')
+    ring(g,a,b,885,12.7,15)
+    g.box(a,b,12,14,w-70,1,'fffef0')
     assert len(others)==8
     for r in others:
         a,b,d,w=rect(r)
         g.box(a,b,2,d+120,w+120,4,red)
-        g.box(a,b,4,d-120,w-80,3,'479279')
-        ring(g,a,b,180,8)
-        g.box(a,b,7,6,w-200,1,'f4e6cc')
+        g.box(a,b,4,d-120,w-80,3,'297456')
+        ring(g,a,b,180,9,9)
+        g.box(a,b,9,9,w-200,1,'f4e6cc')
         for s in (-1,1):
-            g.box(a+s*(d/2-142),b,7,7,w-200,1,'f4e6cc')
-            g.box(a,b+s*(w/2-100),7,d-284,7,1,'f4e6cc')
-            g.box(a+s*(d/2-425),b,6,552,480,1,'c97259')
+            g.box(a+s*(d/2-142),b,9,9,w-200,1,'f4e6cc')
+            for k in range(32):
+                def arc(t):
+                    angle=(t/32-.5)*pi
+                    return a+s*(d/2-274-676*cos(angle)),b+676*sin(angle)
+                line(g,arc(k),arc(k+1),8,9,'fff3d4')
+            ring(g,a+s*(d/2-697),b,180,9,9)
+            for side in (-1,1):
+                g.box(a+s*(d/2-420),b+side*240,9,556,8,1,'fff3d4')
+            g.box(a,b+s*(w/2-100),9,d-284,9,1,'f4e6cc')
+            g.box(a+s*(d/2-425),b,7,552,480,1,'ad433b')
             g.box(a+s*(d/2-98),b,157,15,15,310,'31545a')
             g.box(a+s*(d/2-128),b,340,12,180,100,'e0eeea')
     a,b,d,w=footprint('stands-02')
+    # Distant border vegetation behind the spectator canopy and around the bends.
+    for j in range(-10,11):
+        gardens.put(gardens.trees[j%3],(a+680*j,b-w/2-214,0),1.15+.22*cos(j*4),j*71)
     block('stands-02',a,b,95,d,w,190,'7a828c')
     for j in range(9):
         g.box(a,b+w*(.5-(j+.5)/9),194+j*42,d,w/9,39,'397cca')
     g.box(a,b,963,d*.32,w+255,45,'e4e6e4')
+    for k in range(-7,8):
+        g.box(a+k*d*.021,b,935,15,w+245,22,'787774')
+    for j in range(9):
+        for k in range(-25,26):
+            if k%9==0:continue
+            g.box(a+k*84,b+w*(.5-(j+.5)/9),238+j*42,77,73,47,'2769ad')
+    for s in (-1,1):
+        for i in range(-8,9):
+            gardens.put(gardens.trees[i%3],(x+s*8860,y+i*460,0),.85+.11*sin(i),i*47)
     for i in range(-2,3):
         g.box(a+d*i*.072,b-w*.42,735,35,32,490,'737a81')
 
@@ -171,11 +247,11 @@ def build(gardens,spawn,cube,material):
                 g.box(x,y,29,209,204,4,'604e3a')
                 block('TreeWell',x,y,32,232,226,64,None)
                 gardens.put(gardens.trees[(j+s)%3],(x,y,30),.56+.12*sin(j*3.7+s),j*113)
-    sport(g,block)
+    sport(g,block,gardens)
     shore=[position(*p) for p in features['pond-28']['shore_px']]
     centre=position(309,290)
     import lake
-    lake.build(gardens,shore,centre)
+    lake.build(gardens,shore,centre,block)
     for i,(p,q) in enumerate(zip(shore,shore[1:]+shore[:1])):
         a,b=p
         c,d=q
@@ -208,6 +284,7 @@ def build(gardens,spawn,cube,material):
                     g.box(x,y+sign*(w/2+4),z,d-90,8,155,'406372')
                 else:
                     g.box(x+sign*(d/2+4),y,z,8,w-90,157,'496976')
+        if k=='domeWing':dome(g,gardens,x,y,d,w,h)
         if k=='arts':
             front=x-d/2
             g.box(front-38,y,914,62,w-220,1510,'a33829')

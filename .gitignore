@@ -12,3 +12,9 @@ Saved/
 *.local
 /raw-media/
 *.blend[0-9]*
+
+/unreal/tools/__pycache__/
+/unreal/GaussianExport/
+/unreal/GaussianOverrides/
+/unreal/CampusGaussians.blend
+/unreal/Lake.local.blend
