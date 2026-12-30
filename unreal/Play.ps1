@@ -114,5 +114,7 @@ if (!$Overview -and !$Native) {
     if ($StartPoint -eq 'Rear') { $commands += ',BugItGo 4958 4445 138 0 90 0' }
     if ($StartPoint -eq 'Classroom') { $commands += ',BugItGo 4958 5380 138 0 -90 0' }
     if ($StartPoint -eq 'Statue') { $commands += ',BugItGo 1620 117 110 0 0 0' }
+    # BugItGo ends in Ghost mode, so restore collision and gravity before input.
+    if ($commands.Contains(',BugItGo ')) { $commands += ',Walk' }
 }
 Start-Process -FilePath $editor -ArgumentList ('"{0}" {1} -game -windowed -ResX=1600 -ResY=900 -nosplash -nop4 -DisablePlugins=ModelContextProtocol -ExecCmds="{2}"' -f $project,$map,$commands)
