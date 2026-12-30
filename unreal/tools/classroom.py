@@ -61,6 +61,16 @@ def build(gardens,spawn,cube,material):
             b((j/10-.5)*d,y,186,5,12,184,'627377')
         for z in (99,232,277):
             b(0,y,z,d,12,6,'667578')
+    # B01-026: metal security bars, overhead beams and narrow board lights.
+    for j in range(-23,24):
+        b(j*26,562,164,2.2,3,134,'c1c6c2')
+    b(0,562,230,1224,4,4,'bfc3bf')
+    for x in (-166,166):
+        b(x,0,300,24,1135,19,'efeee8')
+    for s in (-1,1):
+        b(548,150*s,264,12,202,5,'a8b0ae')
+        b(548,150*s,261,11,198,2,'fffdf3')
+        for j in (-1,1):b(548,150*s+j*80,287,1,1,44,'778484')
     # Front wall. Flanking sliding boards and inset Seewo display.
     b(615,0,149,9,486,146,'839092')
     b(609,0,149,5,477,138,'23483e')
@@ -157,7 +167,8 @@ def build(gardens,spawn,cube,material):
     for s in (-1,1):
         for j in (-1,0,1):
             for dx in (-87,87): b(j*325+dx,s*230,294,2,2,32,steel)
-            b(j*325,s*230,281,226,22,5,'a5a9a6')
+            b(j*325,s*230,281,226,26,5,'a5a9a6')
+            for i in range(-18,19):b(j*325+i*6,s*230,273,.8,24,1,'c1c5c2')
             for gap in (-6,0,6):
                 rod(g,(j*325-109,s*230+gap,276),(j*325+109,s*230+gap,276),2.45,'fffdf0')
             light=spawn(u.PointLight,u.Vector(4958+s*230,4850-j*325,290))

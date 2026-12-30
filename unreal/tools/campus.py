@@ -162,14 +162,25 @@ def build(gardens,spawn,cube,material):
             if abs(xx-14311)<680: continue
             gardens.put(gardens.trees[j%3],(xx,y+(w/2+173)*(1 if road=='path-50' else -1),0),
                         1.02+.17*sin(j*4),137*j)
+    # B02-009 / 011: paired tree wells flanking the open teaching courts.
+    for cx,cy in [(6460,6815),(10150,6815),(6450,-5922),(10050,-5922)]:
+        for s in (-1,1):
+            for j in range(-3,4):
+                x,y=cx+s*426,cy+j*735
+                g.box(x,y,14,232,226,28,'aaa18d')
+                g.box(x,y,29,209,204,4,'604e3a')
+                block('TreeWell',x,y,32,232,226,64,None)
+                gardens.put(gardens.trees[(j+s)%3],(x,y,30),.56+.12*sin(j*3.7+s),j*113)
     sport(g,block)
     shore=[position(*p) for p in features['pond-28']['shore_px']]
     centre=position(309,290)
+    import lake
+    lake.build(gardens,shore,centre)
     for i,(p,q) in enumerate(zip(shore,shore[1:]+shore[:1])):
         a,b=p
         c,d=q
         mid=((a+c)/2,(b+d)/2)
-        g.quad((*centre,6),(*p,6),(*mid,6),(*q,6),rgb('47858a'))
+
         line(g,p,q,90,7,'b9b49f')
         block('Shore%02d'%i,*mid,90,hypot(c-a,d-b)+20,38,180,None,degrees(atan2(d-b,c-a)))
     floors={'dorm':5,'dining':3,'library':2,'arts':4,'multiHall':3,'auditorium':3,

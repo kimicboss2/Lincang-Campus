@@ -1,5 +1,5 @@
-param([string]$EngineRoot, [switch]$CheckOnly, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview,
-      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome')][string]$StartPoint='Gate')
+param([string]$EngineRoot, [switch]$CheckOnly, [switch]$OpenEditor, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview,
+      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome','Bio','Chem','Lake','Facade')][string]$StartPoint='Gate')
 $ErrorActionPreference = 'Stop'
 if (!$EngineRoot) {
     $key = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.9' -ErrorAction SilentlyContinue
@@ -19,6 +19,10 @@ if (!$EngineRoot) {
             }
         }
     }
+}
+if (!$EngineRoot -and (Test-Path 'C:/ProgramData/Epic/UnrealEngineLauncher/LauncherInstalled.dat')) {
+    $installs = Get-Content 'C:/ProgramData/Epic/UnrealEngineLauncher/LauncherInstalled.dat' -Raw | ConvertFrom-Json
+    $EngineRoot = ($installs.InstallationList | Where-Object AppName -eq 'UE_5.9' | Select-Object -First 1).InstallLocation
 }
 if (!$EngineRoot) { throw 'UE 5.9 missing. Set -EngineRoot to the UE_5.9 folder.' }
 $build = Join-Path $EngineRoot 'Engine\Build\BatchFiles\Build.bat'
@@ -45,7 +49,7 @@ if ($Native -or $BuildGame) {
 } else {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
-    $sources = @('tools\preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('tools/labs.py','tools/lake.py','tools/BankShrub.ply','tools/Swan.json','tools/preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $meshDir = Join-Path $PSScriptRoot '..\assets\Architecture\SouthGate\FBX'
     foreach ($part in 'NameWall','SchoolName','Planter','LEDFrame','LEDMessage','Sage') {
         $mesh = Join-Path $meshDir "SM_SG_$part.fbx"
@@ -72,6 +76,7 @@ if ($Native -or $BuildGame) {
         }
         $settings = Get-Content "$template\TP_FirstPersonBP.uproject" -Raw | ConvertFrom-Json
         $settings.Plugins += @{Name='PythonScriptPlugin';Enabled=$true}
+        $settings.Plugins += @{Name='GaussianSplat';Enabled=$true}
         $settings.Plugins += @{Name='GeometryScripting';Enabled=$true}
         $settings | ConvertTo-Json -Depth 6 | Set-Content $project -Encoding ascii
         Copy-Item -LiteralPath $sources -Destination $dir
@@ -94,8 +99,16 @@ if ($Native -or $BuildGame) {
     if ($PrepareOnly) { return }
     $map = '/Game/Campus'
 }
+if ($OpenEditor) {
+    Start-Process -FilePath $editor -ArgumentList ('"{0}" {1} -nosplash -nop4 -DisablePlugins=ModelContextProtocol' -f $project,$map)
+    return
+}
 $commands = if ($Overview) { 't.MaxFPS 45' } else { 't.MaxFPS 60,r.MotionBlurQuality 0' }
 if (!$Overview -and !$Native) {
+    if ($StartPoint -eq 'Bio') { $commands += ',BugItGo 8531 -4315 138 0 -90 0' }
+    if ($StartPoint -eq 'Chem') { $commands += ',BugItGo 8531 -7158 138 0 -90 0' }
+    if ($StartPoint -eq 'Lake') { $commands += ',BugItGo 18988 -18900 105 -5 0 0' }
+    if ($StartPoint -eq 'Facade') { $commands += ',BugItGo 6460 4330 105 9 86 0' }
     if ($StartPoint -eq 'Flag') { $commands += ',BugItGo 13850 165 110 0 0 0' }
     if ($StartPoint -eq 'Dome') { $commands += ',BugItGo 5258 5304 138 22 31 0' }
     if ($StartPoint -eq 'Rear') { $commands += ',BugItGo 4958 4445 138 0 90 0' }

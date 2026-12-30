@@ -217,6 +217,7 @@ def facade(width,h):
         b(-200,0,z+310,32,width,46,"d7d6d1")
         for i in range(10):
             if width==6533 and level==0 and i in (1,2): continue
+            if width==5734 and level==0 and i in (1,2,6,7): continue
             y=(i-4.5)*span
             for k in range(6):
                 cy=y+(k-2.5)*(span-57)/6
@@ -235,7 +236,22 @@ def facade(width,h):
         if level:
             b(-100,0,z+74,6,width-45,12,"878884")
     for k in range(11):
-        b(-205,(k-5)*span,h/2,51,48,h,"eeeae1")
+        b(-205,(k-5)*span,h/2,54,48,h+78,"585751")
+        b(-205,(k-5)*span,h+42,59,55,16,"444440")
+        if k==10:continue
+        y=(k-4.5)*span
+        b(-210,y,h+44,6,span,7,"363636")
+        for j in range(18):
+            b(-210,y+(j-8.5)*span/18,h+21,4,3,44,"393839")
+        for level in range(floors):
+            z=360*level
+            if level:
+                b(-220,y,z+70,14,span*.54,113,"ddd9cd")
+                for j in [-1,1]:
+                    b(-229,y+j*span*.2,z+80,5,14,10,"bbb2a3")
+            if level and k%2==0:
+                b(-46,y+span*.35,z+275,46,91,59,"d4d2c7")
+                for j in range(8):b(-70,y+span*.35,z+255+j*5,3,75,2,"646867")
     b(-95,0,h-12,266,width+24,25,"f4f2ed")
     key=str(width)+"H"+str(h)
     return g.save("Gallery"+key),panes.save("Windows"+key)
@@ -305,11 +321,42 @@ class Gardens:
             g.quad(p,plus(mid,w),plus(mid,radial(a,8,5)),sub(mid,w),rgb(self.rng.choice(["608339","6b8f32","405c29","4e6926"]),r(.6,1.15)))
         return g.save("Hedge")
 
+    def rear(self,x,y,d,w,h):
+        g=Geometry()
+        front=x+d/2
+        span=(w-48)/10
+        for j in range(11):
+            yy=y+(j-5)*span
+            g.box(front+15,yy,h/2,36,45,h+46,'5c5a51')
+            if j==10:continue
+            yy+=span/2
+            for level in range(round(h/360)):
+                if not level and ((w==6533 and j in (1,2)) or (w==5734 and j in (1,2,6,7))):continue
+                z=level*360
+                g.box(front+6,yy,z+190,9,span-62,190,'476878')
+                for m in range(7):g.box(front+14,yy+(m-3)*(span-62)/6,z+190,9,6,190,'ecebe0')
+                for zz in (94,237,285):g.box(front+15,yy,z+zz,15,span-51,7,'ecebe0')
+                if level and j%2:
+                    g.box(front+30,yy+span*.35,z+315,48,90,58,'dbd9cf')
+                    for a in range(9):g.box(front+55,yy+span*.35,z+295+a*5,3,74,2,'6f706d')
+            g.box(front,yy,h+41,6,span,6,'363737')
+            for a in range(18):g.box(front,yy+(a-8.5)*span/18,h+21,4,4,42,'363737')
+        for s in (-1,1):
+            end=y+s*(w/2+9)
+            for a in (-1,1):
+                g.box(x+a*d*.35,end,h*.5,d*.15,16,h-110,'557380')
+                for j in range(round(h/360)):
+                    g.box(x+a*d*.35,end+s*10,j*360+46,d*.16,15,96,'ece9e2')
+                    g.box(x+a*d*.35,end+s*12,j*360+209,6,14,250,'eae9e1')
+            g.box(x,end,h+17,d+32,44,38,'5b5852')
+        self.put(g.save('WingBack'+str(x)+'Y'+str(abs(y))),(0,0,0))
+
     def add(self,color,x,y,z,d,w,h):
         if color=="0xd6d4c8":
             if (w,h) not in self.facades:
                 self.facades[w,h]=facade(w,h)
             gallery,panes=self.facades[w,h]
+            self.rear(x,y,d,w,h)
             self.put(gallery,(x-d/2,y,0))
             self.put(panes,(x-d/2,y,0)).set_material(0,self.glass)
         if color=="0x705342":
