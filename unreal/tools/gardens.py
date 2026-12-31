@@ -216,8 +216,7 @@ def facade(width,h):
         b(-110,0,z+342,210,width,28,"dddcd4")
         b(-200,0,z+310,32,width,46,"d7d6d1")
         for i in range(10):
-            if width==6533 and level==0 and i in (1,2): continue
-            if width==5734 and level==0 and i in (1,2,6,7): continue
+            if h==1500 and i in (1,2,4,5,6,7):continue
             y=(i-4.5)*span
             for k in range(6):
                 cy=y+(k-2.5)*(span-57)/6
@@ -331,7 +330,7 @@ class Gardens:
             if j==10:continue
             yy+=span/2
             for level in range(round(h/360)):
-                if not level and ((w==6533 and j in (1,2)) or (w==5734 and j in (1,2,6,7))):continue
+                if h==1500 and j in (1,2,6,7):continue
                 z=level*360
                 g.box(front+6,yy,z+190,9,span-62,190,'476878')
                 for m in range(7):g.box(front+14,yy+(m-3)*(span-62)/6,z+190,9,6,190,'ecebe0')

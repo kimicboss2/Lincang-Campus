@@ -165,11 +165,13 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
         x,y,d,w=15000,-6500,40400,57500
     if gardens.add(color,*map(int,(x,y,z,d,w,h))):
         continue
-    if color=="0xd6d4c8" and int(x)==8531:
-        labs.build(gardens,spawn,meshes["Cube"],material)
-        continue
-    if color=="0xd6d4c8" and int(y)==6791:
-        classroom.build(gardens,spawn,meshes["Cube"],material)
+    if color=="0xd6d4c8" and int(h)==1500:
+        import wings
+        index={(4958,6791):1,(8601,6815):2,(12290,6768):3,
+               (4958,-5499):4,(8531,-5922):5,(12173,-5922):6}[int(x),int(y)]
+        wings.build(gardens,spawn,meshes["Cube"],material,*map(int,(x,y,d,w)),index)
+        if index==1:classroom.build(gardens,spawn,meshes["Cube"],material)
+        if index==5:labs.build(gardens,spawn,meshes["Cube"],material)
         continue
     a = spawn(u.StaticMeshActor,u.Vector(float(x),float(y),float(z)))
     comp = a.static_mesh_component

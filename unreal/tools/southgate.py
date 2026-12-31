@@ -96,6 +96,8 @@ return Tint.rgb*(1.+.35*grain*fade+.06*shade);
         mult.set_editor_property("const_b",6.0)
         assert e.connect_material_expressions(v,"",mult,"A")
         assert e.connect_material_property(mult,"",u.MaterialProperty.MP_EMISSIVE_COLOR)
+    if name.startswith('M_SG_') and hasattr(u.MaterialUsage,'MATUSAGE_NANITE'):
+        e.set_material_usage(m,u.MaterialUsage.MATUSAGE_NANITE)
     e.recompile_material(m)
     u.EditorAssetLibrary.save_loaded_asset(m)
     return m

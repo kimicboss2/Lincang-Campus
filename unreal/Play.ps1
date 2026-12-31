@@ -1,5 +1,5 @@
 param([string]$EngineRoot, [switch]$CheckOnly, [switch]$OpenEditor, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview,
-      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome','Bio','Chem','Lake','Facade','TechRoof','Track')][string]$StartPoint='Gate')
+      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome','Bio','Chem','Lake','Facade','TechRoof','Track','Hall','Courts','Wing')][string]$StartPoint='Gate')
 $ErrorActionPreference = 'Stop'
 if (!$EngineRoot) {
     $key = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.9' -ErrorAction SilentlyContinue
@@ -49,7 +49,7 @@ if ($Native -or $BuildGame) {
 } else {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
-    $sources = @('tools/campus_splats.py','tools/labs.py','tools/lake.py','tools/BankShrub.ply','tools/Swan.json','tools/preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('tools/wings.py','tools/field.py','tools/arts.py','tools/campus_splats.py','tools/labs.py','tools/lake.py','tools/BankShrub.ply','tools/Swan.json','tools/preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     $meshDir = Join-Path $PSScriptRoot '..\assets\Architecture\SouthGate\FBX'
     foreach ($part in 'NameWall','SchoolName','Planter','LEDFrame','LEDMessage','Sage') {
         $mesh = Join-Path $meshDir "SM_SG_$part.fbx"
@@ -114,6 +114,9 @@ if (!$Overview -and !$Native) {
     if ($StartPoint -eq 'Bio') { $commands += ',BugItGo 8531 -4315 138 0 -90 0' }
     if ($StartPoint -eq 'Chem') { $commands += ',BugItGo 8531 -7158 138 0 -90 0' }
     if ($StartPoint -eq 'TechRoof') { $commands += ',BugItGo 14100 -5030 105 21 -1 0' }
+    if ($StartPoint -eq 'Hall') { $commands += ',BugItGo 27800 -29610 265 7 0 0' }
+    if ($StartPoint -eq 'Courts') { $commands += ',BugItGo 6200 -17890 107 2 13 0' }
+    if ($StartPoint -eq 'Wing') { $commands += ',BugItGo 7390 6685 105 4 0 0' }
     if ($StartPoint -eq 'Track') { $commands += ',BugItGo 9588 -20140 112 1 -90 0' }
     if ($StartPoint -eq 'Lake') { $commands += ',BugItGo 18988 -18900 105 -5 0 0' }
     if ($StartPoint -eq 'Facade') { $commands += ',BugItGo 6460 4330 105 9 86 0' }

@@ -165,6 +165,8 @@ def sport(g,block,gardens):
     ring(g,a,b,885,12.7,15)
     g.box(a,b,12,14,w-70,1,'fffef0')
     assert len(others)==8
+    import field
+    field.grounds(gardens,block,rect,others,x,y,half,radius)
     for r in others:
         a,b,d,w=rect(r)
         g.box(a,b,2,d+120,w+120,4,red)
@@ -275,10 +277,14 @@ def build(gardens,spawn,cube,material):
         n=floors[k]
         h=n*(440 if k in ('arts','library','multiHall') else 348)
         wall={'dorm':'d8cab6','library':'945934','arts':'a53f37','dining':'cb9170'}.get(k,'bfc8ca')
-        block(f.get('label',key),x,y,h/2,d,w,h,wall)
+        if k=='arts':
+            import arts
+            arts.build(gardens,block,x,y,d,w)
+        else:block(f.get('label',key),x,y,h/2,d,w,h,wall)
         g.box(x,y,h+16,d+30,w+30,32,'a8aaa7')
         for sign in (-1,1):
             for j in range(n):
+                if k=="arts" and sign<0 and j==0:continue
                 z=(j+.52)*h/n
                 if d>w or k=='library':
                     g.box(x,y+sign*(w/2+4),z,d-90,8,155,'406372')
@@ -287,7 +293,8 @@ def build(gardens,spawn,cube,material):
         if k=='domeWing':dome(g,gardens,x,y,d,w,h)
         if k=='arts':
             front=x-d/2
-            g.box(front-38,y,914,62,w-220,1510,'a33829')
+            g.box(front-38,y,1105,62,w-220,1128,'a33829')
+            for s in [-1,1]:g.box(front-38,y+s*(w/4+105),350,62,w/2-430,380,'a33829')
             g.box(front-78,y,974,28,w*.69,810,'42667a')
             for j in range(-16,17):
                 g.box(front-102,y+j*w*.021,974,20,13,812,'91a7ae')

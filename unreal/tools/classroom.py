@@ -27,10 +27,6 @@ def build(gardens,spawn,cube,material):
             c.set_cast_shadow(False)
         a.set_actor_enable_collision(True)
     actor(588,480,84,68,148,168)
-    # Subtract the classroom from the original building proxy.
-    for lo,hi in [(-5207.5,-640),(640,1325.5)]:
-        actor((lo+hi)/2,0,150,hi-lo,1175,360,'d6d4c8')
-    actor(-1941,0,900,6533,1175,1140,'d6d4c8')
     actor(0,0,-15,1280,1175,30,'817e74')
     actor(0,0,320,1280,1175,20,'ecebe3')
     for i in range(32):

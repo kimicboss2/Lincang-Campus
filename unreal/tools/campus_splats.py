@@ -86,6 +86,8 @@ generators={'SilverDome':roof,'PineCrown':crown,'PitchGrass':turf}
 
 def import_cloud(name):
     import unreal as u
+    if u.EditorAssetLibrary.does_asset_exist('/Game/Detail/'+name):
+        return u.load_asset('/Game/Detail/'+name)
     path=Path(__file__).with_name(name+'.ply')
     if name in generators and not path.exists():
         count=write(path,generators[name]())

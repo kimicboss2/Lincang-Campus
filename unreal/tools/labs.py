@@ -15,11 +15,7 @@ def build(gardens,spawn,cube,material):
             actor.set_actor_hidden_in_game(True)
             actor.static_mesh_component.set_cast_shadow(False)
         actor.set_actor_enable_collision(True)
-    # Keep the rest of the original proxy, with two ground-level voids.
     centers=(-7628,-4785)
-    solid(8531,-5922,930,1269,5734,1140,'d6d4c8')
-    for lo,hi in [(-8789,-8196),(-7060,-5353),(-4217,-3055)]:
-        solid(8531,(lo+hi)/2,180,1269,hi-lo,360,'d6d4c8')
     for bio,cy in enumerate(centers):
         def wall(x,y,z,d,w,h,color='eeeae1'):
             solid(8531+y,cy-x,30+z,w,d,h,color)
