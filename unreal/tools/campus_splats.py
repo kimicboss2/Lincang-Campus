@@ -64,13 +64,13 @@ def crown():
 def turf():
     # One field tile covers 1/10 of the length and 1/7 of the width.
     rng=Random(1027)
-    for j in range(66):
-        for i in range(62):
-            x=((i+rng.random())/62-.5)*9.77
-            y=((j+rng.random())/66-.5)*9.98
+    for j in range(88):
+        for i in range(82):
+            x=((i+rng.random())/82-.5)*9.77
+            y=((j+rng.random())/88-.5)*9.98
             v=.92+.032*sin(2.1*x+.7*y)+.023*cos(4*y-x)+rng.uniform(-.21,.21)
-            yield splat((x,y,rng.uniform(.008,.022)),(.093,.085,.009),
-                        (.32*v,.442*v,.167*v),.39)
+            yield splat((x,y,rng.uniform(.008,.022)),(.071,.066,.009),
+                        (.285*v,.422*v,.141*v),.51)
 
 def write(path,rows):
     data=bytearray()

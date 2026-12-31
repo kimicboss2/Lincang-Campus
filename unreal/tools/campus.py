@@ -162,6 +162,21 @@ def sport(g,block,gardens):
         # The south bend contains two grass insets separated by a path.
         g.quad((x-half-1450,y+sign*270,7),(x-half-1450,y+sign*2490,7),
                (x-half-2630,y+sign*1040,7),(x-half-2490,y+sign*570,7),rgb('719049'))
+        # Penalty spots, arcs outside the box and corner quadrants.
+        spot=a+sign*(d/2-1100)
+        g.box(spot,b,12,23,23,1,'fffef0')
+        for i in range(32):
+            def mark(t):
+                angle=(t/16-1)*1.016
+                return spot-sign*909*cos(angle),b+909*sin(angle)
+            line(g,mark(i),mark(i+1),12,12.7,'fffef0')
+        for side in (-1,1):
+            for i in range(10):
+                def corner(t):
+                    angle=t*pi/20
+                    return a+sign*(d/2-36-100*cos(angle)),b+side*(w/2-36-100*sin(angle))
+                line(g,corner(i),corner(i+1),10,12.7,'fffef0')
+    g.box(a,b,12.8,22,22,1,'fffef0')
     ring(g,a,b,885,12.7,15)
     g.box(a,b,12,14,w-70,1,'fffef0')
     assert len(others)==8
@@ -188,24 +203,14 @@ def sport(g,block,gardens):
             g.box(a+s*(d/2-98),b,157,15,15,310,'31545a')
             g.box(a+s*(d/2-128),b,340,12,180,100,'e0eeea')
     a,b,d,w=footprint('stands-02')
-    # Distant border vegetation behind the spectator canopy and around the bends.
+    # The survey rectangle overlaps lane eight. Reserve a clear strip for approaches.
+    front=y-radius-308
+    field.grandstand(gardens,block,a,front,d,w)
     for j in range(-10,11):
-        gardens.put(gardens.trees[j%3],(a+680*j,b-w/2-214,0),1.15+.22*cos(j*4),j*71)
-    block('stands-02',a,b,95,d,w,190,'7a828c')
-    for j in range(9):
-        g.box(a,b+w*(.5-(j+.5)/9),194+j*42,d,w/9,39,'397cca')
-    g.box(a,b,963,d*.32,w+255,45,'e4e6e4')
-    for k in range(-7,8):
-        g.box(a+k*d*.021,b,935,15,w+245,22,'787774')
-    for j in range(9):
-        for k in range(-25,26):
-            if k%9==0:continue
-            g.box(a+k*84,b+w*(.5-(j+.5)/9),238+j*42,77,73,47,'2769ad')
+        gardens.put(gardens.trees[j%3],(a+680*j,front-w-520,0),1.15+.22*cos(j*4),j*71)
     for s in (-1,1):
         for i in range(-8,9):
             gardens.put(gardens.trees[i%3],(x+s*8860,y+i*460,0),.85+.11*sin(i),i*47)
-    for i in range(-2,3):
-        g.box(a+d*i*.072,b-w*.42,735,35,32,490,'737a81')
 
 def build(gardens,spawn,cube,material):
     def block(key,x,y,z,d,w,h,color,angle=0):

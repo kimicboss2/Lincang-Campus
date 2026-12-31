@@ -1,5 +1,5 @@
 param([string]$EngineRoot, [switch]$CheckOnly, [switch]$OpenEditor, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview,
-      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome','Bio','Chem','Lake','Facade','TechRoof','Track','Hall','Courts','Wing')][string]$StartPoint='Gate')
+      [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome','Bio','Chem','Lake','Facade','TechRoof','Track','Hall','Courts','Wing','Deck')][string]$StartPoint='Gate')
 $ErrorActionPreference = 'Stop'
 if (!$EngineRoot) {
     $key = Get-ItemProperty 'HKLM:\SOFTWARE\EpicGames\Unreal Engine\5.9' -ErrorAction SilentlyContinue
@@ -117,6 +117,7 @@ if (!$Overview -and !$Native) {
     if ($StartPoint -eq 'Hall') { $commands += ',BugItGo 27800 -29610 265 7 0 0' }
     if ($StartPoint -eq 'Courts') { $commands += ',BugItGo 6200 -17890 107 2 13 0' }
     if ($StartPoint -eq 'Wing') { $commands += ',BugItGo 7390 6685 105 4 0 0' }
+    if ($StartPoint -eq 'Deck') { $commands += ',BugItGo 9353 -29410 537 -6 90 0' }
     if ($StartPoint -eq 'Track') { $commands += ',BugItGo 9588 -20140 112 1 -90 0' }
     if ($StartPoint -eq 'Lake') { $commands += ',BugItGo 18988 -18900 105 -5 0 0' }
     if ($StartPoint -eq 'Facade') { $commands += ',BugItGo 6460 4330 105 9 86 0' }

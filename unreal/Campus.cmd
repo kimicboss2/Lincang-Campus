@@ -14,7 +14,8 @@ echo 9  田径场
 echo A  艺体楼集会场
 echo B  篮球场林荫道
 echo C  2 号教学楼入口
-choice /c 123456789ABC /n /m "选择起点 [1-9 / A / B / C] "
+echo D  运动场西看台后排
+choice /c 123456789ABCD /n /m "选择起点 [1-9 / A / B / C / D] "
 set n=%errorlevel%
 if "%n%"=="1" set point=Classroom
 if "%n%"=="2" set point=Bio
@@ -27,6 +28,7 @@ if "%n%"=="9" set point=Track
 if "%n%"=="10" set point=Hall
 if "%n%"=="11" set point=Courts
 if "%n%"=="12" set point=Wing
+if "%n%"=="13" set point=Deck
 if "%n%"=="7" (
   pwsh.exe -NoProfile -File "%~dp0Play.ps1" -OpenEditor
 ) else (

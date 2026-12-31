@@ -64,16 +64,80 @@ def grounds(gardens,block,rect,courts,x,y,half,radius):
             cy=y+s*(radius-121*(7.5-i))
             for bit,(a,c,l,w) in zip(number,[(36,0,8,40),(18,20,36,8),(-18,20,36,8),(-36,0,8,40),(-18,-20,36,8),(18,-20,36,8),(0,0,8,40)]):
                 if bit=='1':b(cx+a*s,cy+c*s,9,l,w,1,'fff6d7')
-    # White trusses, cross-bracing, aisle rails and blue seats on the west stand.
-    for i in range(-2,3):
-        a=9353+i*1008
-        for j in range(9):
-            c=-29300+j*142
-            rod(g,(a,c,921),(a,c+71,830),6,'bfc6c8')
-            rod(g,(a,c+71,830),(a,c+142,921),6,'bfc6c8')
-        b(a,-28664,829,12,1290,12,'c7cbcc')
-    for k in range(-2,3):
-        a=9353+k*756
-        rod(g,(a,-28090,309),(a,-29072,641),4,'e7e6dd')
-        for j in range(9):b(a,-28090-j*122,260+j*41,6,6,100,'e6e2d5')
     gardens.put(g.save('SportsEquipment'),(0,0,0))
+
+def grandstand(gardens,block,a,front,d,w):
+    # Keep five clear routes from the track to the shared upper promenade.
+    g=Geometry()
+    b=g.box
+    def slab(name,x,y,top,length,depth,col):
+        block(name,x,y,top/2,length,depth,top,None)
+        b(x,y,top/2,length,depth,top,col)
+    for k in range(-2,3):
+        cx=a+k*912
+        for j in range(6):
+            y=front+187-34*j
+            h=18*(j+1)
+            slab('StandEntry',cx,y,h,228,34,'bdbcb1')
+            b(cx,y+13,h+.6,227,5,1,'efc65f')
+        for side in [-1,1]:
+            x=cx+side*107
+            rod(g,(x,front+198,99),(x,front-899,501),3,'c1ccd5')
+            for j in range(10):
+                b(x,front-100*j,151+j*36,5,5,91,'6c7984')
+            block('AisleEdge',x,front-347,255,7,1090,510,None)
+        for j in range(18):
+            y=front-25-50*j
+            h=126+18*j
+            slab('StandAisle',cx,y,h,228,50,'c0beba')
+            b(cx,y+21,h+.6,210,6,1,'efc65f' if j%2==0 else '61696a')
+    # Seat blocks stop at each aisle. The rear walkway is level with the last tread.
+    edges=[(a-d/2,a-1938),(a+1938,a+d/2)]
+    edges.extend((a+k*912+114,a+(k+1)*912-114) for k in range(-2,2))
+    for left,right in edges:
+        cx=(left+right)/2
+        length=right-left
+        for row in range(9):
+            y=front-50-row*100
+            h=144+36*row
+            slab('Terrace',cx,y,h,length,100,'a7afb1')
+            # Moulded blue seats and steel runners
+            b(cx,y-10,h+17,length-15,14,10,'424f55')
+            block('StandSeats',cx,y-12,h+35,length,65,70,None)
+            n=int(length/57)
+            for j in range(n):
+                x=left+(j+.5)*length/n
+                col=['2977bd','2467af','2a7bc3'][(row*7+j*5)%3]
+                b(x,y-9,h+25,9,21,26,'485d6a')
+                b(x,y-8,h+40,51,47,8,col)
+                b(x,y-30,h+59,51,7,35,col)
+                b(x,y-30,h+77,44,7,5,col)
+                b(x,y+14,h+40,47,5,6,'539bd0')
+        b(cx,front+2,86,length,7,46,'236699')
+        b(cx,front+6,111,length,7,4,'edf3ed')
+    rear=front-w
+    slab('StandDeck',a,front-(w+900)/2,432,d,w-900,'b9bab4')
+    block('DeckRail',a,rear+6,490,d,10,116,None)
+    for h in [477,506,542]:b(a,rear+6,h,d,5,5,'e5e5df')
+    for k in range(-48,49):b(a+d*k/97,rear+6,486,5,6,108,'657784')
+    for sign in (-1,1):
+        x=a+sign*(d/2-6)
+        block('DeckEnd',x,rear+114,490,10,228,116,None)
+        b(x,rear+114,485,10,228,106,'667987')
+    # Cantilevered canopy, deep fascia and alternating white steel trusses.
+    b(a,front-510,990,4620,1430,31,'c4cfd1')
+    b(a,front+202,981,4620,14,62,'d8e3e6')
+    b(a,front+210,956,4620,9,10,'3179a0')
+    for j in range(-4,5):
+        x=a+j*548
+        c=rear+32
+        b(x,c,698,28,32,532,'919da7')
+        block('RoofColumn',x,c,698,28,32,532,None)
+        rod(g,(x,c,704),(x,c+490,900),9,'abbac2')
+        b(x,front-509,883,11,1404,12,'d6dfe0')
+        for k in range(10):
+            y=front-1210+140*k
+            rod(g,(x,y,973),(x,y+70,884),5,'e3ecec')
+            rod(g,(x,y+70,884),(x,y+140,973),5,'e3ecec')
+    for k in range(-6,7):b(a,front-510+110*k,967,4590,10,14,'96a5ad')
+    gardens.put(g.save('Grandstand'),(0,0,0))

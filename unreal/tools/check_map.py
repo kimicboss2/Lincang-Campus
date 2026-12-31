@@ -38,6 +38,38 @@ def verify():
         return u.SystemLibrary.capsule_trace_single(
             world,centre(a),centre(b),34.0,88.0,u.TraceTypeQuery.TRACE_TYPE_QUERY1,
             False,[],u.DrawDebugTrace.NONE,True) is None
+    from math import sin,cos,pi
+    for lane in range(8):
+        r=4653-121*(lane+.5)
+        path=[(9588+sign*3995+r*cos(a+offset),-23453+r*sin(a+offset),90)
+              for sign,offset in [(1,0),(-1,pi)]
+              for a in [(k-24)*pi/48 for k in range(49)]]
+        for start,end in zip(path,path[1:]+path[:1]):
+            assert clear(start,end),('lane blocked',lane,start)
+            assert blocked(start,(*start[:2],-5)),('lane support',lane,start)
+    # Recheck the straight at both margins of the outer lane, including the stairs.
+    for y in (-28086,-28045,-28005):
+        assert clear((5593,y,90),(13583,y,90)),('outside lane',y)
+    for i in range(82):
+        for y in (-28045,-18860):
+            x=5593+98*i
+            assert blocked((x,y,90),(x,y,-5)),('straight ground',x,y)
+    u.log('TRACK_OK 8 lanes')
+    for j in range(-2,3):
+        cx=9353+j*912
+        path=[(cx,-28010,90),(cx,-28210,90),(cx,-28414,198),
+              (cx,-29314,522),(cx,-29410,522)]
+        for start,end in zip(path,path[1:]):
+            assert clear(start,end),('aisle',j,start)
+        for k in range(24):
+            y=-28227-34*k if k<6 else -28439-50*(k-6)
+            z=18*(k+1)
+            assert blocked((cx,y,z+80),(cx,y,z)),('stand tread',j,k)
+            assert not blocked((cx,y,z+95),(cx,y,z+65)),('stand overhead',j,k)
+    assert clear((2440,-29410,522),(16260,-29410,522)),'rear walkway'
+    assert blocked((9353,-29410,520),(9353,-29600,520)),'rear rail'
+    assert blocked((9353,-29410,520),(9353,-29410,422)),'stand spawn floor'
+    u.log('GRANDSTAND_OK 5 aisles, 120 steps, rear walkway')
     assert clear((7390,6685,120),(8200,6685,120)),'Wing approach'
     assert clear((6200,-17890,90),(8000,-17890,90)),'court walk'
     assert clear((25987,-29610,90),(26329,-29610,250)),'hall stairs'
