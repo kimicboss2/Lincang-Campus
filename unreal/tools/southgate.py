@@ -66,7 +66,7 @@ def finish_material(name,metal,rough,glow=False,colour=None):
     else:
         v=e.create_material_expression(m,u.MaterialExpressionConstant3Vector,-440,0)
         v.set_editor_property("constant",u.LinearColor(*colour,1))
-        if name in ("M_SG_Granite","M_SG_Plinth","M_SG_Soil"):
+        if name in ("M_SG_Granite","M_SG_Plinth","M_SG_Soil") or (name.startswith("M_W2_") and name.endswith(("_Tile","_Pier","_Roof","_Floor"))):
             pos=e.create_material_expression(m,u.MaterialExpressionWorldPosition,-930,-230)
             detail=e.create_material_expression(m,u.MaterialExpressionCustom,-200,-220)
             pins=[]
@@ -83,6 +83,15 @@ float fade=saturate(1.-length(fwidth(P.xyz)));
 float shade=frac(dot(floor(P.yz/float2(100,88)),float2(.451,.379)))-.5;
 return Tint.rgb*(1.+.35*grain*fade+.06*shade);
 """)
+            if name.startswith("M_W2_") and name.endswith("_Tile"):
+                detail.set_editor_property("code","""
+float2 uv=float2(P.x+P.y,P.z)/float2(30,15);
+float2 fw=max(fwidth(uv),0.0001);
+float2 edge=saturate((abs(frac(uv)-.5)-.495)/fw+.5);
+float grout=max(edge.x,edge.y)*saturate(1.-max(fw.x,fw.y)*3.);
+float hue=frac(dot(floor(uv),float2(.413,.777)))-.5;
+return Tint.rgb*(1.-.24*grout+.085*hue*saturate(1.-max(fw.x,fw.y)));
+""")
             assert e.connect_material_expressions(pos,"",detail,"P")
             assert e.connect_material_expressions(v,"",detail,"Tint")
             v=detail
@@ -96,7 +105,7 @@ return Tint.rgb*(1.+.35*grain*fade+.06*shade);
         mult.set_editor_property("const_b",6.0)
         assert e.connect_material_expressions(v,"",mult,"A")
         assert e.connect_material_property(mult,"",u.MaterialProperty.MP_EMISSIVE_COLOR)
-    if name.startswith('M_SG_') and hasattr(u.MaterialUsage,'MATUSAGE_NANITE'):
+    if name.startswith(('M_SG_','M_W2_')) and hasattr(u.MaterialUsage,'MATUSAGE_NANITE'):
         e.set_material_usage(m,u.MaterialUsage.MATUSAGE_NANITE)
     e.recompile_material(m)
     u.EditorAssetLibrary.save_loaded_asset(m)

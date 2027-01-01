@@ -1,4 +1,4 @@
-param([string]$EngineRoot, [switch]$CheckOnly, [switch]$OpenEditor, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview,
+param([string]$EngineRoot, [switch]$CheckOnly, [switch]$OpenEditor, [switch]$Native, [switch]$BuildGame, [switch]$PrepareOnly, [switch]$Overview, [switch]$ProxyWing,
       [ValidateSet('Gate','Flag','Statue','Classroom','Rear','Dome','Bio','Chem','Lake','Facade','TechRoof','Track','Hall','Courts','Wing','Deck')][string]$StartPoint='Gate')
 $ErrorActionPreference = 'Stop'
 if (!$EngineRoot) {
@@ -50,6 +50,23 @@ if ($Native -or $BuildGame) {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
     $sources = @('tools/wings.py','tools/field.py','tools/arts.py','tools/campus_splats.py','tools/labs.py','tools/lake.py','tools/BankShrub.ply','tools/Swan.json','tools/preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    if (!$ProxyWing) {
+        $wingDir = Join-Path $PSScriptRoot 'Wing02/Export'
+        $manifest = Join-Path $wingDir 'Wing02.json'
+        if (!(Test-Path -LiteralPath $manifest)) {
+            $blender = @($env:BLENDER_EXE,'D:/blender.exe',(Get-Command blender.exe -ErrorAction SilentlyContinue).Source) |
+                Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+            if (!$blender) { throw 'Wing02 needs Blender 5.3 for first build. Set BLENDER_EXE or use -ProxyWing.' }
+            & $blender -b --python-exit-code 1 -P "$PSScriptRoot/Wing02/build.py" -- $wingDir 3
+            if ($LASTEXITCODE -ne 0) { throw 'Blender Wing02 generation failed' }
+        }
+        $sources += "$PSScriptRoot/tools/wing02.py",$manifest
+        foreach ($section in 'Gallery','North','Ends','Roof') {
+            $mesh = Join-Path $wingDir "SM_LC_W05_$section.fbx"
+            if ((Get-Item -LiteralPath $mesh).Length -lt 1024) { throw "Invalid $mesh" }
+            $sources += $mesh
+        }
+    }
     $meshDir = Join-Path $PSScriptRoot '..\assets\Architecture\SouthGate\FBX'
     foreach ($part in 'NameWall','SchoolName','Planter','LEDFrame','LEDMessage','Sage') {
         $mesh = Join-Path $meshDir "SM_SG_$part.fbx"

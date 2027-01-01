@@ -107,8 +107,8 @@ def build(gardens,spawn,cube,material,x,y,d,w,index):
         solid(x,y-5,z+165,678,10,330,'edeae1')
         for side in [-1,1]:
             b(x+side*(D-68),y,z+315,65,295,6,'fffbea')
-        lamp(spawn,(x-352,y+24,z+272),21,550)
-        lamp(spawn,(x+354,y-35,z+270),19,520)
+        lamp(spawn,(x-352,y+24,z+272),8 if index==2 else 21,550)
+        lamp(spawn,(x+354,y-35,z+270),8 if index==2 else 19,520)
         # 20 rises per storey. At the top, turn right and follow the return lane.
         if level<3:
             for k in range(20):

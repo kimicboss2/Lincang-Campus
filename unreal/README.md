@@ -1,5 +1,22 @@
 # 临沧一中 UE 5.9 校园漫游
 
+## 2 号楼 · Blender 外立面
+
+双击 Wing.cmd 或在 Campus.cmd 按 C，从入口往前走。此功能在蓝图预览地图生效。原生 C++ 版本仍采用简化模型。
+
+- 工程对应 wing-05。B02-009 用于参考立柱、栏板、栏杆和窗格，B02-011 用于端墙和屋面轮廓。照片中单体楼号、四层假设、64.86 m × 12.22 m 主体、15 m 体块高、材料、管线与设备位置 [待核实: 需补图/实测]。无实测依据的校徽和题字未添加。
+- Blender 物件为 Gallery、North、Ends 和 Roof，共用主体中心地坪原点。源坐标沿用 SouthGate 的局部 X 北、Y 西、Z 上，以米为单位。FBX 采用 -Y Forward、Z Up、FBX_SCALE_UNITS，导入后定位到 UE 厘米坐标 (8601,6815,0)。UV0 为重复表面投影，非唯一光照贴图。封闭开间的玻璃为反光代理，开放教室使用 UE 原窗洞。
+- Wing02/build.py 是可复现的几何源。Git 仓库首次启动需 Blender 5.3，可设置 BLENDER_EXE。带 Export 的本地压缩包能直接使用预导出的 FBX。如果修改脚本，请将新版本生成到单独目录，检查后替换 Export 中的四个 FBX 和 Wing02.json。手改 Blender 时先另存，保留原点、物件名、材质槽和轴向。不要导出 REF 集合。
+- 第 1 轮重做外廊和基础窗格。第 2 轮校正明度，加入退窗侧壁、板缝、栏板压顶、走廊灯和地面分格。第 3 轮拆分超长构件，校验 UV 切线，补充设备、屋面管线、柱脚、端墙与背窗细节。设备按参考照片中同类构件估放。新增网格不承担通行碰撞，原有楼板、楼梯、外廊和房间由 tools/wings.py 保留，端墙附加简碰撞。
+- 蓝图启动器把导出件计入指纹。用 ./Play.ps1 -ProxyWing -StartPoint Wing 可切回简化立面。可在 UE 编辑器 Python 中运行 tools/check_map.py 复测。
+
+在 unreal 目录下，用以下命令在新目录制作一套资产，其中最后一条命令为 Blender 查看副本补充室内灰盒，不改变 UE 的内部模型。
+
+```powershell
+blender -b --python-exit-code 1 -P Wing02/build.py -- Wing02/Review 3
+blender -b Wing02/Review/Wing02.blend --python-exit-code 1 -P Wing02/context.py -- Wing02/Review/Review.blend
+```
+
 ## 教学楼和运动区
 
 在 Campus.cmd 选择起点。以下内容在 UE 5.9 蓝图预览地图中生成。

@@ -163,7 +163,12 @@ for line in Path(__file__).with_name("Plaza.inl").read_text().splitlines():
     kind,x,y,z,d,w,h,color,solid = fields
     if color=="0x72936e":
         x,y,d,w=15000,-6500,40400,57500
-    if gardens.add(color,*map(int,(x,y,z,d,w,h))):
+    is_w2 = color=='0xd6d4c8' and (int(x),int(y))==(8601,6815)
+    if is_w2 and Path(__file__).with_name('Wing02.json').exists():
+        assert (int(d),int(w),int(h))==(1222,6486,1500), 'Recalibrate wing-05 shell'
+        import wing02
+        wing02.install(spawn,(int(x),int(y),0))
+    elif gardens.add(color,*map(int,(x,y,z,d,w,h))):
         continue
     if color=="0xd6d4c8" and int(h)==1500:
         import wings

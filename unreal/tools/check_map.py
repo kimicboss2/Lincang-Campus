@@ -114,6 +114,31 @@ def verify():
                     t=cy+sign*offset
                     assert clear((a,t,z),(front+100,t,z)),('door',i,level,j,t)
                     assert blocked((front+100,t,z),(front+100,t,z-110)),('floor',i,level,j,t)
+    parts=set()
+    old=[]
+    for a in actors:
+        if not isinstance(a,u.StaticMeshActor):continue
+        mesh=a.static_mesh_component.get_editor_property('static_mesh')
+        if not mesh:continue
+        name=mesh.get_name()
+        if name.startswith('SM_LC_W05_'):
+            assert not a.get_actor_enable_collision(),name
+            assert abs(a.get_actor_location().x-8601)<1 and abs(a.get_actor_location().y-6815)<1,name
+            parts.add(name.removeprefix('SM_LC_W05_'))
+        if name=='WingBack8601Y6815' or (name in ('Gallery6486H1500','Windows6486H1500') and abs(a.get_actor_location().x-7990)<1):
+            old.append(name)
+    if parts:
+        assert parts=={'Gallery','Ends','Roof','North'} and not old,(parts,old)
+        for side in (-1,1):
+            assert blocked((8498,6815+side*3450,95),(8498,6815+side*3280,95)),('end',side)
+        for level in range(4):
+            z=120+360*level
+            for k in range(61):
+                t=3815+k*100
+                assert blocked((7880,t,z),(7880,t,z-110)),('gallery floor',level,k)
+            if level:assert blocked((7880,5100,z),(7700,5100,z)),('guard',level)
+        u.log('WING02_OK four meshes, two end blockers, 244 floor samples, three guards')
+    else:assert len(old)==3,old
     u.log('CAMPUS_CHECK_OK: %d splats, 96 doors, 360 steps, hall and courts'%len(clouds))
 if __name__=='__main__':
     verify()
