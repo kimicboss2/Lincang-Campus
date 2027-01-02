@@ -216,7 +216,7 @@ def facade(width,h,side_stairs=False):
         b(-110,0,z+342,210,width,28,"dddcd4")
         b(-200,0,z+310,32,width,46,"d7d6d1")
         for i in range(10):
-            if h==1500 and i in ((0,1,2,6,7,9) if side_stairs else (1,2,4,5,6,7)):continue
+            if h==1500 and i in ((0,1,2,6,7) if side_stairs else (1,2,4,5,6,7)):continue
             y=(i-4.5)*span
             for k in range(6):
                 cy=y+(k-2.5)*(span-57)/6
@@ -227,12 +227,12 @@ def facade(width,h,side_stairs=False):
                 b(-26,cy,z+180,7,5,190,"d3d9d6")
             b(-25,y,z+228,6,span-57,6,"b1c2c2")
             b(-25,y,z+87,21,span-43,9,"c3c7c5")
-            if level:
+            if level and not (side_stairs and i==9):
                 b(-204,y,z+69,14,span-32,75,"b1b9bd")
                 b(-204,y,z+137,8,span,7,"717c81")
                 for k in range(10):
                     b(-204,y+span*(k/10-.5),z+121,4,4,29,"778184")
-        if level:
+        if level and not side_stairs:
             b(-100,0,z+74,6,width-45,12,"878884")
     for k in range(11):
         b(-205,(k-5)*span,h/2,54,48,h+78,"585751")
@@ -244,7 +244,7 @@ def facade(width,h,side_stairs=False):
             b(-210,y+(j-8.5)*span/18,h+21,4,3,44,"393839")
         for level in range(floors):
             z=360*level
-            if level:
+            if level and not (side_stairs and k==9):
                 b(-220,y,z+70,14,span*.54,113,"ddd9cd")
                 for j in [-1,1]:
                     b(-229,y+j*span*.2,z+80,5,14,10,"bbb2a3")

@@ -272,6 +272,13 @@ def build(gardens,spawn,cube,material):
     for key,f in features.items():
         k=f['kind']
         x,y,d,w=footprint(key)
+        # Wing 2 supplies the stair-15 corner and its connecting slabs.
+        if key=='stair-15':continue
+        if key=='gallery-11':
+            for j in range(4):
+                for lo,hi in [(x-d/2,6157),(9212,x+d/2)]:
+                    g.box((lo+hi)/2,y,350+j*360,hi-lo,w,23,'c9c9bd')
+            continue
         if k=='gallery':
             for j in range(4):
                 g.box(x,y,350+j*360,d,w,23,'c9c9bd')

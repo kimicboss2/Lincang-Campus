@@ -84,23 +84,36 @@ def build(gardens,spawn,cube,material,x,y,d,w,index):
     if index==1:centers[0]=4850
     if index==5:centers=[-7628,-4785]
     half=640 if index==1 else 568 if index==5 else span-4
-    stair_centres=[y-4.5*span,y+4.5*span] if index==2 else [y]
+    stair_centres=[y-4.5*span] if index==2 else [y]
     voids=[(cy-half,cy+half) for cy in centers]+[(sy-260,sy+260) for sy in stair_centres]
     start=y-w/2
     for lo,hi in sorted(voids)+[(y+w/2,y+w/2)]:
         solid(x,(start+lo)/2,750,d,lo-start,1500,'d6d4c8')
         start=hi
     solid(x,y,1470,d,w,60,'d6d4c8')
+    if index==2:
+        import turnstairs
+        turnstairs.assemble(solid,b,lambda a,c:rod(g,a,c,3,'805e41'))
     for j in range(11):
         solid(front-205,y+(j-5)*span,740,54,48,1480)
     for level in range(4):
         z=30+360*level
         solid(front-110,y,z-15,220,w,30)
         if level:
-            solid(front-204,y,z+57,24,w,114)
+            if index==2:
+                width=w/2+4*span
+                solid(front-204,y-w/2+width/2,z+57,24,width,114)
+            else:solid(front-204,y,z+57,24,w,114)
             for side in (-1,1):
                 solid(front-108,y+side*(w/2-7),z+57,218,14,114,'71818a')
-        for sy in stair_centres:
+        if index==2:
+            for sx,sy,direction in turnstairs.STAIRS:
+                plate_y=sy+302 if direction==1 else sy
+                b(front-32,plate_y,z+172,18,144,86,'28585d')
+                letters(g,'%dF'%(level+1),front-44,plate_y,z+172,48,41,'f9f3d4',2,'dbceb0')
+                if level<3:lamp(spawn,(sx+direction*460,sy,z+410),8,510)
+                lamp(spawn,(sx-direction*138,sy,z+265),7,460)
+        for sy in ([] if index==2 else stair_centres):
             # Open stair slot and an adjoining full-length return lane.
             for side in (-1,1):
                 solid(x+side*(D+340)/2,sy,z-15,D-340,520,30,'d7d4c9')
@@ -110,8 +123,8 @@ def build(gardens,spawn,cube,material,x,y,d,w,index):
             solid(x,sy-5,z+165,678,10,330,'edeae1')
             for side in [-1,1]:
                 b(x+side*(D-68),sy,z+315,65,295,6,'fffbea')
-            lamp(spawn,(x-352,sy+24,z+272),8 if index==2 else 21,550)
-            lamp(spawn,(x+354,sy-35,z+270),8 if index==2 else 19,520)
+            lamp(spawn,(x-352,sy+24,z+272),21,550)
+            lamp(spawn,(x+354,sy-35,z+270),19,520)
             # 20 rises per storey. At the top, turn right and follow the return lane.
             if level<3:
                 for k in range(20):
@@ -125,7 +138,7 @@ def build(gardens,spawn,cube,material,x,y,d,w,index):
                     for k in range(10):
                         b(x-323+68*k,sy+offset,z+62+k*36,4,4,93,'49575a')
             else:solid(x-340,sy-130,z+65,10,254,130,'69797c')
-            plate_y=sy+(342 if index!=2 else (298 if sy<y else -298))
+            plate_y=sy+342
             b(front-9,plate_y,z+172,18,148,86,'28585d')
             letters(g,'%dF'%(level+1),front-21,plate_y,z+172,48,41,'f9f3d4',2,'dbceb0')
         for j,cy in enumerate(centers):

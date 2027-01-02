@@ -49,9 +49,9 @@ if ($Native -or $BuildGame) {
 } else {
     $template = Join-Path $EngineRoot 'Templates\TP_FirstPersonBP'
     $shared = Join-Path $EngineRoot 'Templates\TemplateResources\High'
-    $sources = @('tools/wings.py','tools/field.py','tools/arts.py','tools/campus_splats.py','tools/labs.py','tools/lake.py','tools/BankShrub.ply','tools/Swan.json','tools/preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $sources = @('tools/turnstairs.py','tools/wings.py','tools/field.py','tools/arts.py','tools/campus_splats.py','tools/labs.py','tools/lake.py','tools/BankShrub.ply','tools/Swan.json','tools/preview.py','tools\campus.py','tools\classroom.py','..\prototype\campus-layout.inferred.json','tools\southgate.py','tools\Lettering.ps1','tools\gardens.py','Textures\RoadDiffuse.jpg','Textures\Roadnor_dx.jpg','Textures\RoadRough.jpg','Textures\Diffuse.jpg','Textures\nor_dx.jpg','Textures\Rough.jpg','Source\Lincang\Plaza.inl') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     if (!$ProxyWing) {
-        $wingDir = Join-Path $PSScriptRoot 'Wing02/SideExport'
+        $wingDir = Join-Path $PSScriptRoot 'Wing02/CornerExport'
         $manifest = Join-Path $wingDir 'Wing02.json'
         if (!(Test-Path -LiteralPath $manifest)) {
             $blender = @($env:BLENDER_EXE,'D:/blender.exe',(Get-Command blender.exe -ErrorAction SilentlyContinue).Source) |
@@ -134,7 +134,7 @@ if (!$Overview -and !$Native) {
     if ($StartPoint -eq 'Hall') { $commands += ',BugItGo 27800 -29610 265 7 0 0' }
     if ($StartPoint -eq 'Courts') { $commands += ',BugItGo 6200 -17890 107 2 13 0' }
     if ($StartPoint -eq 'Wing') { $commands += ',BugItGo 7390 3788 105 4 0 0' }
-    if ($StartPoint -eq 'WingEast') { $commands += ',BugItGo 7720 9582 105 4 0 0' }
+    if ($StartPoint -eq 'WingEast') { $commands += ',BugItGo 7875 9582 135 6 180 0' }
     if ($StartPoint -eq 'Deck') { $commands += ',BugItGo 9353 -29410 537 -6 90 0' }
     if ($StartPoint -eq 'Track') { $commands += ',BugItGo 9588 -20140 112 1 -90 0' }
     if ($StartPoint -eq 'Lake') { $commands += ',BugItGo 18988 -18900 105 -5 0 0' }

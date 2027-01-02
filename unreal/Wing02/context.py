@@ -16,20 +16,12 @@ def block(x,y,z,d,w,h):
 s=643.8
 half=s-4
 start=-3243
-for c,r in [(-4.5*s,260),(-3*s,half),(2*s,half),(4.5*s,260),(3243,0)]:
+for c,r in [(-4.5*s,260),(-3*s,half),(2*s,half),(3243,0)]:
     block(0,(start+c-r)/2,750,1222,c-r-start,1500)
     start=c+r
 block(0,0,1470,1222,6486,60)
 for level in range(4):
     z=30+360*level
-    for sy in (-4.5*s,4.5*s):
-        block(0,sy-5,z+165,678,10,330)
-        block(602,sy,z+158,18,520,316)
-        for sign in [-1,1]:block(sign*475.5,sy,z-15,271,520,30)
-        block(0,sy+130,z-15,680,260,30)
-        if not level:block(0,sy-130,z-15,680,260,30)
-        if level<3:
-            for j in range(20):block(-323+j*34,sy-130,z+8+18*j,34,250,20)
     for c in (-3*s,2*s):
         block(0,c,z-15,1222,2*half,30)
         block(0,c,z+323,1222,2*half,14)
@@ -42,6 +34,11 @@ for level in range(4):
             block(0,c+sign*(half-7),z+158,1222,14,316)
             block(-601,c+sign*(half-60),z+158,20,120,316)
             block(-601,c+sign*(half-200),z+275,20,160,82)
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+import turnstairs
+def core(x,y,z,d,w,h,color=None):
+    block(x-8601,y-6815,z,d,w,h)
+turnstairs.assemble(core,lambda *args:None,lambda *args:None)
 mesh=bpy.data.meshes.new('UE shell reference')
 mesh.from_pydata(verts,[],faces)
 mesh.materials.append(bpy.data.materials['W2_Tile'])

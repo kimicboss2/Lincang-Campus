@@ -70,12 +70,33 @@ def verify():
     assert blocked((9353,-29410,520),(9353,-29600,520)),'rear rail'
     assert blocked((9353,-29410,520),(9353,-29410,422)),'stand spawn floor'
     u.log('GRANDSTAND_OK 5 aisles, 120 steps, rear walkway')
-    for entry in (3788,9582):
-        assert clear((7720 if entry==9582 else 7390,entry,120),(8200,entry,120)),('Wing approach',entry)
+    assert clear((7390,3788,120),(8200,3788,120)),'western approach'
+    assert clear((7875,9582,120),(7350,9582,120)),'eastern corner'
+    for sx,sy,direction in [(8250,3917.9,1),(7290,9712.1,-1)]:
+        for floor in range(3):
+            z=120+floor*360
+            def point(t,v,h):
+                return (sx+direction*t,sy+v,z+h)
+            path=[(7880,sy-130,z),point(0,-130,0),point(340,-130,180),
+                  point(465,-130,180),point(465,130,180),point(340,130,180),
+                  point(0,130,360),(7880,sy+130,z+360)]
+            for a,b in zip(path,path[1:]):
+                assert clear(a,b) and clear(b,a),('switchback',sx,floor,a,b)
+            for v in (-130,0,130):
+                assert blocked(point(465,v,180),point(465,v,80)),('half landing',sx,floor,v)
+            for k in range(20):
+                t=17+34*(k if k<10 else 19-k)
+                v=-130 if k<10 else 130
+                h=(k+1)*18
+                assert blocked(point(t,v,h),point(t,v,h-100)),('tread',sx,floor,k)
+                assert clear(point(t,v,h),point(t+2,v,h)),('headroom',sx,floor,k)
+            for yy in (sy-130,sy+130):
+                assert blocked((7880,yy,z),(7880,yy,z-105)),('gallery',yy)
+    assert blocked((7880,9582,120),(8200,9582,120)),'obsolete east opening'
     assert clear((6200,-17890,90),(8000,-17890,90)),'court walk'
     assert clear((25987,-29610,90),(26329,-29610,250)),'hall stairs'
     assert clear((31500,-29610,250),(31716,-29610,370)),'stage stairs'
-    for x,y,z in [(6200,-17890,0),(7390,3788,0),(7720,9582,0),(27800,-29610,160)]:
+    for x,y,z in [(6200,-17890,0),(7390,3788,0),(7875,9582,30),(27800,-29610,160)]:
         assert blocked((x,y,z+90),(x,y,z-10)),('support',x,y)
         assert not blocked((x,y,z+90),(x+80,y,z+90)),('start',x,y)
     assert clear((26380,-29610,250),(31450,-29610,250)),'hall aisle'
@@ -97,7 +118,7 @@ def verify():
             if i==2:
                 assert blocked((a,y-130,z),(x-405,y-130,z)),('former centre stair',level)
                 assert clear((a,y-4.5*span-130,z),(a,y+4.5*span+130,z)),('full gallery',level)
-            for sy in ([y-4.5*span,y+4.5*span] if i==2 else [y]):
+            for sy in ([] if i==2 else [y]):
                 if level==0:
                     assert clear((front-340,sy-130,z),(x-405,sy-130,z)),('entry',i)
                 if level<3:
@@ -144,7 +165,7 @@ def verify():
             if level:assert blocked((7880,5100,z),(7700,5100,z)),('guard',level)
         u.log('WING02_OK four meshes, two end blockers, 244 floor samples, three guards')
     else:assert len(old)==3,old
-    u.log('W2_SIDE_STAIRS_OK 2 approaches, 120 treads, 4 galleries, centre blocked')
+    u.log('W2_SIDE_STAIRS_OK 2 switchbacks, 6 half landings, 120 treads, 4 galleries, centre blocked')
     u.log('CAMPUS_CHECK_OK: %d splats, 96 doors, 420 steps, hall and courts'%len(clouds))
 if __name__=='__main__':
     verify()
