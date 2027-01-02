@@ -243,8 +243,11 @@ def build(gardens,spawn,cube,material):
         for j in range(18):
             xx=3120+j*1030
             if abs(xx-14311)<680: continue
-            gardens.put(gardens.trees[j%3],(xx,y+(w/2+173)*(1 if road=='path-50' else -1),0),
-                        1.02+.17*sin(j*4),137*j)
+            # Keep the east stairwell clear of the path-51 crown.
+            corner=road=='path-51' and j==4
+            side=1 if road=='path-50' or corner else -1
+            scale=.72 if corner else 1.02+.17*sin(j*4)
+            gardens.put(gardens.trees[j%3],(xx,y+(w/2+173)*side,0),scale,137*j)
     # B02-009 / 011: paired tree wells flanking the open teaching courts.
     for cx,cy in [(6460,6815),(10150,6815),(6450,-5922),(10050,-5922)]:
         for s in (-1,1):
