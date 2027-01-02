@@ -202,7 +202,7 @@ def window_material():
     return m
 
 
-def facade(width,h):
+def facade(width,h,side_stairs=False):
     g=Geometry()
     b=g.box
     panes=Geometry()
@@ -216,7 +216,7 @@ def facade(width,h):
         b(-110,0,z+342,210,width,28,"dddcd4")
         b(-200,0,z+310,32,width,46,"d7d6d1")
         for i in range(10):
-            if h==1500 and i in (1,2,4,5,6,7):continue
+            if h==1500 and i in ((0,1,2,6,7,9) if side_stairs else (1,2,4,5,6,7)):continue
             y=(i-4.5)*span
             for k in range(6):
                 cy=y+(k-2.5)*(span-57)/6
@@ -252,7 +252,7 @@ def facade(width,h):
                 b(-46,y+span*.35,z+275,46,91,59,"d4d2c7")
                 for j in range(8):b(-70,y+span*.35,z+255+j*5,3,75,2,"646867")
     b(-95,0,h-12,266,width+24,25,"f4f2ed")
-    key=str(width)+"H"+str(h)
+    key=str(width)+"H"+str(h)+("Sides" if side_stairs else "")
     return g.save("Gallery"+key),panes.save("Windows"+key)
 
 def pedestal():
@@ -352,9 +352,11 @@ class Gardens:
 
     def add(self,color,x,y,z,d,w,h):
         if color=="0xd6d4c8":
-            if (w,h) not in self.facades:
-                self.facades[w,h]=facade(w,h)
-            gallery,panes=self.facades[w,h]
+            side_stairs=(x,y)==(8601,6815)
+            key=(w,h,side_stairs)
+            if key not in self.facades:
+                self.facades[key]=facade(*key)
+            gallery,panes=self.facades[key]
             self.rear(x,y,d,w,h)
             self.put(gallery,(x-d/2,y,0))
             self.put(panes,(x-d/2,y,0)).set_material(0,self.glass)

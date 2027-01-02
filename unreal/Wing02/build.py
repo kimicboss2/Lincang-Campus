@@ -60,7 +60,7 @@ for level in range(4):
             for j in range(38):
                 if abs(j-18.5)>10:front('Iron',-815,y+(j-18.5)*S/38,z+92,3,3,91)
         for sign,put in [(-1,front),(1,rear)]:
-            if i in (1,2,6,7) or sign==-1 and i in (4,5):continue
+            if i in (1,2,6,7) or sign==-1 and i in (0,9):continue
             x=sign*611
             put('Glass',x+sign*4,y,z+210,6,560,184)
             for j in range(9):
@@ -98,7 +98,7 @@ if rev>=2:
         for level in range(4):
             z=level*360
             for sign,put in [(-1,front),(1,rear)]:
-                if i in (1,2,6,7) or sign==-1 and i in (4,5):continue
+                if i in (1,2,6,7) or sign==-1 and i in (0,9):continue
                 for k in (-1,1):
                     put('Tile',sign*624,y+285*k,z+209,26,14,193,.6)
                 put('Tile',sign*628,y,z+310,34,583,9,.6)
@@ -196,7 +196,7 @@ if rev>=3:
             for s in (-1,1):
                 cydoor=cy+s*(S-204)
                 front('Pier',-617,cydoor,z+272,18,173,9,.5)
-        front('Band',-618,0,z+285,15,530,11,.8)
+        for sy in (-4.5*S,4.5*S):front('Band',-618,sy,z+285,15,530,11,.8)
 
 summary={}
 for group,(vs,fs,ids,weights) in parts.items():

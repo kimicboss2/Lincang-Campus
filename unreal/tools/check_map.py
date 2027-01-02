@@ -70,11 +70,12 @@ def verify():
     assert blocked((9353,-29410,520),(9353,-29600,520)),'rear rail'
     assert blocked((9353,-29410,520),(9353,-29410,422)),'stand spawn floor'
     u.log('GRANDSTAND_OK 5 aisles, 120 steps, rear walkway')
-    assert clear((7390,6685,120),(8200,6685,120)),'Wing approach'
+    for entry in (3788,9582):
+        assert clear((7720 if entry==9582 else 7390,entry,120),(8200,entry,120)),('Wing approach',entry)
     assert clear((6200,-17890,90),(8000,-17890,90)),'court walk'
     assert clear((25987,-29610,90),(26329,-29610,250)),'hall stairs'
     assert clear((31500,-29610,250),(31716,-29610,370)),'stage stairs'
-    for x,y,z in [(6200,-17890,0),(7390,6685,0),(27800,-29610,160)]:
+    for x,y,z in [(6200,-17890,0),(7390,3788,0),(7720,9582,0),(27800,-29610,160)]:
         assert blocked((x,y,z+90),(x,y,z-10)),('support',x,y)
         assert not blocked((x,y,z+90),(x+80,y,z+90)),('start',x,y)
     assert clear((26380,-29610,250),(31450,-29610,250)),'hall aisle'
@@ -93,19 +94,23 @@ def verify():
             z=120+360*level
             a=front-110
             assert clear((a,centers[0]-450,z),(a,centers[1]+450,z)),('balcony',i,level)
-            if level==0:
-                assert clear((front-340,y-130,z),(x-405,y-130,z)),('entry',i)
-            if level<3:
-                assert clear((x-340,y-130,z),(x+340,y-130,z+360)),('stairs',i,level)
-                assert clear((a,y-130,z),(x-340,y-130,z)),('approach',i,level)
-                assert clear((x+340,y-130,z+360),(x+440,y-130,z+360)),('landing',i,level)
-                for k in range(20):
-                    t=x-323+34*k
-                    h=z-90+18*(k+1)
-                    assert blocked((t,y-130,h+80),(t,y-130,h)),('tread',i,level,k)
-            if level:
-                path=[(x+440,y-130,z),(x+440,y+130,z),(a,y+130,z)]
-                for p,q in zip(path,path[1:]):assert clear(p,q),('return',i,level,p)
+            if i==2:
+                assert blocked((a,y-130,z),(x-405,y-130,z)),('former centre stair',level)
+                assert clear((a,y-4.5*span-130,z),(a,y+4.5*span+130,z)),('full gallery',level)
+            for sy in ([y-4.5*span,y+4.5*span] if i==2 else [y]):
+                if level==0:
+                    assert clear((front-340,sy-130,z),(x-405,sy-130,z)),('entry',i)
+                if level<3:
+                    assert clear((x-340,sy-130,z),(x+340,sy-130,z+360)),('stairs',i,level)
+                    assert clear((a,sy-130,z),(x-340,sy-130,z)),('approach',i,level)
+                    assert clear((x+340,sy-130,z+360),(x+440,sy-130,z+360)),('landing',i,level)
+                    for k in range(20):
+                        t=x-323+34*k
+                        h=z-90+18*(k+1)
+                        assert blocked((t,sy-130,h+80),(t,sy-130,h)),('tread',i,level,k)
+                if level:
+                    path=[(x+440,sy-130,z),(x+440,sy+130,z),(a,sy+130,z)]
+                    for p,q in zip(path,path[1:]):assert clear(p,q),('return',i,level,p)
             for j,cy in enumerate(centers):
                 offset=half-200
                 if not level and i==1 and j==0:offset=430
@@ -125,7 +130,7 @@ def verify():
             assert not a.get_actor_enable_collision(),name
             assert abs(a.get_actor_location().x-8601)<1 and abs(a.get_actor_location().y-6815)<1,name
             parts.add(name.removeprefix('SM_LC_W05_'))
-        if name=='WingBack8601Y6815' or (name in ('Gallery6486H1500','Windows6486H1500') and abs(a.get_actor_location().x-7990)<1):
+        if name=='WingBack8601Y6815' or (name.startswith(('Gallery6486H1500','Windows6486H1500')) and abs(a.get_actor_location().x-7990)<1):
             old.append(name)
     if parts:
         assert parts=={'Gallery','Ends','Roof','North'} and not old,(parts,old)
@@ -139,6 +144,7 @@ def verify():
             if level:assert blocked((7880,5100,z),(7700,5100,z)),('guard',level)
         u.log('WING02_OK four meshes, two end blockers, 244 floor samples, three guards')
     else:assert len(old)==3,old
-    u.log('CAMPUS_CHECK_OK: %d splats, 96 doors, 360 steps, hall and courts'%len(clouds))
+    u.log('W2_SIDE_STAIRS_OK 2 approaches, 120 treads, 4 galleries, centre blocked')
+    u.log('CAMPUS_CHECK_OK: %d splats, 96 doors, 420 steps, hall and courts'%len(clouds))
 if __name__=='__main__':
     verify()

@@ -84,8 +84,10 @@ def build(gardens,spawn,cube,material,x,y,d,w,index):
     if index==1:centers[0]=4850
     if index==5:centers=[-7628,-4785]
     half=640 if index==1 else 568 if index==5 else span-4
+    stair_centres=[y-4.5*span,y+4.5*span] if index==2 else [y]
+    voids=[(cy-half,cy+half) for cy in centers]+[(sy-260,sy+260) for sy in stair_centres]
     start=y-w/2
-    for lo,hi in [(centers[0]-half,centers[0]+half),(y-260,y+260),(centers[1]-half,centers[1]+half),(y+w/2,y+w/2)]:
+    for lo,hi in sorted(voids)+[(y+w/2,y+w/2)]:
         solid(x,(start+lo)/2,750,d,lo-start,1500,'d6d4c8')
         start=hi
     solid(x,y,1470,d,w,60,'d6d4c8')
@@ -98,32 +100,34 @@ def build(gardens,spawn,cube,material,x,y,d,w,index):
             solid(front-204,y,z+57,24,w,114)
             for side in (-1,1):
                 solid(front-108,y+side*(w/2-7),z+57,218,14,114,'71818a')
-        # Open stair slot and an adjoining full-length return lane.
-        for side in (-1,1):
-            solid(x+side*(D+340)/2,y,z-15,D-340,520,30,'d7d4c9')
-        solid(x,y+130,z-15,680,260,30,'d7d4c9')
-        if not level:solid(x,y-130,z-15,680,260,30,'d7d4c9')
-        solid(x+D-9,y,z+158,18,520,316,'edeae1')
-        solid(x,y-5,z+165,678,10,330,'edeae1')
-        for side in [-1,1]:
-            b(x+side*(D-68),y,z+315,65,295,6,'fffbea')
-        lamp(spawn,(x-352,y+24,z+272),8 if index==2 else 21,550)
-        lamp(spawn,(x+354,y-35,z+270),8 if index==2 else 19,520)
-        # 20 rises per storey. At the top, turn right and follow the return lane.
-        if level<3:
-            for k in range(20):
-                a=x-323+34*k
-                h=z+18*(k+1)
-                solid(a,y-130,h-10,34,250,20)
-                b(a,y-130,h-10,34,250,20,'bbb9b1')
-                b(a-14,y-130,h+.4,5,242,1,'dfae50' if k in (0,19) else '686d71')
-            for offset in (-246,-19):
-                rod(g,(x-340,y+offset,z+101),(x+340,y+offset,z+461),3,'826344')
-                for k in range(10):
-                    b(x-323+68*k,y+offset,z+62+k*36,4,4,93,'49575a')
-        else:solid(x-340,y-130,z+65,10,254,130,'69797c')
-        b(front-9,y+342,z+172,18,148,86,'28585d')
-        letters(g,'%dF'%(level+1),front-21,y+342,z+172,48,41,'f9f3d4',2,'dbceb0')
+        for sy in stair_centres:
+            # Open stair slot and an adjoining full-length return lane.
+            for side in (-1,1):
+                solid(x+side*(D+340)/2,sy,z-15,D-340,520,30,'d7d4c9')
+            solid(x,sy+130,z-15,680,260,30,'d7d4c9')
+            if not level:solid(x,sy-130,z-15,680,260,30,'d7d4c9')
+            solid(x+D-9,sy,z+158,18,520,316,'edeae1')
+            solid(x,sy-5,z+165,678,10,330,'edeae1')
+            for side in [-1,1]:
+                b(x+side*(D-68),sy,z+315,65,295,6,'fffbea')
+            lamp(spawn,(x-352,sy+24,z+272),8 if index==2 else 21,550)
+            lamp(spawn,(x+354,sy-35,z+270),8 if index==2 else 19,520)
+            # 20 rises per storey. At the top, turn right and follow the return lane.
+            if level<3:
+                for k in range(20):
+                    a=x-323+34*k
+                    h=z+18*(k+1)
+                    solid(a,sy-130,h-10,34,250,20)
+                    b(a,sy-130,h-10,34,250,20,'bbb9b1')
+                    b(a-14,sy-130,h+.4,5,242,1,'dfae50' if k in (0,19) else '686d71')
+                for offset in (-246,-19):
+                    rod(g,(x-340,sy+offset,z+101),(x+340,sy+offset,z+461),3,'826344')
+                    for k in range(10):
+                        b(x-323+68*k,sy+offset,z+62+k*36,4,4,93,'49575a')
+            else:solid(x-340,sy-130,z+65,10,254,130,'69797c')
+            plate_y=sy+(342 if index!=2 else (298 if sy<y else -298))
+            b(front-9,plate_y,z+172,18,148,86,'28585d')
+            letters(g,'%dF'%(level+1),front-21,plate_y,z+172,48,41,'f9f3d4',2,'dbceb0')
         for j,cy in enumerate(centers):
             b(front-15,cy,z+269,12,164,40,'22575e')
             letters(g,'%d0%d'%(level+1,j+1),front-23,cy,z+269,28,23,'faf2dc',2,'d8cfbd')
